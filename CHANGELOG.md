@@ -12,6 +12,11 @@ and this project adheres to
 
 - Docs: supported data sources matrix (LRS database versions tested in
   CI) and additive upgrade policy
+- Local LRS no-regression targets (`make test-lrs-baseline`,
+  `test-lrs-es`, `test-lrs-mongo`, `test-lrs-clickhouse`) with
+  overridable Compose database images
+- Docs: record local no-regression of Elasticsearch `8.19.26`
+  (CI / Compose default remains `8.8.1`)
 
 ### Changed
 

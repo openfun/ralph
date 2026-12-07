@@ -46,9 +46,16 @@ RALPH_BACKENDS__LRS__ES__TEST_INDEX=test-index
 ## Backends
 
 Ralph's Compose and CI database images are the **supported** LRS versions.
-See [Supported data sources](../features/supported-data-sources.md): newer
-server versions are added in parallel; a current CI image is not removed
-until the replacement job is green.
+See [Supported data sources](../features/supported-data-sources.md).
+Before changing a database image, run the local no-regression gates:
+
+```bash
+make test-lrs-baseline
+make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.19.0   # example hop
+```
+
+A currently tested image is not removed until the new one is green **and**
+the baseline still is.
 
 !!! tips "Virtual memory for Elasticsearch"
     In order to run the Elasticsearch backend locally on GNU/Linux operating

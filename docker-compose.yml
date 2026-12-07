@@ -23,7 +23,7 @@ services:
 
   # -- backends
   elasticsearch:
-    image: elasticsearch:8.8.1
+    image: ${RALPH_ES_IMAGE:-elasticsearch:8.8.1}
     environment:
       bootstrap.memory_lock: true
       discovery.type: single-node
@@ -45,7 +45,7 @@ services:
       retries: 60
 
   mongo:
-    image: mongo:5.0.9
+    image: ${RALPH_MONGO_IMAGE:-mongo:5.0.9}
     ports:
       - "27017:27017"
     healthcheck:
@@ -54,7 +54,7 @@ services:
       retries: 60
 
   clickhouse:
-      image: clickhouse/clickhouse-server:23.1.1.3077-alpine
+      image: ${RALPH_CLICKHOUSE_IMAGE:-clickhouse/clickhouse-server:23.1.1.3077-alpine}
       environment:
           CLICKHOUSE_DB: xapi
           CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1

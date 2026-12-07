@@ -13,11 +13,11 @@ A driver constraint is **not** a certification of every server in that range.
 
 These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 
-| Engine | Support | Supported versions | CI image | Python extra |
+| Engine | Support | CI / Compose default | Locally verified (additive) | Python extra |
 | --- | --- | --- | --- | --- |
-| Elasticsearch | ✅ Stable | 8.8 | `elasticsearch:8.8.1` | `backend-es` |
-| MongoDB | ✅ Stable | 5.0 | `mongo:5.0.9` | `backend-mongo` |
-| ClickHouse | ✅ Stable | 23.1 | `clickhouse/clickhouse-server:23.1.1.3077-alpine` | `backend-clickhouse` |
+| Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26` (2026-12-07) | `backend-es` |
+| MongoDB | ✅ Stable | `mongo:5.0.9` | — | `backend-mongo` |
+| ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:23.1.1.3077-alpine` | — | `backend-clickhouse` |
 
 | Engine | Python driver | Constraint |
 | --- | --- | --- |
@@ -55,33 +55,112 @@ Configuration for each backend is documented in
    `docker-compose.yml`, CircleCI, and Helm test manifests stay aligned.
 4. Driver upgrades that would break the current CI image are rejected
    until the new server is also in CI.
+5. **Until CircleCI runs a version matrix, every hop is gated locally**
+   (`make test-lrs-baseline`, then `make test-lrs-<engine>` on the new
+   image). A hop that fails locally does not land.
+
+## Implemented features to keep green
+
+API tests parametrize Elasticsearch, MongoDB and ClickHouse together, so
+the other two engines stay on the **baseline** image while one image is
+swapped.
+
+| Feature | ES | Mongo | ClickHouse | Tests |
+| --- | --- | --- | --- | --- |
+| POST `/xAPI/statements` | yes | yes | yes | `tests/api/test_statements_post.py` |
+| PUT `/xAPI/statements` | yes | yes | yes | `tests/api/test_statements_put.py` |
+| GET `/xAPI/statements` (incl. `related_agents`) | yes | yes | yes | `tests/api/test_statements_get.py` |
+| `partialSuccess` / `ignoreInvalid` | yes | via API params | via API params | `tests/api/test_partial_success.py`, `test_partial_success_post.py` |
+| Elasticsearch key validation | yes | n/a | n/a | `tests/backends/lrs/test_es_key_validation.py` |
+| Data backend read/write | yes | yes | yes | `tests/backends/data/test_{es,mongo,clickhouse}.py` |
+| LRS backend query/index | yes | yes | yes | `tests/backends/lrs/test_{es,mongo,clickhouse}.py` |
+
+`partialSuccess` against a Moodle `logstore_xapi` client (no query string)
+is an extra local check, not part of `make test-lrs-*`. See
+[partial success](../tutorials/lrs/partial-success.md).
+
+## Local no-regression
+
+Compose images are overridable (`RALPH_ES_IMAGE`, `RALPH_MONGO_IMAGE`,
+`RALPH_CLICKHOUSE_IMAGE`). Defaults are the supported versions above.
+The Make targets collect `tests/api` before `tests/backends`, like CircleCI,
+so the cached Motor client is not reused on a closed event loop.
+
+**Gate A — baseline (current images, must stay green):**
+
+```bash
+make test-lrs-baseline
+```
+
+**Gate B — one new image, other engines unchanged:**
+
+```bash
+make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.19.0
+make test-lrs-mongo RALPH_MONGO_IMAGE=mongo:6.0
+make test-lrs-clickhouse RALPH_CLICKHOUSE_IMAGE=clickhouse/clickhouse-server:26.8
+```
+
+Both gates must pass before the hop is recorded in the matrix. After a
+failed Gate B, re-run Gate A so a leftover container image cannot hide a
+regression on the old version.
+
+```bash
+make down
+make test-lrs-baseline
+```
+
+## Docs update at every hop
+
+When a version is added or a default image changes, update **all** of:
+
+1. This page (matrix + roadmap status)
+2. `docker-compose.yml` default (only after Gate B is green **and**
+   Gate A still is)
+3. `docs/tutorials/lrs/backends.md` Compose example
+4. Helm `src/helm/manifests/data-lake.yml` (Elasticsearch)
+5. CircleCI `.circleci/config.yml` (when the matrix moves to CI)
+6. `CHANGELOG.md`
+7. `UPGRADE.md` if a driver pin or a removed version is involved
 
 ## Upgrade roadmap
 
-Vendor support for the current CI images is stale (MongoDB 5.0 is EOL,
+Vendor support for the current images is stale (MongoDB 5.0 is EOL,
 ClickHouse 23.1 is unsupported, Elasticsearch 8.8 is outside Elastic's
-maintained 8.x minors). The work below expands CI **without** dropping the
-rows in the table above.
+maintained 8.x minors). Hops expand coverage **without** dropping the
+rows in the table above. **Local pytest is the gate until CI grows a
+matrix.**
 
-| Phase | Engine | Keep in CI | Add in CI | Driver work | Status |
+| Phase | Engine | Keep (Gate A) | Add (Gate B) | Driver work | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0 | All | current images | — | — | This documentation |
-| 1 | Elasticsearch | `8.8.1` | `8.19` (last 8.x minor) | none (`<9` already allows 8.19) | Planned |
-| 2 | MongoDB | `5.0.9` | `6.0`, then `7.0`, then `8.0` (no skipped majors) | confirm Motor / PyMongo at each hop | Planned |
-| 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS | raise `clickhouse-connect` only once 26.8 is green **and** 23.1 still is | Planned |
-| 4 | Elasticsearch | `8.8.1` + `8.19` | server `9.x` (8.x client can talk to 9.x) | later: `elasticsearch` 9.x | Planned |
+| 0 | All | current images | local `make test-lrs-*` harness | — | Done |
+| 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local gates green (2026-12-07). CI / Compose default still `8.8.1` |
+| 2 | MongoDB | `5.0.9` | `6.0`, then `7.0`, then `8.0` (no skipped majors) | Motor / PyMongo at each hop | Planned (local first) |
+| 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS | raise `clickhouse-connect` only if 26.8 **and** 23.1 are green | Planned (local first) |
+| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.x` | later: `elasticsearch` 9.x | Planned (local first) |
+
+Phase 1 (run 2026-12-07):
+
+```bash
+make test-lrs-baseline
+# 529 passed (8.8.1 / 5.0.9 / 23.1)
+make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.19.26
+# 409 passed (Mongo 5.0.9 and ClickHouse 23.1 unchanged)
+make down && make test-lrs-baseline
+# 529 passed again on 8.8.1
+```
 
 MongoDB in-place upgrades cannot skip a major: **5.0 → 6.0 → 7.0 → 8.0**.
 MongoDB 6.0 is also EOL; it is only a required hop, not a target.
 
 ClickHouse 26.8 LTS is preferred over 26.3 LTS (longer remaining support).
+Newer ClickHouse images may need a healthcheck tweak (`wget` vs `curl`).
 Do not point a 26.x server at `clickhouse-connect<0.8` in production until
-CI says otherwise.
+both images pass Gate B and Gate A.
 
 Elasticsearch 9 is not blocked by the current Python pin for the **server**
 (the 8.x client can speak to 9.x). It **is** untested. The pin `<9.0.0`
 only forbids installing elasticsearch-py 9.
 
-Each phase lands as its own PR. Compose / tutorial images become the new
-default only after the extra CI job is green; the previous image stays as
-a second job until maintainers agree to drop it.
+Each phase lands as its own PR after local gates are green. Compose /
+tutorial images become the new default only then; the previous image
+stays documented as still supported until maintainers drop it.
