@@ -8,6 +8,12 @@ Ralph LRS supports the following databases:
 - Mongo
 - ClickHouse
 
+The versions in the examples below are the images Ralph tests in CI.
+See [Supported data sources](../../features/supported-data-sources.md)
+for the full matrix, driver pins, and the upgrade roadmap (newer
+versions are added in parallel; current CI images are not dropped
+until the replacement is green).
+
 Let's add the service of your choice to the `docker-compose.yml` file:
 
 === "Elasticsearch"
@@ -17,7 +23,7 @@ Let's add the service of your choice to the `docker-compose.yml` file:
 
     services:
       db:
-        image: elasticsearch:8.1.0
+        image: elasticsearch:8.8.1
         environment:
           discovery.type: single-node
           xpack.security.enabled: "false"

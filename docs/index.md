@@ -139,6 +139,25 @@ docker run --rm -i fundocker/ralph:latest ralph --help
     alias ralph="docker run --rm -i fundocker/ralph:latest ralph"
     ```
 
+## Supported data sources
+
+Ralph LRS can store statements in the following databases. **Supported
+versions** are the images exercised in CI, not an inventory of every
+production deployment.
+
+| Engine | Support | Supported versions | Restore |
+| --- | --- | --- | --- |
+| Elasticsearch | ✅ Stable | 8.8 (CI: `8.8.1`) | n/a |
+| MongoDB | ✅ Stable | 5.0 (CI: `5.0.9`) | n/a |
+| ClickHouse | ✅ Stable | 23.1 (CI: `23.1.1.3077-alpine`) | n/a |
+
+Object stores and other backends (filesystem, S3, Swift, LDP, HTTP LRS,
+WebSocket) are listed with Python extras, driver pins, and the upgrade
+roadmap on [Supported data sources](./features/supported-data-sources.md).
+
+A currently tested database version is never dropped from CI until a
+newer version has been green **in parallel**.
+
 ## LRS specification compliance
 
 WIP.

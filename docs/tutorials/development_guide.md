@@ -45,6 +45,11 @@ RALPH_BACKENDS__LRS__ES__TEST_INDEX=test-index
 
 ## Backends
 
+Ralph's Compose and CI database images are the **supported** LRS versions.
+See [Supported data sources](../features/supported-data-sources.md): newer
+server versions are added in parallel; a current CI image is not removed
+until the replacement job is green.
+
 !!! tips "Virtual memory for Elasticsearch"
     In order to run the Elasticsearch backend locally on GNU/Linux operating
     systems, ensure that your virtual memory limits are not too low and increase

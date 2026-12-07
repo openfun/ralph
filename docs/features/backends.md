@@ -4,6 +4,10 @@ Ralph supports various backends that can be accessed to read from or write to (l
 Implemented backends are listed below along with their configuration parameters.
 If your favourite data storage method is missing, feel free to submit your implementation or get in touch!
 
+Supported server versions, CI images, Python extras and the additive
+upgrade policy are documented in
+[Supported data sources](./supported-data-sources.md).
+
 ## Key concepts
 
 Each backend has its own parameter requirements. These

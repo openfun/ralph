@@ -8,8 +8,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Docs: supported data sources matrix (LRS database versions tested in
+  CI) and additive upgrade policy
+
 ### Changed
 
+- Docs: align the LRS Elasticsearch Compose example with CI
+  (`elasticsearch:8.8.1`, was `8.1.0`)
 - Backends: rename LDP data backend `DEFAULT_STREAM_ID` setting to `STREAM_ID`
   (`--ldp-stream-id` CLI option) (BC)
 

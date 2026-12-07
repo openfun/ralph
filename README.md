@@ -45,6 +45,19 @@ Ralph is a toolbox for your learning analytics, it can be used as a:
     [xAPI](https://adlnet.gov/projects/xapi/), or
     [openedx](https://docs.openedx.org/en/latest/developers/references/internal_data_formats/tracking_logs/index) html
 
+## Supported data sources
+
+| Engine | Support | Supported versions | Restore |
+| --- | --- | --- | --- |
+| Elasticsearch | ✅ Stable | 8.8 (CI: `8.8.1`) | n/a |
+| MongoDB | ✅ Stable | 5.0 (CI: `5.0.9`) | n/a |
+| ClickHouse | ✅ Stable | 23.1 (CI: `23.1.1.3077-alpine`) | n/a |
+
+These are the LRS database versions Ralph tests in CI. Filesystem, S3, Swift,
+LDP, HTTP LRS and WebSocket backends are also supported. Full matrix, driver
+pins and the additive upgrade roadmap:
+[Supported data sources](./docs/features/supported-data-sources.md).
+
 ## ⚡️ Quick start guide: Run the LRS server
 
 > Preliminary notes:
