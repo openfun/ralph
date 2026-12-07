@@ -149,7 +149,7 @@ production deployment.
 | --- | --- | --- | --- |
 | Elasticsearch | ✅ Stable | 8.8 (CI: `8.8.1`; local: `8.19.26`) | n/a |
 | MongoDB | ✅ Stable | 5.0 (CI: `5.0.9`; local: `6.0.28`, `7.0.48`, `8.0.38`) | n/a |
-| ClickHouse | ✅ Stable | 23.1 (CI: `23.1.1.3077-alpine`) | n/a |
+| ClickHouse | ✅ Stable | 23.1 (CI: `23.1.1.3077-alpine`; local: `26.8.57.3-alpine`) | n/a |
 
 Object stores and other backends (filesystem, S3, Swift, LDP, HTTP LRS,
 WebSocket) are listed with Python extras, driver pins, and the upgrade

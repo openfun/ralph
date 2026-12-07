@@ -725,8 +725,12 @@ def async_es_lrs_backend():
 
 
 @pytest.fixture
-def clickhouse_backend():
-    """Return the `get_clickhouse_data_backend` function."""
+def clickhouse_backend(clickhouse):
+    """Return the `get_clickhouse_data_backend` function.
+
+    Depends on the `clickhouse` fixture so the test database exists: ClickHouse 26.8+
+    rejects `get_client(database=...)` when the named database is missing.
+    """
 
     def get_clickhouse_data_backend():
         """Return an instance of ClickHouseDataBackend."""
@@ -750,8 +754,12 @@ def clickhouse_backend():
 
 
 @pytest.fixture
-def clickhouse_lrs_backend():
-    """Return the `get_clickhouse_lrs_backend` function."""
+def clickhouse_lrs_backend(clickhouse):
+    """Return the `get_clickhouse_lrs_backend` function.
+
+    Depends on the `clickhouse` fixture so the test database exists: ClickHouse 26.8+
+    rejects `get_client(database=...)` when the named database is missing.
+    """
 
     def get_clickhouse_lrs_backend():
         """Return an instance of ClickHouseLRSBackend."""

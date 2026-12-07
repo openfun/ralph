@@ -23,9 +23,14 @@ and this project adheres to
   (`mongo:7.0`; CI / Compose default remains `5.0.9`)
 - Docs: record local no-regression of MongoDB `8.0.38`
   (`mongo:8.0`; CI / Compose default remains `5.0.9`)
+- Docs: record local no-regression of ClickHouse `26.8.57.3-alpine`
+  (CI / Compose default remains `23.1.1.3077-alpine`;
+  `clickhouse-connect<0.8` unchanged)
 
 ### Changed
 
+- Tests: ClickHouse fixtures create the named test database before
+  `get_client` (ClickHouse 26.8 rejects a missing database)
 - Tests: wipe the Compose DB volume before swapping a major
   server image (`make test-lrs-*`)
 - Docs: align the LRS Elasticsearch Compose example with CI
