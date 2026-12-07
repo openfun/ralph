@@ -16,7 +16,7 @@ These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 | Engine | Support | CI / Compose default | Locally verified (additive) | Python extra |
 | --- | --- | --- | --- | --- |
 | Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26` (2026-12-07) | `backend-es` |
-| MongoDB | ✅ Stable | `mongo:5.0.9` | `6.0.28`, `7.0.48` (2026-12-07) | `backend-mongo` |
+| MongoDB | ✅ Stable | `mongo:5.0.9` | `6.0.28`, `7.0.48`, `8.0.38` (2026-12-07) | `backend-mongo` |
 | ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:23.1.1.3077-alpine` | — | `backend-clickhouse` |
 
 | Engine | Python driver | Constraint |
@@ -144,7 +144,7 @@ matrix.**
 | 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local pytest + Avignon curls green (2026-12-07). CI / Compose default still `8.8.1` |
 | 2a | MongoDB | `5.0.9` | `mongo:6.0` (`6.0.28`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
 | 2b | MongoDB | `5.0.9` + `6.0` | `mongo:7.0` (`7.0.48`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
-| 2c | MongoDB | keep `5.0.9` until drop | `8.0` (target) | Motor / PyMongo | Planned (local first) |
+| 2c | MongoDB | keep `5.0.9` until drop | `mongo:8.0` (`8.0.38`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
 | 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS | raise `clickhouse-connect` only if 26.8 **and** 23.1 are green | Planned (local first) |
 | 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.x` | later: `elasticsearch` 9.x | Planned (local first) |
 
@@ -179,6 +179,18 @@ make test-lrs-mongo RALPH_MONGO_IMAGE=mongo:7.0
 # first attempt: mongod exit 62 (FCV 5.0 data on 7.0 binary)
 # after volume wipe: 399 passed (ES 8.8.1 and ClickHouse 23.1 unchanged;
 # image is 7.0.48)
+docker compose down -v && make test-lrs-baseline
+# 529 passed again on 5.0.9
+```
+
+Phase 2c (run 2026-12-07):
+
+```bash
+make test-lrs-baseline
+# 529 passed
+make test-lrs-mongo RALPH_MONGO_IMAGE=mongo:8.0
+# 399 passed (volume wiped; ES 8.8.1 and ClickHouse 23.1 unchanged;
+# image is 8.0.38)
 docker compose down -v && make test-lrs-baseline
 # 529 passed again on 5.0.9
 ```

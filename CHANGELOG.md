@@ -21,6 +21,8 @@ and this project adheres to
   (`mongo:6.0`; CI / Compose default remains `5.0.9`)
 - Docs: record local no-regression of MongoDB `7.0.48`
   (`mongo:7.0`; CI / Compose default remains `5.0.9`)
+- Docs: record local no-regression of MongoDB `8.0.38`
+  (`mongo:8.0`; CI / Compose default remains `5.0.9`)
 
 ### Changed
 
