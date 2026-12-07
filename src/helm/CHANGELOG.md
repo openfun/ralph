@@ -9,6 +9,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-07
+
+### Changed
+
+- Upgrade appVersion to `6.0.0`
+
 ## [0.5.2] - 2026-10-12
 
 ### Changed
@@ -78,6 +84,7 @@ and this project adheres to
 - Add an official Helm Chart (experimental)
 
 [unreleased]: https://github.com/openfun/ralph/tree/main/src/helm
+[0.6.0]: https://github.com/openfun/ralph/releases/tag/v0.6.0-helm
 [0.5.2]: https://github.com/openfun/ralph/releases/tag/v0.5.2-helm
 [0.5.1]: https://github.com/openfun/ralph/releases/tag/v0.5.1-helm
 [0.5.0]: https://github.com/openfun/ralph/releases/tag/v0.5.0-helm
