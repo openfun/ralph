@@ -148,7 +148,7 @@ production deployment.
 | Engine | Support | Supported versions | Restore |
 | --- | --- | --- | --- |
 | Elasticsearch | ✅ Stable | 8.8 (CI: `8.8.1`; local: `8.19.26`) | n/a |
-| MongoDB | ✅ Stable | 5.0 (CI: `5.0.9`) | n/a |
+| MongoDB | ✅ Stable | 5.0 (CI: `5.0.9`; local: `6.0.28`) | n/a |
 | ClickHouse | ✅ Stable | 23.1 (CI: `23.1.1.3077-alpine`) | n/a |
 
 Object stores and other backends (filesystem, S3, Swift, LDP, HTTP LRS,

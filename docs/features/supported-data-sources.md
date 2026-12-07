@@ -16,7 +16,7 @@ These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 | Engine | Support | CI / Compose default | Locally verified (additive) | Python extra |
 | --- | --- | --- | --- | --- |
 | Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26` (2026-12-07) | `backend-es` |
-| MongoDB | ✅ Stable | `mongo:5.0.9` | — | `backend-mongo` |
+| MongoDB | ✅ Stable | `mongo:5.0.9` | `6.0.28` (`mongo:6.0`, 2026-12-07) | `backend-mongo` |
 | ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:23.1.1.3077-alpine` | — | `backend-clickhouse` |
 
 | Engine | Python driver | Constraint |
@@ -133,8 +133,10 @@ matrix.**
 | Phase | Engine | Keep (Gate A) | Add (Gate B) | Driver work | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0 | All | current images | local `make test-lrs-*` harness | — | Done |
-| 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local gates green (2026-12-07). CI / Compose default still `8.8.1` |
-| 2 | MongoDB | `5.0.9` | `6.0`, then `7.0`, then `8.0` (no skipped majors) | Motor / PyMongo at each hop | Planned (local first) |
+| 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local pytest + Avignon curls green (2026-12-07). CI / Compose default still `8.8.1` |
+| 2a | MongoDB | `5.0.9` | `mongo:6.0` (`6.0.28`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
+| 2b | MongoDB | `5.0.9` + `6.0` | `7.0` | Motor / PyMongo | Planned (local first) |
+| 2c | MongoDB | keep `5.0.9` until drop | `8.0` (target) | Motor / PyMongo | Planned (local first) |
 | 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS | raise `clickhouse-connect` only if 26.8 **and** 23.1 are green | Planned (local first) |
 | 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.x` | later: `elasticsearch` 9.x | Planned (local first) |
 
@@ -147,6 +149,17 @@ make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.19.26
 # 409 passed (Mongo 5.0.9 and ClickHouse 23.1 unchanged)
 make down && make test-lrs-baseline
 # 529 passed again on 8.8.1
+```
+
+Phase 2a (run 2026-12-07):
+
+```bash
+make test-lrs-baseline
+# 529 passed
+make test-lrs-mongo RALPH_MONGO_IMAGE=mongo:6.0
+# 399 passed (ES 8.8.1 and ClickHouse 23.1 unchanged; image is 6.0.28)
+make down && make test-lrs-baseline
+# 529 passed again on 5.0.9
 ```
 
 MongoDB in-place upgrades cannot skip a major: **5.0 → 6.0 → 7.0 → 8.0**.

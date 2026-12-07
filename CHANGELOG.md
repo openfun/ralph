@@ -17,6 +17,8 @@ and this project adheres to
   overridable Compose database images
 - Docs: record local no-regression of Elasticsearch `8.19.26`
   (CI / Compose default remains `8.8.1`)
+- Docs: record local no-regression of MongoDB `6.0.28`
+  (`mongo:6.0`; CI / Compose default remains `5.0.9`)
 
 ### Changed
 
