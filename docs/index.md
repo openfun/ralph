@@ -19,6 +19,9 @@
 <a href="https://hub.docker.com/r/fundocker/ralph/tags">
     <img src="https://img.shields.io/docker/v/fundocker/ralph/latest?label=Docker+image" alt="Docker image version">
 </a>
+<a href="https://chat.esup-portail.org/channel/ralph-tdbp">
+    <img src="https://img.shields.io/badge/Rocket.Chat-ESUP-F5455C?logo=rocketchat&logoColor=white" alt="Rocket.Chat">
+</a>
 </p>
 
 Ralph is a toolbox for your learning analytics, it can be used as a:

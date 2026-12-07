@@ -39,6 +39,8 @@ and this project adheres to
   server image (`make test-lrs-*`)
 - Docs: align the LRS Elasticsearch Compose example with CI
   (`elasticsearch:8.8.1`, was `8.1.0`)
+- Docs: point the ESUP Rocket.Chat badge to
+  `https://chat.esup-portail.org/channel/ralph-tdbp` (invite link expired)
 - Backends: rename LDP data backend `DEFAULT_STREAM_ID` setting to `STREAM_ID`
   (`--ldp-stream-id` CLI option) (BC)
 

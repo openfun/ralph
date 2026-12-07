@@ -23,7 +23,7 @@
 <a href="https://hub.docker.com/r/openfuncharts/ralph/tags">
     <img src="https://img.shields.io/docker/v/openfuncharts/ralph?label=Helm+chart&color=blue" alt="Helm chart version">
 </a>
-<a href="https://chat.esup-portail.org/invite/mzMct3">
+<a href="https://chat.esup-portail.org/channel/ralph-tdbp">
     <img src="https://img.shields.io/badge/Rocket.Chat-ESUP-F5455C?logo=rocketchat&logoColor=white" alt="Rocket.Chat">
 </a>
 </p>
