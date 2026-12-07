@@ -8,8 +8,39 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Docs: supported data sources matrix (LRS database versions tested in
+  CI) and additive upgrade policy
+- Local LRS no-regression targets (`make test-lrs-baseline`,
+  `test-lrs-es`, `test-lrs-mongo`, `test-lrs-clickhouse`) with
+  overridable Compose database images
+- Docs: record local no-regression of Elasticsearch `8.19.26`
+  (CI / Compose default remains `8.8.1`)
+- Docs: record local no-regression of MongoDB `6.0.28`
+  (`mongo:6.0`; CI / Compose default remains `5.0.9`)
+- Docs: record local no-regression of MongoDB `7.0.48`
+  (`mongo:7.0`; CI / Compose default remains `5.0.9`)
+- Docs: record local no-regression of MongoDB `8.0.38`
+  (`mongo:8.0`; CI / Compose default remains `5.0.9`)
+- Docs: record local no-regression of ClickHouse `26.8.57.3-alpine`
+  (CI / Compose default remains `23.1.1.3077-alpine`;
+  `clickhouse-connect<0.8` unchanged)
+- Docs: record local no-regression of Elasticsearch `9.5.7`
+  (CI / Compose default remains `8.8.1`; Python client pin stays
+  `elasticsearch[async]>=8.0.0,<9.0.0`)
+
 ### Changed
 
+- Tests: ClickHouse fixtures create the named test database before
+  `get_client` (ClickHouse 26.8 rejects a missing database); the
+  `close` test expects `OK` because the HTTP client is not stateful
+- Tests: wipe the Compose DB volume before swapping a major
+  server image (`make test-lrs-*`)
+- Docs: align the LRS Elasticsearch Compose example with CI
+  (`elasticsearch:8.8.1`, was `8.1.0`)
+- Docs: point the ESUP Rocket.Chat badge to
+  `https://chat.esup-portail.org/channel/ralph-tdbp` (invite link expired)
 - Backends: rename LDP data backend `DEFAULT_STREAM_ID` setting to `STREAM_ID`
   (`--ldp-stream-id` CLI option) (BC)
 

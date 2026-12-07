@@ -19,6 +19,9 @@
 <a href="https://hub.docker.com/r/fundocker/ralph/tags">
     <img src="https://img.shields.io/docker/v/fundocker/ralph/latest?label=Docker+image" alt="Docker image version">
 </a>
+<a href="https://chat.esup-portail.org/channel/ralph-tdbp">
+    <img src="https://img.shields.io/badge/Rocket.Chat-ESUP-F5455C?logo=rocketchat&logoColor=white" alt="Rocket.Chat">
+</a>
 </p>
 
 Ralph is a toolbox for your learning analytics, it can be used as a:
@@ -138,6 +141,25 @@ docker run --rm -i fundocker/ralph:latest ralph --help
     ```bash
     alias ralph="docker run --rm -i fundocker/ralph:latest ralph"
     ```
+
+## Supported data sources
+
+Ralph LRS can store statements in the following databases. **Supported
+versions** are the images exercised in CI, not an inventory of every
+production deployment.
+
+| Engine | Support | Supported versions | Restore |
+| --- | --- | --- | --- |
+| Elasticsearch | ✅ Stable | 8.8 (CI: `8.8.1`; local: `8.19.26`, `9.5.7`) | n/a |
+| MongoDB | ✅ Stable | 5.0 (CI: `5.0.9`; local: `6.0.28`, `7.0.48`, `8.0.38`) | n/a |
+| ClickHouse | ✅ Stable | 23.1 (CI: `23.1.1.3077-alpine`; local: `26.8.57.3-alpine`) | n/a |
+
+Object stores and other backends (filesystem, S3, Swift, LDP, HTTP LRS,
+WebSocket) are listed with Python extras, driver pins, and the upgrade
+roadmap on [Supported data sources](./features/supported-data-sources.md).
+
+A currently tested database version is never dropped from CI until a
+newer version has been green **in parallel**.
 
 ## LRS specification compliance
 

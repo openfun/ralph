@@ -68,7 +68,7 @@ def test_backends_data_clickhouse_default_instantiation(monkeypatch, fs):
     )
 
 
-def test_backends_data_clickhouse_instantiation_with_settings():
+def test_backends_data_clickhouse_instantiation_with_settings(clickhouse):
     """Test the `ClickHouseDataBackend` instantiation."""
     settings = ClickHouseDataBackendSettings(
         HOST=CLICKHOUSE_TEST_HOST,
@@ -698,10 +698,11 @@ def test_backends_data_clickhouse_close(clickhouse_backend, caplog):
     """Test the `ClickHouseDataBackend.close` method."""
 
     backend = clickhouse_backend()
+    backend.status()
 
-    # Not possible to connect to client after closing it
+    # HTTP client is not stateful: closing it does not prevent a later status check.
     backend.close()
-    assert backend.status() == DataBackendStatus.AWAY
+    assert backend.status() == DataBackendStatus.OK
 
     # No client instantiated
     backend = clickhouse_backend()

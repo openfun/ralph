@@ -6,7 +6,17 @@ SHELL := /bin/bash
 DOCKER_UID           = $(shell id -u)
 DOCKER_GID           = $(shell id -g)
 DOCKER_USER          = $(DOCKER_UID):$(DOCKER_GID)
-COMPOSE              = DOCKER_USER=$(DOCKER_USER) docker compose
+# LRS database images. Defaults are the currently supported (CI) versions.
+# Override to run local no-regression against another server, e.g.
+#   make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.19.0
+RALPH_ES_IMAGE         ?= elasticsearch:8.8.1
+RALPH_MONGO_IMAGE      ?= mongo:5.0.9
+RALPH_CLICKHOUSE_IMAGE ?= clickhouse/clickhouse-server:23.1.1.3077-alpine
+COMPOSE              = DOCKER_USER=$(DOCKER_USER) \
+	RALPH_ES_IMAGE=$(RALPH_ES_IMAGE) \
+	RALPH_MONGO_IMAGE=$(RALPH_MONGO_IMAGE) \
+	RALPH_CLICKHOUSE_IMAGE=$(RALPH_CLICKHOUSE_IMAGE) \
+	docker compose
 COMPOSE_RUN          = $(COMPOSE) run --rm
 COMPOSE_TEST_RUN     = $(COMPOSE_RUN)
 COMPOSE_TEST_RUN_APP = $(COMPOSE_TEST_RUN) app
@@ -273,6 +283,68 @@ test: ## run back-end tests
 test: run
 	bin/pytest
 .PHONY: test
+
+# Pytest paths that hit a live LRS database (API tests parametrize ES +
+# Mongo + ClickHouse, so all three services must be up).
+PYTEST_LRS_API = \
+	tests/api/test_statements_post.py \
+	tests/api/test_statements_put.py \
+	tests/api/test_statements_get.py \
+	tests/api/test_partial_success.py \
+	tests/api/test_partial_success_post.py
+PYTEST_LRS_ES_BACKENDS = \
+	tests/backends/data/test_es.py \
+	tests/backends/data/test_async_es.py \
+	tests/backends/lrs/test_es.py \
+	tests/backends/lrs/test_async_es.py \
+	tests/backends/lrs/test_es_key_validation.py
+PYTEST_LRS_MONGO_BACKENDS = \
+	tests/backends/data/test_mongo.py \
+	tests/backends/lrs/test_mongo.py \
+	tests/backends/lrs/test_async_mongo.py
+PYTEST_LRS_CLICKHOUSE_BACKENDS = \
+	tests/backends/data/test_clickhouse.py \
+	tests/backends/lrs/test_clickhouse.py
+# API tests first: they match CircleCI collection order (tests/api before
+# tests/backends). Reversing that reuses an lru_cached Motor client on a
+# closed event loop (RuntimeError: Event loop is closed).
+PYTEST_LRS_ES = $(PYTEST_LRS_API) $(PYTEST_LRS_ES_BACKENDS)
+PYTEST_LRS_MONGO = $(PYTEST_LRS_API) $(PYTEST_LRS_MONGO_BACKENDS)
+PYTEST_LRS_CLICKHOUSE = $(PYTEST_LRS_API) $(PYTEST_LRS_CLICKHOUSE_BACKENDS)
+
+test-lrs-baseline: ## no-regression on currently supported DB images
+test-lrs-baseline: run-databases
+	@echo "=== baseline ES=$(RALPH_ES_IMAGE) Mongo=$(RALPH_MONGO_IMAGE) CH=$(RALPH_CLICKHOUSE_IMAGE) ==="
+	$(COMPOSE_TEST_RUN_APP) pytest \
+		$(PYTEST_LRS_API) \
+		$(PYTEST_LRS_ES_BACKENDS) \
+		$(PYTEST_LRS_MONGO_BACKENDS) \
+		$(PYTEST_LRS_CLICKHOUSE_BACKENDS)
+.PHONY: test-lrs-baseline
+
+test-lrs-es: ## no-regression ES (RALPH_ES_IMAGE; other DBs stay at default)
+test-lrs-es: run-mongo run-clickhouse
+	@echo "=== elasticsearch $(RALPH_ES_IMAGE) ==="
+	@$(COMPOSE) rm -sf -v elasticsearch
+	@$(COMPOSE) up -d --wait --force-recreate elasticsearch
+	$(COMPOSE_TEST_RUN_APP) pytest $(PYTEST_LRS_ES)
+.PHONY: test-lrs-es
+
+test-lrs-mongo: ## no-regression MongoDB (RALPH_MONGO_IMAGE; other DBs stay at default)
+test-lrs-mongo: run-es run-clickhouse
+	@echo "=== mongo $(RALPH_MONGO_IMAGE) ==="
+	@$(COMPOSE) rm -sf -v mongo
+	@$(COMPOSE) up -d --wait --force-recreate mongo
+	$(COMPOSE_TEST_RUN_APP) pytest $(PYTEST_LRS_MONGO)
+.PHONY: test-lrs-mongo
+
+test-lrs-clickhouse: ## no-regression ClickHouse (RALPH_CLICKHOUSE_IMAGE; other DBs stay at default)
+test-lrs-clickhouse: run-es run-mongo
+	@echo "=== clickhouse $(RALPH_CLICKHOUSE_IMAGE) ==="
+	@$(COMPOSE) rm -sf -v clickhouse
+	@$(COMPOSE) up -d --wait --force-recreate clickhouse
+	$(COMPOSE_TEST_RUN_APP) pytest $(PYTEST_LRS_CLICKHOUSE)
+.PHONY: test-lrs-clickhouse
 
 # -- Misc
 help:

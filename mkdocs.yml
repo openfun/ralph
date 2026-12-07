@@ -46,6 +46,7 @@ nav:
     - Features:
         - LRS HTTP server: features/api.md
         - Backends for data storage: features/backends.md
+        - Supported data sources: features/supported-data-sources.md
         - Learning statements models: features/models.md
     - Tutorials:
         - Ralph CLI Guide: tutorials/cli.md

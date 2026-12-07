@@ -23,7 +23,7 @@
 <a href="https://hub.docker.com/r/openfuncharts/ralph/tags">
     <img src="https://img.shields.io/docker/v/openfuncharts/ralph?label=Helm+chart&color=blue" alt="Helm chart version">
 </a>
-<a href="https://chat.esup-portail.org/invite/mzMct3">
+<a href="https://chat.esup-portail.org/channel/ralph-tdbp">
     <img src="https://img.shields.io/badge/Rocket.Chat-ESUP-F5455C?logo=rocketchat&logoColor=white" alt="Rocket.Chat">
 </a>
 </p>
@@ -44,6 +44,19 @@ Ralph is a toolbox for your learning analytics, it can be used as a:
     convert them from and to various standard formats such as
     [xAPI](https://adlnet.gov/projects/xapi/), or
     [openedx](https://docs.openedx.org/en/latest/developers/references/internal_data_formats/tracking_logs/index) html
+
+## Supported data sources
+
+| Engine | Support | Supported versions | Restore |
+| --- | --- | --- | --- |
+| Elasticsearch | ✅ Stable | 8.8 (CI: `8.8.1`; local: `8.19.26`, `9.5.7`) | n/a |
+| MongoDB | ✅ Stable | 5.0 (CI: `5.0.9`; local: `6.0.28`, `7.0.48`, `8.0.38`) | n/a |
+| ClickHouse | ✅ Stable | 23.1 (CI: `23.1.1.3077-alpine`; local: `26.8.57.3-alpine`) | n/a |
+
+These are the LRS database versions Ralph tests in CI. Filesystem, S3, Swift,
+LDP, HTTP LRS and WebSocket backends are also supported. Full matrix, driver
+pins and the additive upgrade roadmap:
+[Supported data sources](./docs/features/supported-data-sources.md).
 
 ## ⚡️ Quick start guide: Run the LRS server
 

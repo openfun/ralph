@@ -2,7 +2,7 @@
 
 Welcome to our developer contribution guidelines!
 
-You should know that we would be glad to help you contribute to Ralph! Here's our [Rocket.Chat](https://chat.esup-portail.org/invite/mzMct3) to contact us easily.
+You should know that we would be glad to help you contribute to Ralph! Here's our [Rocket.Chat](https://chat.esup-portail.org/channel/ralph-tdbp) to contact us easily.
 
 
 ## Preparation
@@ -44,6 +44,18 @@ RALPH_BACKENDS__LRS__ES__TEST_INDEX=test-index
     Defaults are provided for some environment variables that you can use by uncommenting them.
 
 ## Backends
+
+Ralph's Compose and CI database images are the **supported** LRS versions.
+See [Supported data sources](../features/supported-data-sources.md).
+Before changing a database image, run the local no-regression gates:
+
+```bash
+make test-lrs-baseline
+make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.19.0   # example hop
+```
+
+A currently tested image is not removed until the new one is green **and**
+the baseline still is.
 
 !!! tips "Virtual memory for Elasticsearch"
     In order to run the Elasticsearch backend locally on GNU/Linux operating
