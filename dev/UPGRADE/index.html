@@ -1074,6 +1074,30 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rename_ldp_default_stream_id_setting_issue_572" class="md-nav__link">
+    <span class="md-ellipsis">
+      Rename LDP DEFAULT_STREAM_ID setting (issue #572)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#510_partial_success_issue_622" class="md-nav__link">
     <span class="md-ellipsis">
       5.1.0 — partial success (issue #622)
@@ -1327,6 +1351,30 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rename_ldp_default_stream_id_setting_issue_572" class="md-nav__link">
+    <span class="md-ellipsis">
+      Rename LDP DEFAULT_STREAM_ID setting (issue #572)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#510_partial_success_issue_622" class="md-nav__link">
     <span class="md-ellipsis">
       5.1.0 — partial success (issue #622)
@@ -1474,6 +1522,20 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h3>
+<h4 id="rename_ldp_default_stream_id_setting_issue_572">Rename LDP <code>DEFAULT_STREAM_ID</code> setting (issue #572)<a class="headerlink" href="#rename_ldp_default_stream_id_setting_issue_572" title="Permanent link">&para;</a></h4>
+<p>The <code>DEFAULT_STREAM_ID</code> setting of the LDP data backend has been renamed to
+<code>STREAM_ID</code>. The old name is no longer read, so you must update your
+configuration:</p>
+<ul>
+<li>environment variable: <code>RALPH_BACKENDS__DATA__LDP__DEFAULT_STREAM_ID</code> becomes
+  <code>RALPH_BACKENDS__DATA__LDP__STREAM_ID</code></li>
+<li>CLI option: <code>--ldp-default-stream-id</code> becomes <code>--ldp-stream-id</code></li>
+<li>Python: <code>LDPDataBackendSettings(DEFAULT_STREAM_ID=...)</code> becomes
+  <code>LDPDataBackendSettings(STREAM_ID=...)</code></li>
+</ul>
+<p>As before, the stream can still be selected per command with the <code>--target</code>
+option, which takes precedence over this setting.</p>
 <h3 id="510_partial_success_issue_622">5.1.0 — partial success (issue #622)<a class="headerlink" href="#510_partial_success_issue_622" title="Permanent link">&para;</a></h3>
 <h4 id="partialsuccess_issue_622">partialSuccess (issue #622)<a class="headerlink" href="#partialsuccess_issue_622" title="Permanent link">&para;</a></h4>
 <p>Optional bulk ingestion when some statements in a batch are invalid.</p>
