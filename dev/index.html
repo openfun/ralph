@@ -453,6 +453,15 @@ for a seamless transition. 🚀
 </li>
       
         <li class="md-nav__item">
+  <a href="#supported_data_sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      Supported data sources
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lrs_specification_compliance" class="md-nav__link">
     <span class="md-ellipsis">
       LRS specification compliance
@@ -504,6 +513,8 @@ for a seamless transition. 🚀
   
     
     
+      
+        
       
         
       
@@ -575,6 +586,27 @@ for a seamless transition. 🚀
   
   <span class="md-ellipsis">
     Backends for data storage
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="features/supported-data-sources/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Supported data sources
   </span>
   
 
@@ -1313,6 +1345,15 @@ for a seamless transition. 🚀
 </li>
       
         <li class="md-nav__item">
+  <a href="#supported_data_sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      Supported data sources
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lrs_specification_compliance" class="md-nav__link">
     <span class="md-ellipsis">
       LRS specification compliance
@@ -1389,6 +1430,9 @@ for a seamless transition. 🚀
 </a>
 <a href="https://hub.docker.com/r/fundocker/ralph/tags">
     <img src="https://img.shields.io/docker/v/fundocker/ralph/latest?label=Docker+image" alt="Docker image version">
+</a>
+<a href="https://chat.esup-portail.org/channel/ralph-tdbp">
+    <img src="https://img.shields.io/badge/Rocket.Chat-ESUP-F5455C?logo=rocketchat&logoColor=white" alt="Rocket.Chat">
 </a>
 </p>
 
@@ -1490,6 +1534,45 @@ can be pulled from DockerHub:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">alias</span><span class="w"> </span><span class="nv">ralph</span><span class="o">=</span><span class="s2">"docker run --rm -i fundocker/ralph:latest ralph"</span>
 </span></code></pre></div>
 </details>
+<h2 id="supported_data_sources">Supported data sources<a class="headerlink" href="#supported_data_sources" title="Permanent link">&para;</a></h2>
+<p>Ralph LRS can store statements in the following databases. <strong>Supported
+versions</strong> are the images exercised in CI, not an inventory of every
+production deployment.</p>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Support</th>
+<th>Supported versions</th>
+<th>Restore</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elasticsearch</td>
+<td>✅ Stable</td>
+<td>8.8 (CI: <code>8.8.1</code>; local: <code>8.19.26</code>, <code>9.5.7</code>)</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>MongoDB</td>
+<td>✅ Stable</td>
+<td>5.0 (CI: <code>5.0.9</code>; local: <code>6.0.28</code>, <code>7.0.48</code>, <code>8.0.38</code>)</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>ClickHouse</td>
+<td>✅ Stable</td>
+<td>23.1 (CI: <code>23.1.1.3077-alpine</code>; local: <code>26.8.57.3-alpine</code>)</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<p>Object stores and other backends (filesystem, S3, Swift, LDP, HTTP LRS,
+WebSocket) are listed with Python extras, driver pins, and the upgrade
+roadmap on <a href="features/supported-data-sources/">Supported data sources</a>.</p>
+<p>A currently tested database version is never dropped from CI until a
+newer version has been green <strong>in parallel</strong>.</p>
 <h2 id="lrs_specification_compliance">LRS specification compliance<a class="headerlink" href="#lrs_specification_compliance" title="Permanent link">&para;</a></h2>
 <p>WIP.</p>
 <h2 id="contributing_to_ralph">Contributing to Ralph<a class="headerlink" href="#contributing_to_ralph" title="Permanent link">&para;</a></h2>
