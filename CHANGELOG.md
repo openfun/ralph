@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-07
+
 ### Added
 
 - Docs: supported data sources matrix (LRS database versions tested in
@@ -592,7 +594,8 @@ as per the xAPI specification
 - Add optional sentry integration
 - Distribute Arnold's tray to deploy Ralph in a k8s cluster as cronjobs
 
-[unreleased]: https://github.com/openfun/ralph/compare/v5.1.0...main
+[unreleased]: https://github.com/openfun/ralph/compare/v6.0.0...main
+[6.0.0]: https://github.com/openfun/ralph/compare/v5.1.0...v6.0.0
 [5.1.0]: https://github.com/openfun/ralph/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/openfun/ralph/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/openfun/ralph/compare/v4.2.0...v5.0.0

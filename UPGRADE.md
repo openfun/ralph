@@ -4,7 +4,7 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Unreleased
+### 6.0.0 — Rename LDP `STREAM_ID` setting (issue #572)
 
 #### Rename LDP `DEFAULT_STREAM_ID` setting (issue #572)
 
