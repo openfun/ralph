@@ -16,7 +16,7 @@ These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 | Engine | Support | CI / Compose default | Locally verified (additive) | Python extra |
 | --- | --- | --- | --- | --- |
 | Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26` (2026-12-07) | `backend-es` |
-| MongoDB | ✅ Stable | `mongo:5.0.9` | `6.0.28` (`mongo:6.0`, 2026-12-07) | `backend-mongo` |
+| MongoDB | ✅ Stable | `mongo:5.0.9` | `6.0.28`, `7.0.48` (2026-12-07) | `backend-mongo` |
 | ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:23.1.1.3077-alpine` | — | `backend-clickhouse` |
 
 | Engine | Python driver | Constraint |
@@ -104,8 +104,16 @@ Both gates must pass before the hop is recorded in the matrix. After a
 failed Gate B, re-run Gate A so a leftover container image cannot hide a
 regression on the old version.
 
+`make test-lrs-*` removes the target service **and its anonymous
+volume** before starting the new image. MongoDB refuses to start 7.0 on
+a data directory whose featureCompatibilityVersion is still `5.0`
+(exit 62). These gates test Ralph against a **fresh** server of that
+version, not an in-place FCV upgrade.
+
+After Gate B, wipe volumes before returning to the baseline image:
+
 ```bash
-make down
+docker compose down -v
 make test-lrs-baseline
 ```
 
@@ -135,7 +143,7 @@ matrix.**
 | 0 | All | current images | local `make test-lrs-*` harness | — | Done |
 | 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local pytest + Avignon curls green (2026-12-07). CI / Compose default still `8.8.1` |
 | 2a | MongoDB | `5.0.9` | `mongo:6.0` (`6.0.28`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
-| 2b | MongoDB | `5.0.9` + `6.0` | `7.0` | Motor / PyMongo | Planned (local first) |
+| 2b | MongoDB | `5.0.9` + `6.0` | `mongo:7.0` (`7.0.48`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
 | 2c | MongoDB | keep `5.0.9` until drop | `8.0` (target) | Motor / PyMongo | Planned (local first) |
 | 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS | raise `clickhouse-connect` only if 26.8 **and** 23.1 are green | Planned (local first) |
 | 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.x` | later: `elasticsearch` 9.x | Planned (local first) |
@@ -159,6 +167,19 @@ make test-lrs-baseline
 make test-lrs-mongo RALPH_MONGO_IMAGE=mongo:6.0
 # 399 passed (ES 8.8.1 and ClickHouse 23.1 unchanged; image is 6.0.28)
 make down && make test-lrs-baseline
+# 529 passed again on 5.0.9
+```
+
+Phase 2b (run 2026-12-07):
+
+```bash
+make test-lrs-baseline
+# 529 passed
+make test-lrs-mongo RALPH_MONGO_IMAGE=mongo:7.0
+# first attempt: mongod exit 62 (FCV 5.0 data on 7.0 binary)
+# after volume wipe: 399 passed (ES 8.8.1 and ClickHouse 23.1 unchanged;
+# image is 7.0.48)
+docker compose down -v && make test-lrs-baseline
 # 529 passed again on 5.0.9
 ```
 

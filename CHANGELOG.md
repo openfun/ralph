@@ -19,9 +19,13 @@ and this project adheres to
   (CI / Compose default remains `8.8.1`)
 - Docs: record local no-regression of MongoDB `6.0.28`
   (`mongo:6.0`; CI / Compose default remains `5.0.9`)
+- Docs: record local no-regression of MongoDB `7.0.48`
+  (`mongo:7.0`; CI / Compose default remains `5.0.9`)
 
 ### Changed
 
+- Tests: wipe the Compose DB volume before swapping a major
+  server image (`make test-lrs-*`)
 - Docs: align the LRS Elasticsearch Compose example with CI
   (`elasticsearch:8.8.1`, was `8.1.0`)
 - Backends: rename LDP data backend `DEFAULT_STREAM_ID` setting to `STREAM_ID`

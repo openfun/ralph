@@ -325,6 +325,7 @@ test-lrs-baseline: run-databases
 test-lrs-es: ## no-regression ES (RALPH_ES_IMAGE; other DBs stay at default)
 test-lrs-es: run-mongo run-clickhouse
 	@echo "=== elasticsearch $(RALPH_ES_IMAGE) ==="
+	@$(COMPOSE) rm -sf -v elasticsearch
 	@$(COMPOSE) up -d --wait --force-recreate elasticsearch
 	$(COMPOSE_TEST_RUN_APP) pytest $(PYTEST_LRS_ES)
 .PHONY: test-lrs-es
@@ -332,6 +333,7 @@ test-lrs-es: run-mongo run-clickhouse
 test-lrs-mongo: ## no-regression MongoDB (RALPH_MONGO_IMAGE; other DBs stay at default)
 test-lrs-mongo: run-es run-clickhouse
 	@echo "=== mongo $(RALPH_MONGO_IMAGE) ==="
+	@$(COMPOSE) rm -sf -v mongo
 	@$(COMPOSE) up -d --wait --force-recreate mongo
 	$(COMPOSE_TEST_RUN_APP) pytest $(PYTEST_LRS_MONGO)
 .PHONY: test-lrs-mongo
@@ -339,6 +341,7 @@ test-lrs-mongo: run-es run-clickhouse
 test-lrs-clickhouse: ## no-regression ClickHouse (RALPH_CLICKHOUSE_IMAGE; other DBs stay at default)
 test-lrs-clickhouse: run-es run-mongo
 	@echo "=== clickhouse $(RALPH_CLICKHOUSE_IMAGE) ==="
+	@$(COMPOSE) rm -sf -v clickhouse
 	@$(COMPOSE) up -d --wait --force-recreate clickhouse
 	$(COMPOSE_TEST_RUN_APP) pytest $(PYTEST_LRS_CLICKHOUSE)
 .PHONY: test-lrs-clickhouse
