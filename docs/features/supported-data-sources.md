@@ -15,7 +15,7 @@ These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 
 | Engine | Support | CI / Compose default | Locally verified (additive) | Python extra |
 | --- | --- | --- | --- | --- |
-| Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26` (2026-12-07) | `backend-es` |
+| Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26`, `9.5.7` (2026-12-07) | `backend-es` |
 | MongoDB | ✅ Stable | `mongo:5.0.9` | `6.0.28`, `7.0.48`, `8.0.38` (2026-12-07) | `backend-mongo` |
 | ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:23.1.1.3077-alpine` | `26.8.57.3-alpine` (2026-12-07) | `backend-clickhouse` |
 
@@ -146,7 +146,7 @@ matrix.**
 | 2b | MongoDB | `5.0.9` + `6.0` | `mongo:7.0` (`7.0.48`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
 | 2c | MongoDB | keep `5.0.9` until drop | `mongo:8.0` (`8.0.38`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
 | 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS (`26.8.57.3-alpine`) | pin `clickhouse-connect<0.8` kept (23.1 and 26.8 both green) | Local gates green (2026-12-07). CI / Compose default still `23.1.1.3077-alpine` |
-| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.x` | later: `elasticsearch` 9.x | Planned (local first) |
+| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.5.7` | pin `elasticsearch[async]<9` kept (8.x client talks to 9.x) | Local pytest + Avignon curls green (2026-12-07). CI / Compose default still `8.8.1` |
 
 Phase 1 (run 2026-12-07):
 
@@ -215,11 +215,26 @@ The Compose healthcheck (`wget … /ping`) still works on
 `26.8.57.3-alpine`. `clickhouse-connect<0.8` stayed: both 23.1 and 26.8
 passed with that pin. ClickHouse 26.8 rejects `get_client(database=…)`
 when the named database is missing; the test fixtures now create
-`test_statements` first (23.1 still green).
+`test_statements` first (23.1 still green). After `close()`,
+`status()` is still `OK`: the ClickHouse client is HTTP and not
+stateful.
+
+Phase 4 (run 2026-12-07):
+
+```bash
+make test-lrs-baseline
+# 529 passed
+make test-lrs-es RALPH_ES_IMAGE=elasticsearch:9.5.7
+# 409 passed (Mongo 5.0.9 and ClickHouse 23.1 unchanged)
+# Avignon T1b/T1/T2b identical on 8.8.1 and 9.5.7
+docker compose down -v && make test-lrs-baseline
+# 529 passed again on 8.8.1
+```
 
 Elasticsearch 9 is not blocked by the current Python pin for the **server**
-(the 8.x client can speak to 9.x). It **is** untested. The pin `<9.0.0`
-only forbids installing elasticsearch-py 9.
+(the 8.x client speaks to 9.x; local Gate B on `9.5.7` is green). The pin
+`<9.0.0` only forbids installing elasticsearch-py 9. Compose / CI still
+use `8.8.1`.
 
 Each phase lands as its own PR after local gates are green. Compose /
 tutorial images become the new default only then; the previous image

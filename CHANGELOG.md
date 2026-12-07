@@ -26,11 +26,15 @@ and this project adheres to
 - Docs: record local no-regression of ClickHouse `26.8.57.3-alpine`
   (CI / Compose default remains `23.1.1.3077-alpine`;
   `clickhouse-connect<0.8` unchanged)
+- Docs: record local no-regression of Elasticsearch `9.5.7`
+  (CI / Compose default remains `8.8.1`; Python client pin stays
+  `elasticsearch[async]>=8.0.0,<9.0.0`)
 
 ### Changed
 
 - Tests: ClickHouse fixtures create the named test database before
-  `get_client` (ClickHouse 26.8 rejects a missing database)
+  `get_client` (ClickHouse 26.8 rejects a missing database); the
+  `close` test expects `OK` because the HTTP client is not stateful
 - Tests: wipe the Compose DB volume before swapping a major
   server image (`make test-lrs-*`)
 - Docs: align the LRS Elasticsearch Compose example with CI
