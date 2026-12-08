@@ -43,11 +43,10 @@ class AsyncESLRSBackend(BaseAsyncLRSBackend[ESLRSBackendSettings], AsyncESDataBa
     async def query_statements_by_ids(
         self, ids: List[str], target: Optional[str] = None
     ) -> AsyncIterator[dict]:
-        """Yield statements with matching ids from the backend."""
-        query = self.query_class(query={"terms": {"_id": ids}})
+        """Yield statements with matching ids without opening a point in time."""
         try:
-            async for document in self.read(query=query, target=target):
-                yield document["_source"]
+            async for document in self.mget_sources(ids=ids, target=target):
+                yield document
         except (BackendException, BackendParameterException) as error:
             logger.error("Failed to read from Elasticsearch")
             raise error

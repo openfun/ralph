@@ -60,11 +60,12 @@ class ESLRSBackend(BaseLRSBackend[ESLRSBackendSettings], ESDataBackend):
     def query_statements_by_ids(
         self, ids: List[str], target: Optional[str] = None
     ) -> Iterator[dict]:
-        """Yield statements with matching ids from the backend."""
-        query = self.query_class(query={"terms": {"_id": ids}})
+        """Yield statements with matching ids from the backend.
+
+        Uses ``mget`` so POST/PUT dedup does not leak point-in-time contexts.
+        """
         try:
-            es_response = self.read(query=query, target=target)
-            yield from (document["_source"] for document in es_response)
+            yield from self.mget_sources(ids=ids, target=target)
         except (BackendException, BackendParameterException) as error:
             logger.error("Failed to read from Elasticsearch")
             raise error

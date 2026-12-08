@@ -4,6 +4,7 @@ from pathlib import Path
 
 CHART = Path(__file__).resolve().parents[1] / "src" / "helm" / "ralph"
 CM_LRS = (CHART / "templates" / "cm_lrs.yaml").read_text(encoding="utf-8")
+DEPLOYMENT = (CHART / "templates" / "deployment.yaml").read_text(encoding="utf-8")
 
 
 def test_helm_emits_restrict_by_scopes_env():
@@ -18,3 +19,12 @@ def test_helm_reads_oidc_audience_from_values():
     assert "lrs.auth.oidc.issuerURI" in CM_LRS
     assert "lrs.authOIDCAudience" not in CM_LRS
     assert "lrs.authOIDCIssuerURI" not in CM_LRS
+
+
+def test_helm_liveness_uses_lbheartbeat():
+    """Liveness must not hit the database; readiness does."""
+    live = DEPLOYMENT.split("livenessProbe:", 1)[1].split("readinessProbe:", 1)[0]
+    ready = DEPLOYMENT.split("readinessProbe:", 1)[1]
+    assert "path: /__lbheartbeat__" in live
+    assert "path: /__heartbeat__" not in live
+    assert "path: /__heartbeat__" in ready

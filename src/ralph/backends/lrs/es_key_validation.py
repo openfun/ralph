@@ -21,8 +21,8 @@ class ElasticsearchKeyValidationError(ValueError):
 
 def elasticsearch_key_validation_enabled() -> bool:
     """Return whether ES key validation should run for incoming statements."""
-    return (
-        settings.RUNSERVER_BACKEND == "es" and settings.LRS_ELASTICSEARCH_VALIDATE_KEYS
+    return settings.RUNSERVER_BACKEND in {"es", "async_es"} and (
+        settings.LRS_ELASTICSEARCH_VALIDATE_KEYS
     )
 
 

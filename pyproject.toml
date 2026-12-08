@@ -79,7 +79,7 @@ backends = [
     "ralph-malph[backend-clickhouse,backend-es,backend-ldp,backend-lrs,backend-mongo,backend-s3,backend-swift,backend-ws]",
 ]
 ci = [
-    "twine==5.1.1",
+    "twine>=6.1,<8",
 ]
 cli = [
     "bcrypt>=4.0.0",
@@ -111,7 +111,6 @@ dev = [
     "responses==0.25.3",
     "ruff==0.6.5",
     "types-python-dateutil ==2.9.0.20240906",
-    "types-python-jose ==3.3.4.20240106",
     "types-requests<2.32.0.20240915",
     "types-cachetools ==5.5.0.20240820",
 ]
@@ -121,7 +120,7 @@ lrs = [
     "cachetools==5.5.0",
     "httpx==0.28.1",
     "sentry_sdk==2.14.0",
-    "python-jose==3.3.0",
+    "PyJWT[crypto]>=2.8,<3.0",
     "uvicorn[standard]==0.30.6",
 ]
 full = [

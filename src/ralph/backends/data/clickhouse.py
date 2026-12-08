@@ -33,8 +33,9 @@ from ralph.backends.data.base import (
     Listable,
     Writable,
 )
+from ralph.backends.lrs.base import validate_lrs_target
 from ralph.conf import BASE_SETTINGS_CONFIG, ClientOptions
-from ralph.exceptions import BackendException
+from ralph.exceptions import BackendException, BackendParameterException
 from ralph.utils import iter_by_batch, parse_iterable_to_dict
 
 logger = logging.getLogger(__name__)
@@ -247,6 +248,15 @@ class ClickHouseDataBackend(
             query, target, chunk_size, raw_output, ignore_errors, max_statements
         )
 
+    def _validated_table(self, target: Optional[str]) -> str:
+        """Return a table name that is safe to interpolate into SQL."""
+        table = target if target else self.settings.EVENT_TABLE_NAME
+        try:
+            validate_lrs_target(table)
+        except ValueError as error:
+            raise BackendParameterException(str(error)) from error
+        return table
+
     def _read_dicts(
         self,
         query: ClickHouseQuery,
@@ -255,7 +265,7 @@ class ClickHouseDataBackend(
         ignore_errors: bool,
     ) -> Iterator[dict]:
         """Method called by `self.read` yielding dictionaries. See `self.read`."""
-        target = target if target else self.settings.EVENT_TABLE_NAME
+        target = self._validated_table(target)
 
         if isinstance(query.select, str):
             query.select = [query.select]
@@ -340,7 +350,7 @@ class ClickHouseDataBackend(
     ) -> int:
         """Method called by `self.write` writing dictionaries. See `self.write`."""
         count = 0
-        target = target if target else self.settings.EVENT_TABLE_NAME
+        target = self._validated_table(target)
         msg = "Start writing to the %s table of the %s database (chunk size: %d)"
         logger.debug(msg, target, self.database, chunk_size)
         insert_tuples = self._to_insert_tuples(data, ignore_errors)

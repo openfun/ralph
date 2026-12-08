@@ -1093,3 +1093,70 @@ async def test_api_statements_get_scopes_with_authority(  # noqa: PLR0913
         assert response.json() == {"statements": [statements[1], statements[0]]}
     else:
         assert response.json() == {"statements": [statements[0]]}
+
+
+@pytest.mark.anyio
+async def test_api_statements_get_ascending_false(
+    client, insert_statements_and_monkeypatch_backend, basic_auth_credentials
+):
+    """`ascending=false` must stay a boolean False, not a truthy string."""
+    statements = [
+        {
+            "id": "be67b160-d958-4f51-b8b8-1892002dbac6",
+            "timestamp": (datetime.now() - timedelta(hours=1)).isoformat(),
+        },
+        {
+            "id": "72c81e98-1763-4730-8cfc-f5ab34f1bad2",
+            "timestamp": datetime.now().isoformat(),
+        },
+    ]
+    insert_statements_and_monkeypatch_backend(statements)
+
+    response = await client.get(
+        "/xAPI/statements/?ascending=false",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"statements": [statements[1], statements[0]]}
+
+
+@pytest.mark.anyio
+async def test_api_statements_get_related_agents_false_is_boolean(
+    client, insert_statements_and_monkeypatch_backend, basic_auth_credentials
+):
+    """`related_agents=false` must not enable related-agent matching."""
+    agent_1 = mock_agent("mbox", 1)
+    agent_2 = mock_agent("mbox", 2)
+    statements = [
+        {
+            "id": "be67b160-d958-4f51-b8b8-1892002dbac6",
+            "timestamp": datetime.now().isoformat(),
+            "actor": agent_1,
+            "authority": agent_1,
+        },
+        {
+            "id": "72c81e98-1763-4730-8cfc-f5ab34f1bad2",
+            "timestamp": datetime.now().isoformat(),
+            "actor": agent_2,
+            "authority": agent_1,
+        },
+    ]
+    insert_statements_and_monkeypatch_backend(statements)
+    headers = {"Authorization": f"Basic {basic_auth_credentials}"}
+    agent_q = quote_plus(json.dumps(agent_1))
+
+    response = await client.get(
+        f"/xAPI/statements/?agent={agent_q}&related_agents=false",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert response.json() == {"statements": [statements[0]]}
+
+    response = await client.get(
+        f"/xAPI/statements/?agent={agent_q}&related_agents=true",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    returned_ids = {item["id"] for item in response.json()["statements"]}
+    assert returned_ids == {statements[0]["id"], statements[1]["id"]}

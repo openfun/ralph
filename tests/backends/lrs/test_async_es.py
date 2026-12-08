@@ -379,21 +379,18 @@ async def test_backends_lrs_es_query_statements_by_ids_search_query_failure(
     query failure, should raise a `BackendException` and log the error.
     """
 
-    def mock_search(**_):
-        """Mock the Elasticsearch.search method."""
+    async def mock_mget(**_):
+        """Mock the Elasticsearch.mget method."""
         raise ApiError("Query error", ApiResponseMeta(*([None] * 5)), None)
 
     backend = async_es_lrs_backend()
-    monkeypatch.setattr(backend.client, "search", mock_search)
+    monkeypatch.setattr(backend.client, "mget", mock_mget)
 
-    msg = r"Failed to execute Elasticsearch query: ApiError\(None, 'Query error'\)"
+    msg = r"Failed to mget Elasticsearch documents: ApiError\(None, 'Query error'\)"
     with pytest.raises(BackendException, match=msg):
         with caplog.at_level(logging.ERROR):
             _ = [
-                statement
-                async for statement in backend.query_statements_by_ids(
-                    RalphStatementsQuery.model_construct()
-                )
+                statement async for statement in backend.query_statements_by_ids(["1"])
             ]
 
     await backend.close()

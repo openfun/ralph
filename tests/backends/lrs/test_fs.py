@@ -356,3 +356,15 @@ def test_backends_lrs_fs_query_statements_by_ids(fs, fs_lrs_backend):
     assert backend.query_statements_by_ids(["foo2"], target=custom_target) == [
         {"id": "foo2"}
     ]
+
+
+def test_backends_lrs_fs_write_appends_twice(fs, fs_lrs_backend):
+    """A second LRS write must append; CREATE would raise FileExistsError."""
+    backend = fs_lrs_backend()
+    first = [{"id": "1", "timestamp": "2023-06-24T00:00:20.194929+00:00"}]
+    second = [{"id": "2", "timestamp": "2023-06-25T00:00:20.194929+00:00"}]
+    assert backend.write(first) == 1
+    assert backend.write(second) == 1
+    result = backend.query_statements(RalphStatementsQuery.model_construct(limit=10))
+    assert [statement["id"] for statement in result.statements] == ["1", "2"]
+    backend.close()
