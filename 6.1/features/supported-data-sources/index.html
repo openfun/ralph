@@ -1,0 +1,1828 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A learning events processor to feed your LRS">
+      
+      
+        <meta name="author" content="Open FUN (France Universite Numerique)">
+      
+      
+        <link rel="canonical" href="https://openfun.github.io/ralph/latest/features/supported-data-sources/">
+      
+      
+        <link rel="prev" href="../backends/">
+      
+      
+        <link rel="next" href="../models/">
+      
+      
+      <link rel="icon" href="../../img/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.34">
+    
+    
+      
+        <title>Supported data sources - Ralph</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.35f28582.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../css/mkdocsoad.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="pink" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#supported_data_sources" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  <!-- the following line is displayed in the announcement bar -->
+<!-- keep length under 164 characters (less HTML tags) to fit on 1280px desktop window -->
+🌟 Big News! Ralph v5 is here. Don't forget to check out our
+<a href=https://github.com/openfun/ralph/blob/main/UPGRADE.md>migration guide</a>
+for a seamless transition. 🚀
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Ralph" class="md-header__button md-logo" aria-label="Ralph" data-md-component="logo">
+      
+  <img src="../../img/ralph-white.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Ralph
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Supported data sources
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/openfun/ralph/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    openfun/ralph
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+    
+  
+  Ralph
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../api/" class="md-tabs__link">
+          
+  
+    
+  
+  Features
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorials/cli/" class="md-tabs__link">
+          
+  
+    
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../contribute/" class="md-tabs__link">
+        
+  
+    
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../UPGRADE/" class="md-tabs__link">
+        
+  
+    
+  
+  Migration
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../CHANGELOG/" class="md-tabs__link">
+          
+  
+    
+  
+  About the project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Ralph" class="md-nav__button md-logo" aria-label="Ralph" data-md-component="logo">
+      
+  <img src="../../img/ralph-white.png" alt="logo">
+
+    </a>
+    Ralph
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/openfun/ralph/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    openfun/ralph
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ralph
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Features
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Features
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    LRS HTTP server
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backends/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Backends for data storage
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Supported data sources
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Supported data sources
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#lrs_databases" class="md-nav__link">
+    <span class="md-ellipsis">
+      LRS databases
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other_data_backends" class="md-nav__link">
+    <span class="md-ellipsis">
+      Other data backends
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#version_support_policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      Version support policy
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#implemented_features_to_keep_green" class="md-nav__link">
+    <span class="md-ellipsis">
+      Implemented features to keep green
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local_no-regression" class="md-nav__link">
+    <span class="md-ellipsis">
+      Local no-regression
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docs_update_at_every_hop" class="md-nav__link">
+    <span class="md-ellipsis">
+      Docs update at every hop
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrade_roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade roadmap
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../models/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Learning statements models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Tutorials
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/cli/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ralph CLI Guide
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tutorials/lrs/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Ralph LRS Guide
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Ralph LRS Guide
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lrs/first-steps/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    First steps
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2_3" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tutorials/lrs/authentication/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Authentication
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2_3" id="__nav_3_2_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            Authentication
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lrs/authentication/basic/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    HTTP Basic Authentication
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lrs/authentication/oidc/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    OpenID Connect authentication
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lrs/backends/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Backends
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lrs/multitenancy/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Multitenancy
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2_6" id="__nav_3_2_6_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Additional configurations
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            Additional configurations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lrs/forwarding/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Forwarding to another LRS
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lrs/partial-success/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Partial success on bulk POST (issue #622)
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/lrs/sentry/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Sentry
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/library/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ralph Library Guide
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/helm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ralph Helm chart
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/development_guide/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Development Guide
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribute/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Contributing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../UPGRADE/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Migration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    About the project
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            About the project
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CHANGELOG/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Changelog
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LICENSE/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    License
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#lrs_databases" class="md-nav__link">
+    <span class="md-ellipsis">
+      LRS databases
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other_data_backends" class="md-nav__link">
+    <span class="md-ellipsis">
+      Other data backends
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#version_support_policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      Version support policy
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#implemented_features_to_keep_green" class="md-nav__link">
+    <span class="md-ellipsis">
+      Implemented features to keep green
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#local_no-regression" class="md-nav__link">
+    <span class="md-ellipsis">
+      Local no-regression
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docs_update_at_every_hop" class="md-nav__link">
+    <span class="md-ellipsis">
+      Docs update at every hop
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#upgrade_roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade roadmap
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+  
+                  
+
+  
+  
+
+
+<h1 id="supported_data_sources">Supported data sources<a class="headerlink" href="#supported_data_sources" title="Permanent link">&para;</a></h1>
+<p>Ralph talks to several storage backends. <strong>Supported versions</strong> are the
+server versions exercised in CI (<code>docker-compose.yml</code>, CircleCI <code>test</code>, and
+the Helm <code>data-lake</code> manifest). They are not a promise about every
+deployment: production stacks (for example at FUN) must be inventoried
+separately.</p>
+<p>Python extras and driver pins live in <a href="https://github.com/openfun/ralph/blob/main/pyproject.toml"><code>pyproject.toml</code></a>.
+A driver constraint is <strong>not</strong> a certification of every server in that range.</p>
+<h2 id="lrs_databases">LRS databases<a class="headerlink" href="#lrs_databases" title="Permanent link">&para;</a></h2>
+<p>These backends can store xAPI statements for the LRS (<code>RUNSERVER_BACKEND</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Support</th>
+<th>CI / Compose default</th>
+<th>Locally verified (additive)</th>
+<th>Python extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elasticsearch</td>
+<td>✅ Stable</td>
+<td><code>elasticsearch:8.8.1</code></td>
+<td><code>8.19.26</code>, <code>9.5.7</code> (2026-12-07)</td>
+<td><code>backend-es</code></td>
+</tr>
+<tr>
+<td>MongoDB</td>
+<td>✅ Stable</td>
+<td><code>mongo:5.0.9</code></td>
+<td><code>6.0.28</code>, <code>7.0.48</code>, <code>8.0.38</code> (2026-12-07)</td>
+<td><code>backend-mongo</code></td>
+</tr>
+<tr>
+<td>ClickHouse</td>
+<td>✅ Stable</td>
+<td><code>clickhouse/clickhouse-server:23.1.1.3077-alpine</code></td>
+<td><code>26.8.57.3-alpine</code> (2026-12-07)</td>
+<td><code>backend-clickhouse</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Python driver</th>
+<th>Constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Elasticsearch</td>
+<td><code>elasticsearch[async]</code></td>
+<td><code>&gt;=8.0.0,&lt;9.0.0</code></td>
+</tr>
+<tr>
+<td>MongoDB</td>
+<td><code>motor[srv]</code>, <code>pymongo[srv]</code></td>
+<td><code>&gt;=3.3.0</code> / <code>&gt;=4.0.0</code></td>
+</tr>
+<tr>
+<td>ClickHouse</td>
+<td><code>clickhouse-connect</code></td>
+<td><code>&lt;0.8</code></td>
+</tr>
+</tbody>
+</table>
+<p>See the <a href="../../tutorials/lrs/backends/">LRS backends tutorial</a> for Compose
+examples. Those examples must match the CI images above.</p>
+<h2 id="other_data_backends">Other data backends<a class="headerlink" href="#other_data_backends" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Support</th>
+<th>Notes</th>
+<th>Python extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filesystem</td>
+<td>✅ Stable</td>
+<td>Local files; not intended for production LRS storage</td>
+<td>(core)</td>
+</tr>
+<tr>
+<td>Amazon S3</td>
+<td>✅ Stable</td>
+<td>Object storage for archives</td>
+<td><code>backend-s3</code></td>
+</tr>
+<tr>
+<td>OpenStack Swift</td>
+<td>✅ Stable</td>
+<td>Object storage for archives</td>
+<td><code>backend-swift</code></td>
+</tr>
+<tr>
+<td>OVH Logs Data Platform (LDP)</td>
+<td>✅ Stable</td>
+<td>Read-only</td>
+<td><code>backend-ldp</code></td>
+</tr>
+<tr>
+<td>HTTP LRS</td>
+<td>✅ Stable</td>
+<td>Talks to another LRS over xAPI</td>
+<td><code>backend-lrs</code></td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>✅ Stable</td>
+<td>Read-only stream</td>
+<td><code>backend-ws</code></td>
+</tr>
+</tbody>
+</table>
+<p>Configuration for each backend is documented in
+<a href="../backends/">Backends for data storage</a>.</p>
+<h2 id="version_support_policy">Version support policy<a class="headerlink" href="#version_support_policy" title="Permanent link">&para;</a></h2>
+<p><strong>Absolute rule: no regression on currently tested versions.</strong></p>
+<ol>
+<li>A server version that is in CI today is not removed until a newer
+   replacement has run <strong>in parallel</strong> on the same branch and is green.</li>
+<li>Adding a version is additive. Dropping a version is a later, explicit
+   step, called out as a breaking change in <code>CHANGELOG.md</code> and
+   <code>UPGRADE.md</code>.</li>
+<li>Documentation examples (<code>docs/tutorials/lrs/backends.md</code>),
+   <code>docker-compose.yml</code>, CircleCI, and Helm test manifests stay aligned.</li>
+<li>Driver upgrades that would break the current CI image are rejected
+   until the new server is also in CI.</li>
+<li><strong>Until CircleCI runs a version matrix, every hop is gated locally</strong>
+   (<code>make test-lrs-baseline</code>, then <code>make test-lrs-&lt;engine&gt;</code> on the new
+   image). A hop that fails locally does not land.</li>
+</ol>
+<h2 id="implemented_features_to_keep_green">Implemented features to keep green<a class="headerlink" href="#implemented_features_to_keep_green" title="Permanent link">&para;</a></h2>
+<p>API tests parametrize Elasticsearch, MongoDB and ClickHouse together, so
+the other two engines stay on the <strong>baseline</strong> image while one image is
+swapped.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>ES</th>
+<th>Mongo</th>
+<th>ClickHouse</th>
+<th>Tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST <code>/xAPI/statements</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td><code>tests/api/test_statements_post.py</code></td>
+</tr>
+<tr>
+<td>PUT <code>/xAPI/statements</code></td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td><code>tests/api/test_statements_put.py</code></td>
+</tr>
+<tr>
+<td>GET <code>/xAPI/statements</code> (incl. <code>related_agents</code>)</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td><code>tests/api/test_statements_get.py</code></td>
+</tr>
+<tr>
+<td><code>partialSuccess</code> / <code>ignoreInvalid</code></td>
+<td>yes</td>
+<td>via API params</td>
+<td>via API params</td>
+<td><code>tests/api/test_partial_success.py</code>, <code>test_partial_success_post.py</code></td>
+</tr>
+<tr>
+<td>Elasticsearch key validation</td>
+<td>yes</td>
+<td>n/a</td>
+<td>n/a</td>
+<td><code>tests/backends/lrs/test_es_key_validation.py</code></td>
+</tr>
+<tr>
+<td>Data backend read/write</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td><code>tests/backends/data/test_{es,mongo,clickhouse}.py</code></td>
+</tr>
+<tr>
+<td>LRS backend query/index</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td><code>tests/backends/lrs/test_{es,mongo,clickhouse}.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>partialSuccess</code> against a Moodle <code>logstore_xapi</code> client (no query string)
+is an extra local check, not part of <code>make test-lrs-*</code>. See
+<a href="../../tutorials/lrs/partial-success/">partial success</a>.</p>
+<h2 id="local_no-regression">Local no-regression<a class="headerlink" href="#local_no-regression" title="Permanent link">&para;</a></h2>
+<p>Compose images are overridable (<code>RALPH_ES_IMAGE</code>, <code>RALPH_MONGO_IMAGE</code>,
+<code>RALPH_CLICKHOUSE_IMAGE</code>). Defaults are the supported versions above.
+The Make targets collect <code>tests/api</code> before <code>tests/backends</code>, like CircleCI,
+so the cached Motor client is not reused on a closed event loop.</p>
+<p><strong>Gate A — baseline (current images, must stay green):</strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>test-lrs-baseline
+</span></code></pre></div>
+<p><strong>Gate B — one new image, other engines unchanged:</strong></p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>test-lrs-es<span class="w"> </span><span class="nv">RALPH_ES_IMAGE</span><span class="o">=</span>elasticsearch:8.19.0
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>make<span class="w"> </span>test-lrs-mongo<span class="w"> </span><span class="nv">RALPH_MONGO_IMAGE</span><span class="o">=</span>mongo:6.0
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>make<span class="w"> </span>test-lrs-clickhouse<span class="w"> </span><span class="nv">RALPH_CLICKHOUSE_IMAGE</span><span class="o">=</span>clickhouse/clickhouse-server:26.8
+</span></code></pre></div>
+<p>Both gates must pass before the hop is recorded in the matrix. After a
+failed Gate B, re-run Gate A so a leftover container image cannot hide a
+regression on the old version.</p>
+<p><code>make test-lrs-*</code> removes the target service <strong>and its anonymous
+volume</strong> before starting the new image. MongoDB refuses to start 7.0 on
+a data directory whose featureCompatibilityVersion is still <code>5.0</code>
+(exit 62). These gates test Ralph against a <strong>fresh</strong> server of that
+version, not an in-place FCV upgrade.</p>
+<p>After Gate B, wipe volumes before returning to the baseline image:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>make<span class="w"> </span>test-lrs-baseline
+</span></code></pre></div>
+<h2 id="docs_update_at_every_hop">Docs update at every hop<a class="headerlink" href="#docs_update_at_every_hop" title="Permanent link">&para;</a></h2>
+<p>When a version is added or a default image changes, update <strong>all</strong> of:</p>
+<ol>
+<li>This page (matrix + roadmap status)</li>
+<li><code>docker-compose.yml</code> default (only after Gate B is green <strong>and</strong>
+   Gate A still is)</li>
+<li><code>docs/tutorials/lrs/backends.md</code> Compose example</li>
+<li>Helm <code>src/helm/manifests/data-lake.yml</code> (Elasticsearch)</li>
+<li>CircleCI <code>.circleci/config.yml</code> (when the matrix moves to CI)</li>
+<li><code>CHANGELOG.md</code></li>
+<li><code>UPGRADE.md</code> if a driver pin or a removed version is involved</li>
+</ol>
+<h2 id="upgrade_roadmap">Upgrade roadmap<a class="headerlink" href="#upgrade_roadmap" title="Permanent link">&para;</a></h2>
+<p>Vendor support for the current images is stale (MongoDB 5.0 is EOL,
+ClickHouse 23.1 is unsupported, Elasticsearch 8.8 is outside Elastic&rsquo;s
+maintained 8.x minors). Hops expand coverage <strong>without</strong> dropping the
+rows in the table above. <strong>Local pytest is the gate until CI grows a
+matrix.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Engine</th>
+<th>Keep (Gate A)</th>
+<th>Add (Gate B)</th>
+<th>Driver work</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>All</td>
+<td>current images</td>
+<td>local <code>make test-lrs-*</code> harness</td>
+<td>—</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Elasticsearch</td>
+<td><code>8.8.1</code></td>
+<td><code>8.19.26</code> (last 8.x minor)</td>
+<td>none (<code>&lt;9</code> already allows 8.19)</td>
+<td>Local pytest + Avignon curls green (2026-12-07). CI / Compose default still <code>8.8.1</code></td>
+</tr>
+<tr>
+<td>2a</td>
+<td>MongoDB</td>
+<td><code>5.0.9</code></td>
+<td><code>mongo:6.0</code> (<code>6.0.28</code>)</td>
+<td>none</td>
+<td>Local gates green (2026-12-07). CI / Compose default still <code>5.0.9</code></td>
+</tr>
+<tr>
+<td>2b</td>
+<td>MongoDB</td>
+<td><code>5.0.9</code> + <code>6.0</code></td>
+<td><code>mongo:7.0</code> (<code>7.0.48</code>)</td>
+<td>none</td>
+<td>Local gates green (2026-12-07). CI / Compose default still <code>5.0.9</code></td>
+</tr>
+<tr>
+<td>2c</td>
+<td>MongoDB</td>
+<td>keep <code>5.0.9</code> until drop</td>
+<td><code>mongo:8.0</code> (<code>8.0.38</code>)</td>
+<td>none</td>
+<td>Local gates green (2026-12-07). CI / Compose default still <code>5.0.9</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>ClickHouse</td>
+<td><code>23.1.1.3077-alpine</code></td>
+<td><code>26.8</code> LTS (<code>26.8.57.3-alpine</code>)</td>
+<td>pin <code>clickhouse-connect&lt;0.8</code> kept (23.1 and 26.8 both green)</td>
+<td>Local gates green (2026-12-07). CI / Compose default still <code>23.1.1.3077-alpine</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Elasticsearch</td>
+<td><code>8.8.1</code> + <code>8.19.26</code></td>
+<td>server <code>9.5.7</code></td>
+<td>pin <code>elasticsearch[async]&lt;9</code> kept (8.x client talks to 9.x)</td>
+<td>Local pytest + Avignon curls green (2026-12-07). CI / Compose default still <code>8.8.1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Phase 1 (run 2026-12-07):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># 529 passed (8.8.1 / 5.0.9 / 23.1)</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>make<span class="w"> </span>test-lrs-es<span class="w"> </span><span class="nv">RALPH_ES_IMAGE</span><span class="o">=</span>elasticsearch:8.19.26
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># 409 passed (Mongo 5.0.9 and ClickHouse 23.1 unchanged)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>make<span class="w"> </span>down<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># 529 passed again on 8.8.1</span>
+</span></code></pre></div>
+<p>Phase 2a (run 2026-12-07):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># 529 passed</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>make<span class="w"> </span>test-lrs-mongo<span class="w"> </span><span class="nv">RALPH_MONGO_IMAGE</span><span class="o">=</span>mongo:6.0
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># 399 passed (ES 8.8.1 and ClickHouse 23.1 unchanged; image is 6.0.28)</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>make<span class="w"> </span>down<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># 529 passed again on 5.0.9</span>
+</span></code></pre></div>
+<p>Phase 2b (run 2026-12-07):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="c1"># 529 passed</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>make<span class="w"> </span>test-lrs-mongo<span class="w"> </span><span class="nv">RALPH_MONGO_IMAGE</span><span class="o">=</span>mongo:7.0
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># first attempt: mongod exit 62 (FCV 5.0 data on 7.0 binary)</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># after volume wipe: 399 passed (ES 8.8.1 and ClickHouse 23.1 unchanged;</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># image is 7.0.48)</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># 529 passed again on 5.0.9</span>
+</span></code></pre></div>
+<p>Phase 2c (run 2026-12-07):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># 529 passed</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>make<span class="w"> </span>test-lrs-mongo<span class="w"> </span><span class="nv">RALPH_MONGO_IMAGE</span><span class="o">=</span>mongo:8.0
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># 399 passed (volume wiped; ES 8.8.1 and ClickHouse 23.1 unchanged;</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># image is 8.0.38)</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1"># 529 passed again on 5.0.9</span>
+</span></code></pre></div>
+<p>MongoDB in-place upgrades cannot skip a major: <strong>5.0 → 6.0 → 7.0 → 8.0</strong>.
+MongoDB 6.0 is also EOL; it is only a required hop, not a target.</p>
+<p>Phase 3 (run 2026-12-07):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1"># 529 passed</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>make<span class="w"> </span>test-lrs-clickhouse<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nv">RALPH_CLICKHOUSE_IMAGE</span><span class="o">=</span>clickhouse/clickhouse-server:26.8.57.3-alpine
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="c1"># 357 passed (volume wiped; ES 8.8.1 and Mongo 5.0.9 unchanged)</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># 529 passed again on 23.1</span>
+</span></code></pre></div>
+<p>ClickHouse 26.8 LTS is preferred over 26.3 LTS (longer remaining support).
+The Compose healthcheck (<code>wget … /ping</code>) still works on
+<code>26.8.57.3-alpine</code>. <code>clickhouse-connect&lt;0.8</code> stayed: both 23.1 and 26.8
+passed with that pin. ClickHouse 26.8 rejects <code>get_client(database=…)</code>
+when the named database is missing; the test fixtures now create
+<code>test_statements</code> first (23.1 still green). After <code>close()</code>,
+<code>status()</code> is still <code>OK</code>: the ClickHouse client is HTTP and not
+stateful.</p>
+<p>Phase 4 (run 2026-12-07):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># 529 passed</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>make<span class="w"> </span>test-lrs-es<span class="w"> </span><span class="nv">RALPH_ES_IMAGE</span><span class="o">=</span>elasticsearch:9.5.7
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># 409 passed (Mongo 5.0.9 and ClickHouse 23.1 unchanged)</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Avignon T1b/T1/T2b identical on 8.8.1 and 9.5.7</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>test-lrs-baseline
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># 529 passed again on 8.8.1</span>
+</span></code></pre></div>
+<p>Elasticsearch 9 is not blocked by the current Python pin for the <strong>server</strong>
+(the 8.x client speaks to 9.x; local Gate B on <code>9.5.7</code> is green). The pin
+<code>&lt;9.0.0</code> only forbids installing elasticsearch-py 9. Compose / CI still
+use <code>8.8.1</code>.</p>
+<p>Each phase lands as its own PR after local gates are green. Compose /
+tutorial images become the new default only then; the previous image
+stays documented as still supported until maintainers drop it.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      2020-present France Université Numérique
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.indexes", "navigation.tabs"], "search": "../../assets/javascripts/workers/search.07f07601.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.56dfad97.min.js"></script>
+      
+    
+  </body>
+</html>
