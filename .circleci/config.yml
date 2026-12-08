@@ -77,6 +77,14 @@ jobs:
       - run:
           name: Check that the CHANGELOG has been modified in the current branch
           command: |
+            # Tag pipelines checkout a commit already on the default branch, so
+            # `origin..HEAD` is empty and grep fails. Skip on tags (the PR
+            # already ran this job). CircleCI tag filters are not enough:
+            # `v0.6.0-helm` still scheduled this job after 6.0.0.
+            if [ -n "${CIRCLE_TAG:-}" ]; then
+              echo "Skipping changelog check on tag ${CIRCLE_TAG}"
+              exit 0
+            fi
             git log --name-only --pretty=format: origin..HEAD | grep CHANGELOG
 
   # Check that the CHANGELOG max line length does not exceed 80 characters
@@ -218,6 +226,7 @@ jobs:
             - v1-dependencies-<< parameters.python-image >>-{{ .Revision }}
       - run:
           name: Run tests
+          no_output_timeout: 20m
           command: |
             dockerize \
               -wait tcp://${HOSTNAME}:9200 \
@@ -495,7 +504,9 @@ jobs:
           at: ~/fun
       - run:
           name: Build python package
-          command: python setup.py sdist bdist_wheel
+          command: |
+            pip install --user build
+            python -m build
       # Persist build packages to the workspace
       - persist_to_workspace:
           root: ~/fun
@@ -701,9 +712,6 @@ workflows:
           filters:
             branches:
               ignore: main
-            tags:
-              only: /.*/
-              ignore: /^v.*/
       - lint-changelog:
           filters:
             branches:

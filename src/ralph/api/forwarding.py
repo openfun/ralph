@@ -23,11 +23,11 @@ def get_active_xapi_forwardings() -> List[XapiForwardingConfigurationSettings]:
         if forwarding.is_active:
             active_forwardings.append(forwarding)
             continue
-        msg = (
-            "The RALPH_XAPI_FORWARDINGS configuration value: '%s' is not active. "
-            "It will be ignored."
+        logger.info(
+            "The RALPH_XAPI_FORWARDINGS configuration for host '%s' is not "
+            "active. It will be ignored.",
+            forwarding.url,
         )
-        logger.info(msg, forwarding)
 
     return active_forwardings
 
@@ -44,7 +44,10 @@ async def forward_xapi_statements(
                 req = await getattr(client, method)(
                     str(forwarding.url),
                     json=statements,
-                    auth=(forwarding.basic_username, forwarding.basic_password),
+                    auth=(
+                        forwarding.basic_username,
+                        forwarding.basic_password.get_secret_value(),
+                    ),
                     timeout=forwarding.timeout,
                 )
                 req.raise_for_status()

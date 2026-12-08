@@ -16,7 +16,7 @@ data:
   # Authentication / Security
   RALPH_AUTH_FILE: {{ .Values.lrs.auth.file | quote }}
   RALPH_LRS_RESTRICT_BY_AUTHORITY: {{ .Values.lrs.auth.restrictByAuthority | quote }}
-  RALPH_LRS_RESTRICT_BY_SCOPE: {{ .Values.lrs.auth.restrictByScope | quote }}
+  RALPH_LRS_RESTRICT_BY_SCOPES: {{ .Values.lrs.auth.restrictByScope | quote }}
   {{- if and .Values.lrs.auth.basic.enabled .Values.lrs.auth.oidc.enabled }}
   RALPH_RUNSERVER_AUTH_BACKENDS: "basic,oidc"
   {{- else if .Values.lrs.auth.oidc.enabled }}
@@ -29,8 +29,8 @@ data:
   RALPH_AUTH_CACHE_TTL: {{ .Values.lrs.auth.basic.cacheTTL | quote }}
   {{- end }}
   {{- if .Values.lrs.auth.oidc.enabled }}
-  RALPH_RUNSERVER_AUTH_OIDC_AUDIENCE: {{ .Values.lrs.authOIDCAudience | quote }}
-  RALPH_RUNSERVER_AUTH_OIDC_ISSUER_URI: {{ .Values.lrs.authOIDCIssuerURI | quote }}
+  RALPH_RUNSERVER_AUTH_OIDC_AUDIENCE: {{ .Values.lrs.auth.oidc.audience | quote }}
+  RALPH_RUNSERVER_AUTH_OIDC_ISSUER_URI: {{ .Values.lrs.auth.oidc.issuerURI | quote }}
   RALPH_AUTH_OIDC_CACHE_TTL: {{ .Values.lrs.auth.oidc.cacheTTL | quote }}
    {{ end }}
 

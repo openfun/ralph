@@ -317,7 +317,7 @@ def strict_query_params(request: Request) -> None:
 
 @router.get("")
 @router.get("/")
-async def get(  # noqa: PLR0913
+async def get(  # noqa: PLR0912, PLR0913
     request: Request,
     current_user: Annotated[
         AuthenticatedUser,
@@ -498,8 +498,11 @@ async def get(  # noqa: PLR0913
     LRS Specification:
     https://github.com/adlnet/xAPI-Spec/blob/1.0.3/xAPI-Communication.md#213-get-statements
     """
-    # Make sure the limit does not go above max from settings
-    limit = min(limit, settings.RUNSERVER_MAX_SEARCH_HITS_COUNT)
+    # xAPI: limit=0 means the server maximum. Never pass 0 to backends
+    # (MongoDB/ClickHouse treat 0 as unlimited).
+    max_hits = settings.RUNSERVER_MAX_SEARCH_HITS_COUNT
+    if limit is None or limit == 0 or limit > max_hits:
+        limit = max_hits
 
     # 400 Bad Request for requests using both `statement_id` and `voided_statement_id`
     if (statement_id is not None) and (voided_statement_id is not None):

@@ -4,6 +4,22 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — Helm env names and `limit=0`
+
+If you enabled LRS scope restriction via Helm or `.env` using the misspelled
+`RALPH_LRS_RESTRICT_BY_SCOPE` (no trailing `S`), that variable was ignored.
+Rename it to `RALPH_LRS_RESTRICT_BY_SCOPES`. Defaults stay `False`.
+
+OIDC on Helm now reads `lrs.auth.oidc.audience` and `lrs.auth.oidc.issuerURI`.
+Starting the server with the OIDC backend and an empty audience or issuer
+raises a configuration error.
+
+`GET /xAPI/statements/?limit=0` returns at most
+`RUNSERVER_MAX_SEARCH_HITS_COUNT` statements (xAPI server maximum).
+
+Do not copy `src/helm/manifests/auth-demo.json` into production: create
+users with `ralph auth`.
+
 ### 6.0.0 — Rename LDP `STREAM_ID` setting (issue #572)
 
 #### Rename LDP `DEFAULT_STREAM_ID` setting (issue #572)

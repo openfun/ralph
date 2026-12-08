@@ -581,6 +581,53 @@ async def test_api_statements_get_until_timestamp(
 
 
 @pytest.mark.anyio
+async def test_api_statements_get_limit_zero_is_server_max(
+    client,
+    monkeypatch,
+    insert_statements_and_monkeypatch_backend,
+    basic_auth_credentials,
+):
+    """GET ?limit=0 must return at most RUNSERVER_MAX_SEARCH_HITS_COUNT statements.
+
+    xAPI treats 0 as the server maximum. Passing 0 to MongoDB or ClickHouse
+    would otherwise mean unlimited.
+    """
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.settings.RUNSERVER_MAX_SEARCH_HITS_COUNT", 2
+    )
+    statements = [
+        {
+            "id": "5d345b99-517c-4b54-848e-45010904b177",
+            "timestamp": (datetime.now() - timedelta(hours=4)).isoformat(),
+        },
+        {
+            "id": "be67b160-d958-4f51-b8b8-1892002dbac6",
+            "timestamp": (datetime.now() - timedelta(hours=3)).isoformat(),
+        },
+        {
+            "id": "be67b160-d958-4f51-b8b8-1892002dbac5",
+            "timestamp": (datetime.now() - timedelta(hours=2)).isoformat(),
+        },
+        {
+            "id": "be67b160-d958-4f51-b8b8-1892002dbac4",
+            "timestamp": (datetime.now() - timedelta(hours=1)).isoformat(),
+        },
+        {
+            "id": "72c81e98-1763-4730-8cfc-f5ab34f1bad2",
+            "timestamp": datetime.now().isoformat(),
+        },
+    ]
+    insert_statements_and_monkeypatch_backend(statements)
+
+    response = await client.get(
+        "/xAPI/statements/?limit=0",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+    )
+    assert response.status_code == 200
+    assert len(response.json()["statements"]) == 2
+
+
+@pytest.mark.anyio
 async def test_api_statements_get_with_pagination(
     client,
     monkeypatch,

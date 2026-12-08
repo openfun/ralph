@@ -9,6 +9,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- Emit `RALPH_LRS_RESTRICT_BY_SCOPES` (trailing `S`) so Helm can enable
+  scope restriction
+- Read OIDC audience and issuer from `lrs.auth.oidc.audience` /
+  `lrs.auth.oidc.issuerURI`
+- Replace the public `admin` / `password` sample in `auth-demo.json`
+  with a CI-only bootstrap user; tutorials use `ralph auth`
+
 ## [0.6.0] - 2026-12-07
 
 ### Changed

@@ -23,11 +23,20 @@ that you can adapt to fit your needs.
 
 ## Creating authentication secret
 
-Ralph stores users credentials in an external Secret Kubernetes object. An example
-authentication file `auth-demo.json` is provided
-[here](https://github.com/openfun/ralph/blob/main/src/helm/manifests/auth-demo.json),
-that you can take inspiration from. Refer to the LRS guide for [creating user
-credentials](https://openfun.github.io/ralph/latest/tutorials/lrs/authentication/basic/#creating_user_credentials).
+Ralph stores user credentials in an external Secret Kubernetes object. Do not
+copy a sample `auth.json` from the repository: generate your own users with
+the CLI (see [creating user
+credentials](https://openfun.github.io/ralph/latest/tutorials/lrs/authentication/basic/)):
+
+```bash
+ralph auth \
+    --write-to-disk \
+    --username janedoe \
+    --password supersecret \
+    --scope statements/write \
+    --scope statements/read \
+    --agent-ifi-mbox mailto:janedoe@example.com
+```
 
 ## Reviewing manifest
 
@@ -148,14 +157,12 @@ LRS.
 ### Deploy the LRS: Ralph
 
 First and foremost, we should create a Secret object containing the user credentials
-file. We provide an example authentication file
-[`auth-demo.json`](https://github.com/openfun/ralph/blob/main/src/helm/manifests/auth-demo.json)
-that you can take inspiration from. We can create a secret object directly from the file
-with the command:
+file. Generate `auth.json` with `ralph auth --write-to-disk` (never reuse a
+sample password from the repository), then:
 
 ```bash
 kubectl create secret generic ralph-auth-secret \
-    --from-file=auth.json=auth-demo.json
+    --from-file=auth.json=auth.json
 ```
 
 Secondly, we should create two objects containing environment values necessary for Ralph:
