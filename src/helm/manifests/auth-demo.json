@@ -1,14 +1,14 @@
- [
+[
     {
-        "username": "admin",
-        "hash": "$2b$12$JFK.YCdbUWD2rS94fT4.m.KC/fIMzUMPMtjaD4t3t1iAfqki3ZPOq",
+        "username": "ci-bootstrap",
+        "hash": "$2b$12$CxrCUKBYDV0jdJuNemu3MO6S5DwS0rYJAkfddbsCw7XYt3ardmFQC",
         "agent": {
-            "mbox": "mailto:admin@example.com",
+            "mbox": "mailto:ci-bootstrap@localhost",
             "objectType": "Agent",
             "name": null
         },
         "scopes": [
-            "example_scope"
+            "all"
         ]
     }
 ]

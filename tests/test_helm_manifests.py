@@ -1,0 +1,20 @@
+"""Static checks on Helm templates (audit C1 / C2)."""
+
+from pathlib import Path
+
+CHART = Path(__file__).resolve().parents[1] / "src" / "helm" / "ralph"
+CM_LRS = (CHART / "templates" / "cm_lrs.yaml").read_text(encoding="utf-8")
+
+
+def test_helm_emits_restrict_by_scopes_env():
+    """The ConfigMap must set RALPH_LRS_RESTRICT_BY_SCOPES (trailing S)."""
+    assert "RALPH_LRS_RESTRICT_BY_SCOPES:" in CM_LRS
+    assert "RALPH_LRS_RESTRICT_BY_SCOPE:" not in CM_LRS
+
+
+def test_helm_reads_oidc_audience_from_values():
+    """OIDC audience/issuer must come from lrs.auth.oidc.*, not missing keys."""
+    assert "lrs.auth.oidc.audience" in CM_LRS
+    assert "lrs.auth.oidc.issuerURI" in CM_LRS
+    assert "lrs.authOIDCAudience" not in CM_LRS
+    assert "lrs.authOIDCIssuerURI" not in CM_LRS

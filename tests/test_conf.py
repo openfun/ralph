@@ -81,6 +81,12 @@ def test_conf_auth_backend(value, is_valid, expected, monkeypatch):
     if is_valid:
         assert TypeAdapter(AuthBackends).validate_python(value) == expected
         monkeypatch.setenv("RALPH_RUNSERVER_AUTH_BACKENDS", "".join(value))
+        if "oidc" in value.lower():
+            monkeypatch.setenv("RALPH_RUNSERVER_AUTH_OIDC_AUDIENCE", "http://client")
+            monkeypatch.setenv(
+                "RALPH_RUNSERVER_AUTH_OIDC_ISSUER_URI",
+                "http://idp.example/realms/x",
+            )
         reload(conf)
         assert conf.settings.RUNSERVER_AUTH_BACKENDS == expected
     else:
@@ -120,3 +126,35 @@ def test_conf_forbidden_scopes_without_authority(monkeypatch):
         ),
     ):
         reload(conf)
+
+
+def test_conf_typo_restrict_by_scope_env_is_ignored(monkeypatch):
+    """The misspelled RALPH_LRS_RESTRICT_BY_SCOPE env var must not enable scopes."""
+    monkeypatch.setenv("RALPH_LRS_RESTRICT_BY_AUTHORITY", "True")
+    monkeypatch.setenv("RALPH_LRS_RESTRICT_BY_SCOPE", "True")
+    settings = Settings()
+    assert settings.LRS_RESTRICT_BY_SCOPES is False
+
+
+def test_conf_restrict_by_scopes_env_is_honored(monkeypatch):
+    """RALPH_LRS_RESTRICT_BY_SCOPES (with S) must enable scope restriction."""
+    monkeypatch.setenv("RALPH_LRS_RESTRICT_BY_AUTHORITY", "True")
+    monkeypatch.setenv("RALPH_LRS_RESTRICT_BY_SCOPES", "True")
+    settings = Settings()
+    assert settings.LRS_RESTRICT_BY_SCOPES is True
+    assert settings.LRS_RESTRICT_BY_AUTHORITY is True
+
+
+def test_conf_oidc_requires_audience_and_issuer(monkeypatch):
+    """OIDC must not start with an empty audience or issuer (Helm template bug)."""
+    monkeypatch.setenv("RALPH_RUNSERVER_AUTH_BACKENDS", "oidc")
+    monkeypatch.setenv("RALPH_RUNSERVER_AUTH_OIDC_AUDIENCE", "")
+    monkeypatch.setenv(
+        "RALPH_RUNSERVER_AUTH_OIDC_ISSUER_URI",
+        "http://idp.example/realms/x",
+    )
+    with pytest.raises(
+        ConfigurationException,
+        match="RUNSERVER_AUTH_OIDC_AUDIENCE and RUNSERVER_AUTH_OIDC_ISSUER_URI",
+    ):
+        Settings()

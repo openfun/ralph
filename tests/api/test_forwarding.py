@@ -13,6 +13,13 @@ from ralph.conf import Settings, XapiForwardingConfigurationSettings
 from tests.factories import mock_instance
 
 
+def _forwarding_env_json(forwarding: XapiForwardingConfigurationSettings) -> str:
+    """Serialize forwarding settings with the password unmasked for env round-trip."""
+    payload = json.loads(forwarding.model_dump_json())
+    payload["basic_password"] = forwarding.basic_password.get_secret_value()
+    return json.dumps(payload)
+
+
 def test_api_forwarding_with_valid_configuration(
     monkeypatch,
 ):
@@ -27,7 +34,7 @@ def test_api_forwarding_with_valid_configuration(
     assert settings.XAPI_FORWARDINGS == []
 
     monkeypatch.setenv(
-        "RALPH_XAPI_FORWARDINGS", f"[{forwarding_settings.model_dump_json()}]"
+        "RALPH_XAPI_FORWARDINGS", f"[{_forwarding_env_json(forwarding_settings)}]"
     )
     settings = Settings()
     assert len(settings.XAPI_FORWARDINGS) == 1
@@ -92,8 +99,8 @@ def test_api_forwarding_get_active_xapi_forwardings_with_inactive_forwardings(
         XapiForwardingConfigurationSettings, is_active=False
     )
 
-    active_forwarding_json = active_forwarding.model_dump_json()
-    inactive_forwarding_json = inactive_forwarding.model_dump_json()
+    active_forwarding_json = _forwarding_env_json(active_forwarding)
+    inactive_forwarding_json = _forwarding_env_json(inactive_forwarding)
 
     # One inactive forwarding and no active forwarding.
     monkeypatch.setenv("RALPH_XAPI_FORWARDINGS", f"[{inactive_forwarding_json}]")
@@ -104,8 +111,8 @@ def test_api_forwarding_get_active_xapi_forwardings_with_inactive_forwardings(
         assert get_active_xapi_forwardings() == []
 
     msg = (
-        f"The RALPH_XAPI_FORWARDINGS configuration value: '{inactive_forwarding}' is "
-        "not active. It will be ignored."
+        "The RALPH_XAPI_FORWARDINGS configuration for host "
+        f"'{inactive_forwarding.url}' is not active. It will be ignored."
     )
     assert len(caplog.record_tuples) == 1
     assert caplog.record_tuples[0][2] == msg
@@ -126,6 +133,26 @@ def test_api_forwarding_get_active_xapi_forwardings_with_inactive_forwardings(
     assert len(caplog.record_tuples) == 2
     assert caplog.record_tuples[0][2] == msg
     assert caplog.record_tuples[1][2] == msg
+
+
+def test_api_forwarding_inactive_logs_do_not_contain_password(monkeypatch, caplog):
+    """Inactive forwarding logs must not include the basic auth password."""
+    inactive = XapiForwardingConfigurationSettings(
+        url="https://lrs.example/xAPI/statements",
+        is_active=False,
+        basic_username="fwduser",
+        basic_password="super-secret-fwd",
+        max_retries=1,
+        timeout=1.0,
+    )
+    monkeypatch.setenv("RALPH_XAPI_FORWARDINGS", f"[{_forwarding_env_json(inactive)}]")
+    monkeypatch.setattr("ralph.api.forwarding.settings", Settings())
+    get_active_xapi_forwardings.cache_clear()
+    caplog.clear()
+    with caplog.at_level(logging.INFO):
+        assert get_active_xapi_forwardings() == []
+    assert "super-secret-fwd" not in caplog.text
+    assert "fwduser" not in caplog.text
 
 
 @pytest.mark.anyio
@@ -153,7 +180,9 @@ async def test_api_forwarding_forward_xapi_statements_with_successful_request(
         return MockSuccessfulResponse()
 
     monkeypatch.setattr("ralph.api.forwarding.AsyncClient.post", post_success)
-    monkeypatch.setenv("RALPH_XAPI_FORWARDINGS", f"[{forwarding.model_dump_json()}]")
+    monkeypatch.setenv(
+        "RALPH_XAPI_FORWARDINGS", f"[{_forwarding_env_json(forwarding)}]"
+    )
     monkeypatch.setattr("ralph.api.forwarding.settings", Settings())
     get_active_xapi_forwardings.cache_clear()
 
@@ -198,7 +227,9 @@ async def test_api_forwarding_forward_xapi_statements_with_unsuccessful_request(
         return MockUnsuccessfulResponse()
 
     monkeypatch.setattr("ralph.api.forwarding.AsyncClient.post", post_fail)
-    monkeypatch.setenv("RALPH_XAPI_FORWARDINGS", f"[{forwarding.model_dump_json()}]")
+    monkeypatch.setenv(
+        "RALPH_XAPI_FORWARDINGS", f"[{_forwarding_env_json(forwarding)}]"
+    )
     monkeypatch.setattr("ralph.api.forwarding.settings", Settings())
     get_active_xapi_forwardings.cache_clear()
 

@@ -14,6 +14,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    SecretStr,
     StringConstraints,
     TypeAdapter,
     UrlConstraints,
@@ -128,7 +129,7 @@ class XapiForwardingConfigurationSettings(BaseModel):
     url: AnyUrl
     is_active: bool
     basic_username: NonEmptyStr
-    basic_password: NonEmptyStr
+    basic_password: SecretStr
     max_retries: int
     timeout: float
 
@@ -313,6 +314,21 @@ class Settings(BaseSettings):
             raise ConfigurationException(
                 "LRS_RESTRICT_BY_AUTHORITY must be set to True if using "
                 "LRS_RESTRICT_BY_SCOPES=True"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def check_oidc_audience_and_issuer(self):
+        """Refuse OIDC when audience or issuer is missing (empty Helm keys)."""
+        if AuthBackend.OIDC not in self.RUNSERVER_AUTH_BACKENDS:
+            return self
+        if (
+            not self.RUNSERVER_AUTH_OIDC_AUDIENCE
+            or not self.RUNSERVER_AUTH_OIDC_ISSUER_URI
+        ):
+            raise ConfigurationException(
+                "RUNSERVER_AUTH_OIDC_AUDIENCE and RUNSERVER_AUTH_OIDC_ISSUER_URI "
+                "must be set when OIDC authentication is enabled"
             )
         return self
 

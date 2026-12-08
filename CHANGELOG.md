@@ -8,6 +8,20 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- Helm: emit `RALPH_LRS_RESTRICT_BY_SCOPES` (the ConfigMap dropped the
+  trailing `S`, so Helm never enabled scope restriction) and read OIDC
+  audience/issuer from `lrs.auth.oidc.*`
+- API: `GET /xAPI/statements/?limit=0` now returns at most
+  `RUNSERVER_MAX_SEARCH_HITS_COUNT` results (xAPI server maximum).
+  MongoDB and ClickHouse treated `0` as unlimited
+- Forwarding: do not log basic-auth passwords; store them as secrets
+- Helm: stop shipping a public `admin` / `password` demo user; generate
+  credentials with `ralph auth`
+- CI: build packages with `python -m build`, skip `check-changelog` on
+  tags, and set the test job `no_output_timeout` to 20 minutes
+
 ## [6.0.0] - 2026-12-07
 
 ### Added
