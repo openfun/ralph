@@ -4,7 +4,7 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Unreleased — PyJWT, LRS targets, Helm probes
+### Unreleased — PyJWT, LRS targets, Helm probes, fs APPEND
 
 OIDC JWT validation now uses PyJWT. Tokens must include `iss` (the
 configured issuer URI, no trailing slash), `aud` (the configured audience)
@@ -13,6 +13,10 @@ and `exp`. Only RS256 and ES256 are accepted; HS256 is rejected.
 LRS `target` values (auth.json / OIDC claim) must match
 `^[a-z0-9_-]{1,64}$`. Uppercase letters, dots, slashes and SQL
 metacharacters return HTTP 400.
+
+The filesystem LRS backend now defaults to APPEND with an advisory lock.
+Consecutive POSTs to the same target append statements instead of replacing
+the file.
 
 Helm liveness now calls `/__lbheartbeat__`. If you overrode probes in
 values, keep readiness on `/__heartbeat__` and liveness on
