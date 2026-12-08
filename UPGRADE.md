@@ -4,7 +4,7 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Unreleased — PyJWT, LRS targets, Helm probes, fs APPEND
+### 6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND
 
 OIDC JWT validation now uses PyJWT. Tokens must include `iss` (the
 configured issuer URI, no trailing slash), `aud` (the configured audience)
