@@ -9,6 +9,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-08
+
 ### Fixed
 
 - Emit `RALPH_LRS_RESTRICT_BY_SCOPES` (trailing `S`) so Helm can enable
@@ -17,6 +19,10 @@ and this project adheres to
   `lrs.auth.oidc.issuerURI`
 - Replace the public `admin` / `password` sample in `auth-demo.json`
   with a CI-only bootstrap user; tutorials use `ralph auth`
+
+### Changed
+
+- Upgrade appVersion to `6.0.1`
 
 ## [0.6.0] - 2026-12-07
 
@@ -93,6 +99,7 @@ and this project adheres to
 - Add an official Helm Chart (experimental)
 
 [unreleased]: https://github.com/openfun/ralph/tree/main/src/helm
+[0.6.1]: https://github.com/openfun/ralph/releases/tag/v0.6.1-helm
 [0.6.0]: https://github.com/openfun/ralph/releases/tag/v0.6.0-helm
 [0.5.2]: https://github.com/openfun/ralph/releases/tag/v0.5.2-helm
 [0.5.1]: https://github.com/openfun/ralph/releases/tag/v0.5.1-helm

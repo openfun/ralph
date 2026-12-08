@@ -4,7 +4,7 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Unreleased — Helm env names and `limit=0`
+### 6.0.1 — Helm env names and `limit=0`
 
 If you enabled LRS scope restriction via Helm or `.env` using the misspelled
 `RALPH_LRS_RESTRICT_BY_SCOPE` (no trailing `S`), that variable was ignored.

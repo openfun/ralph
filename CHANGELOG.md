@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [6.0.1] - 2026-12-08
+
 ### Fixed
 
 - Helm: emit `RALPH_LRS_RESTRICT_BY_SCOPES` (the ConfigMap dropped the
@@ -608,7 +610,8 @@ as per the xAPI specification
 - Add optional sentry integration
 - Distribute Arnold's tray to deploy Ralph in a k8s cluster as cronjobs
 
-[unreleased]: https://github.com/openfun/ralph/compare/v6.0.0...main
+[unreleased]: https://github.com/openfun/ralph/compare/v6.0.1...main
+[6.0.1]: https://github.com/openfun/ralph/compare/v6.0.0...v6.0.1
 [6.0.0]: https://github.com/openfun/ralph/compare/v5.1.0...v6.0.0
 [5.1.0]: https://github.com/openfun/ralph/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/openfun/ralph/compare/v5.0.0...v5.0.1
