@@ -1097,6 +1097,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_pyjwt_lrs_targets_helm_probes_fs_append" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — PyJWT, LRS targets, Helm probes, fs APPEND
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#601_helm_env_names_and_limit0" class="md-nav__link">
     <span class="md-ellipsis">
       6.0.1 — Helm env names and limit=0
@@ -1383,6 +1392,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_pyjwt_lrs_targets_helm_probes_fs_append" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — PyJWT, LRS targets, Helm probes, fs APPEND
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#601_helm_env_names_and_limit0" class="md-nav__link">
     <span class="md-ellipsis">
       6.0.1 — Helm env names and limit=0
@@ -1563,6 +1581,19 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_pyjwt_lrs_targets_helm_probes_fs_append">Unreleased — PyJWT, LRS targets, Helm probes, fs APPEND<a class="headerlink" href="#unreleased_pyjwt_lrs_targets_helm_probes_fs_append" title="Permanent link">&para;</a></h3>
+<p>OIDC JWT validation now uses PyJWT. Tokens must include <code>iss</code> (the
+configured issuer URI, no trailing slash), <code>aud</code> (the configured audience)
+and <code>exp</code>. Only RS256 and ES256 are accepted; HS256 is rejected.</p>
+<p>LRS <code>target</code> values (auth.json / OIDC claim) must match
+<code>^[a-z0-9_-]{1,64}$</code>. Uppercase letters, dots, slashes and SQL
+metacharacters return HTTP 400.</p>
+<p>The filesystem LRS backend now defaults to APPEND with an advisory lock.
+Consecutive POSTs to the same target append statements instead of replacing
+the file.</p>
+<p>Helm liveness now calls <code>/__lbheartbeat__</code>. If you overrode probes in
+values, keep readiness on <code>/__heartbeat__</code> and liveness on
+<code>/__lbheartbeat__</code>.</p>
 <h3 id="601_helm_env_names_and_limit0">6.0.1 — Helm env names and <code>limit=0</code><a class="headerlink" href="#601_helm_env_names_and_limit0" title="Permanent link">&para;</a></h3>
 <p>If you enabled LRS scope restriction via Helm or <code>.env</code> using the misspelled
 <code>RALPH_LRS_RESTRICT_BY_SCOPE</code> (no trailing <code>S</code>), that variable was ignored.
