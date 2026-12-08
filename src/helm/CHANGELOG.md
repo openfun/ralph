@@ -9,6 +9,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- Liveness probe uses `/__lbheartbeat__` (no database); readiness keeps
+  `/__heartbeat__`
+
 ## [0.6.1] - 2026-12-08
 
 ### Fixed

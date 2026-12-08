@@ -7,11 +7,10 @@ import urllib.parse
 from typing import Callable, Literal, Optional, Union
 
 import bcrypt
+import jwt as pyjwt
 import pytest
 import responses
 from cryptography.hazmat.primitives import serialization
-from jose import jwt
-from jose.utils import long_to_base64
 
 from ralph.api.auth.basic import get_stored_credentials
 from ralph.api.auth.oidc import discover_provider, get_public_keys
@@ -210,6 +209,12 @@ def mock_discovery_response():
     return _mock_discovery_response()
 
 
+def _b64url_uint(value: int) -> str:
+    """Base64url-encode an unsigned integer (JWK n/e)."""
+    raw = value.to_bytes((value.bit_length() + 7) // 8, "big")
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
 def get_jwk(pub_key):
     """Return a JWK representation of the public key."""
     public_numbers = pub_key.public_numbers()
@@ -219,25 +224,22 @@ def get_jwk(pub_key):
         "alg": ALGORITHM,
         "kty": "RSA",
         "use": "sig",
-        "n": long_to_base64(public_numbers.n).decode("ASCII"),
-        "e": long_to_base64(public_numbers.e).decode("ASCII"),
+        "n": _b64url_uint(public_numbers.n),
+        "e": _b64url_uint(public_numbers.e),
     }
 
 
 def encode_jwt(
-    claims, algorithm: str = "HS256", headers: dict = None, access_token: str = None
+    claims, algorithm: str = "RS256", headers: dict = None, access_token: str = None
 ):
-    return jwt.encode(
-        access_token=access_token,
-        algorithm=algorithm,
-        key=private_key.private_bytes(
-            serialization.Encoding.PEM,
-            serialization.PrivateFormat.PKCS8,
-            serialization.NoEncryption(),
-        ),
-        headers=headers,
-        claims=claims,
+    """Encode *claims* as a JWT. ``access_token`` is ignored (PyJWT has no at_hash)."""
+    del access_token
+    key = private_key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
     )
+    return pyjwt.encode(claims, key, algorithm=algorithm, headers=headers or {})
 
 
 def _mock_oidc_jwks():
@@ -390,7 +392,14 @@ def mock_oidc_user(
     if userinfo_response_type is None:
         user_info = _mock_oidc_user_info_plain_response(sub=sub, target=target)
         oidc_jwt_token = encode_jwt(
-            claims={**user_info, "iss": TOKEN_ISS, "scope": " ".join(scopes)},
+            claims={
+                **user_info,
+                "iss": ISSUER_URI,
+                "aud": AUDIENCE,
+                "iat": 0,
+                "exp": 9999999999,
+                "scope": " ".join(scopes),
+            },
             algorithm=ALGORITHM,
             headers={
                 "kid": PUBLIC_KEY_ID,
@@ -434,7 +443,13 @@ def mock_oidc_user(
             return (200, {"Content-Type": "application/json"}, json.dumps(user_info))
         elif userinfo_response_type == "jwt":
             encoded_user_info = encode_jwt(
-                claims=user_info,
+                claims={
+                    **user_info,
+                    "iss": ISSUER_URI,
+                    "aud": AUDIENCE,
+                    "iat": 0,
+                    "exp": 9999999999,
+                },
                 algorithm=ALGORITHM,
                 headers={
                     "kid": PUBLIC_KEY_ID,

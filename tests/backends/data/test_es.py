@@ -319,6 +319,26 @@ def test_backends_data_es_read_with_failure(  # noqa: PLR0913
     backend.close()
 
 
+def test_backends_data_es_read_closes_point_in_time_on_last_page(
+    es, es_backend, monkeypatch
+):
+    """The last (short) search page must close the point in time."""
+    backend = es_backend()
+    closed = []
+    monkeypatch.setattr(
+        backend.client, "open_point_in_time", lambda **_: {"id": "pit-1"}
+    )
+    monkeypatch.setattr(backend.client, "search", lambda **_: {"hits": {"hits": []}})
+
+    def mock_close(**kwargs):
+        closed.append(kwargs.get("id"))
+
+    monkeypatch.setattr(backend.client, "close_point_in_time", mock_close)
+    assert list(backend.read()) == []
+    assert closed == ["pit-1"]
+    backend.close()
+
+
 def test_backends_data_es_read_with_ignore_errors(es, es_backend, monkeypatch, caplog):
     """Test the `ESDataBackend.read` method, given `ignore_errors` set to `False`,
     should raise a BackendException if a JSON parsing error occurs.

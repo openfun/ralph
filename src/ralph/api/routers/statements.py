@@ -44,6 +44,7 @@ from ralph.backends.lrs.base import (
     BaseAsyncLRSBackend,
     BaseLRSBackend,
     RalphStatementsQuery,
+    validate_lrs_target,
 )
 from ralph.conf import settings
 from ralph.exceptions import BackendException, BadFormatException
@@ -298,6 +299,17 @@ def _parse_agent_parameters(agent_obj: dict) -> AgentParameters:
     return AgentParameters.model_construct(**agent_query_params)
 
 
+def _ensure_valid_target(current_user: AuthenticatedUser) -> None:
+    """Reject user-controlled LRS targets that are not safe identifiers."""
+    try:
+        validate_lrs_target(current_user.target)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        ) from error
+
+
 def strict_query_params(request: Request) -> None:
     """Raise a 400 error when using extra query parameters."""
     dependant: Dependant = request.scope["route"].dependant
@@ -317,7 +329,7 @@ def strict_query_params(request: Request) -> None:
 
 @router.get("")
 @router.get("/")
-async def get(  # noqa: PLR0912, PLR0913
+async def get(  # noqa: PLR0913
     request: Request,
     current_user: Annotated[
         AuthenticatedUser,
@@ -421,7 +433,7 @@ async def get(  # noqa: PLR0912, PLR0913
             ),
         ),
     ] = settings.RUNSERVER_MAX_SEARCH_HITS_COUNT,
-    format: Annotated[  # noqa: ARG001
+    format: Annotated[
         Optional[Literal["ids", "exact", "canonical"]],
         Query(
             description=(
@@ -441,7 +453,7 @@ async def get(  # noqa: PLR0912, PLR0913
             ),
         ),
     ] = "exact",
-    attachments: Annotated[  # noqa: ARG001
+    attachments: Annotated[
         Optional[bool],
         Query(
             description=(
@@ -453,7 +465,7 @@ async def get(  # noqa: PLR0912, PLR0913
             ),
         ),
     ] = False,
-    ascending: Annotated[  # noqa: ARG001
+    ascending: Annotated[
         Optional[bool],
         Query(
             description='If "true", return results in ascending order of stored time'
@@ -471,7 +483,7 @@ async def get(  # noqa: PLR0912, PLR0913
     ###
     # Private use query string parameters
     ###
-    search_after: Annotated[  # noqa: ARG001
+    search_after: Annotated[
         Optional[str],
         Query(
             description=(
@@ -481,7 +493,7 @@ async def get(  # noqa: PLR0912, PLR0913
             ),
         ),
     ] = None,
-    pit_id: Annotated[  # noqa: ARG001
+    pit_id: Annotated[
         Optional[str],
         Query(
             description=(
@@ -503,6 +515,8 @@ async def get(  # noqa: PLR0912, PLR0913
     max_hits = settings.RUNSERVER_MAX_SEARCH_HITS_COUNT
     if limit is None or limit == 0 or limit > max_hits:
         limit = max_hits
+
+    _ensure_valid_target(current_user)
 
     # 400 Bad Request for requests using both `statement_id` and `voided_statement_id`
     if (statement_id is not None) and (voided_statement_id is not None):
@@ -540,22 +554,25 @@ async def get(  # noqa: PLR0912, PLR0913
             ),
         )
 
-    query_params = dict(request.query_params)
-
-    # Parse the "agent" parameter (JSON) into multiple string parameters
-    if query_params.get("agent") is not None:
-        # Overwrite `agent` field
-        agent = json.loads(query_params["agent"])
-        query_params["agent"] = _parse_agent_parameters(agent).model_dump(
-            mode="json", exclude_none=True
-        )
-
-    # Coerce `verb` and `activity` as IRI
-    if query_params.get("verb"):
-        query_params["verb"] = IRI(query_params["verb"])
-
-    if query_params.get("activity"):
-        query_params["activity"] = IRI(query_params["activity"])
+    query_payload: Dict = {
+        "statement_id": statement_id,
+        "voided_statement_id": voided_statement_id,
+        "verb": IRI(verb) if verb else None,
+        "activity": IRI(activity) if activity else None,
+        "registration": registration,
+        "related_activities": related_activities,
+        "related_agents": related_agents,
+        "since": since,
+        "until": until,
+        "limit": limit,
+        "format": format,
+        "attachments": attachments,
+        "ascending": ascending,
+        "search_after": search_after,
+        "pit_id": pit_id,
+    }
+    if agent is not None:
+        query_payload["agent"] = _parse_agent_parameters(agent.model_dump(mode="json"))
 
     # mine: If using scopes, only restrict users with limited scopes
     if settings.LRS_RESTRICT_BY_SCOPES:
@@ -565,22 +582,26 @@ async def get(  # noqa: PLR0912, PLR0913
     elif settings.LRS_RESTRICT_BY_AUTHORITY:
         mine = True
 
-    # Filter by authority if using `mine`
     if mine:
-        query_params["authority"] = _parse_agent_parameters(
+        query_payload["authority"] = _parse_agent_parameters(
             current_user.agent.model_dump(mode="json")
-        ).model_dump(mode="json", exclude_none=True)
+        )
 
-    if "mine" in query_params:
-        query_params.pop("mine")
+    try:
+        params = RalphStatementsQuery.model_validate(
+            {key: value for key, value in query_payload.items() if value is not None}
+        )
+    except ValidationError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid query parameters",
+        ) from error
 
     # Query Database
     try:
         query_result = await await_if_coroutine(
             BACKEND_CLIENT.query_statements(
-                params=RalphStatementsQuery.model_construct(
-                    **{**query_params, "limit": limit}
-                ),
+                params=params,
                 target=current_user.target,
             )
         )
@@ -641,6 +662,8 @@ async def put(
     LRS Specification:
     https://github.com/adlnet/xAPI-Spec/blob/1.0.3/xAPI-Communication.md#211-put-statements
     """
+    _ensure_valid_target(current_user)
+
     statement_as_dict = statement.model_dump(exclude_unset=True, mode="json")
     statement_id = str(statement_id)
 
@@ -844,6 +867,7 @@ async def post(  # noqa: PLR0913
     LRS Specification:
     https://github.com/adlnet/xAPI-Spec/blob/1.0.3/xAPI-Communication.md#212-post-statements
     """
+    _ensure_valid_target(current_user)
     try:
         body = await request.json()
     except json.JSONDecodeError as exc:

@@ -8,6 +8,27 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Auth: replace `python-jose` with `PyJWT[crypto]`; verify JWT `iss` /
+  `aud` / `exp` and accept only RS256/ES256
+- CI: install `twine>=6.1` in the package job and run `twine check`;
+  add a non-blocking `pip-audit` job
+- Helm: liveness probe hits `/__lbheartbeat__`, readiness `/__heartbeat__`
+- LRS filesystem backend: default write mode is `APPEND` with an advisory
+  lock
+- Elasticsearch: close points in time after the last search page; look up
+  statements by id with `mget` (no PIT leak on POST/PUT dedup)
+
+### Fixed
+
+- OIDC: build `openIdConnectUrl` as a single issuer + discovery path
+- Elasticsearch key validation also runs when `RUNSERVER_BACKEND=async_es`
+- API: parse GET query parameters with `model_validate` so
+  `ascending=false` / `related_agents=false` are booleans
+- API: reject LRS targets that are not `^[a-z0-9_-]{1,64}$` (ClickHouse /
+  Elasticsearch identifier injection)
+
 ## [6.0.1] - 2026-12-08
 
 ### Fixed

@@ -286,6 +286,34 @@ class ESDataBackend(BaseDataBackend[Settings, ESQuery], Writable, Listable):
                 query.search_after = [str(part) for part in documents[-1]["sort"]]
             kwargs["search_after"] = query.search_after
             yield from documents
+        if count < chunk_size:
+            self.close_point_in_time(query.pit.id)
+
+    def close_point_in_time(self, pit_id: Optional[str]) -> None:
+        """Close an Elasticsearch point in time; ignore missing/expired ids."""
+        if not pit_id:
+            return
+        try:
+            self.client.close_point_in_time(id=pit_id)
+        except (ApiError, TransportError, TypeError, ValueError) as error:
+            logger.warning("Failed to close Elasticsearch point in time: %s", error)
+
+    def mget_sources(
+        self, ids: List[str], target: Optional[str] = None
+    ) -> Iterator[dict]:
+        """Yield `_source` for existing ids without opening a point in time."""
+        if not ids:
+            return
+        index = target if target else self.settings.DEFAULT_INDEX
+        try:
+            response = self.client.mget(index=index, ids=ids)
+        except (ApiError, TransportError, TypeError, ValueError) as error:
+            msg = "Failed to mget Elasticsearch documents: %s"
+            logger.error(msg, error)
+            raise BackendException(msg % error) from error
+        for document in response.get("docs", []):
+            if document.get("found") and document.get("_source") is not None:
+                yield document["_source"]
 
     def write(
         self,

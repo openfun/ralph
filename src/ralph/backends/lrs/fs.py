@@ -7,6 +7,11 @@ from pathlib import Path
 from typing import Iterable, List, Literal, Optional, Union
 from uuid import UUID
 
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX
+    fcntl = None  # type: ignore[assignment]
+
 from pydantic_settings import SettingsConfigDict
 
 from ralph.backends.data.base import BaseOperationType
@@ -58,7 +63,29 @@ class FSLRSBackend(BaseLRSBackend[FSLRSBackendSettings], FSDataBackend):
             target = str(Path(target) / Path(self.settings.DEFAULT_LRS_FILE))
         else:
             target = self.settings.DEFAULT_LRS_FILE
-        return super().write(data, target, chunk_size, ignore_errors, operation_type)
+        if operation_type is None:
+            operation_type = BaseOperationType.APPEND
+        path = Path(target)
+        path = path if path.is_absolute() else self.default_directory / path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch(exist_ok=True)
+        lock_file = path.open("a+")
+        try:
+            if fcntl is not None:
+                try:
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                except OSError:
+                    logger.debug("Could not lock %s", path)
+            return super().write(
+                data, target, chunk_size, ignore_errors, operation_type
+            )
+        finally:
+            if fcntl is not None:
+                try:
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+                except OSError:
+                    pass
+            lock_file.close()
 
     def query_statements(
         self, params: RalphStatementsQuery, target: Optional[str] = None

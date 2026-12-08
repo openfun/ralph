@@ -1,5 +1,6 @@
 """Base LRS backend for Ralph."""
 
+import re
 from abc import abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
@@ -29,6 +30,20 @@ from ralph.conf import BASE_SETTINGS_CONFIG
 from ralph.models.xapi.base.agents import BaseXapiAgent
 from ralph.models.xapi.base.common import IRI
 from ralph.models.xapi.base.groups import BaseXapiGroup
+
+LRS_TARGET_PATTERN = re.compile(r"^[a-z0-9_-]{1,64}$")
+
+
+def validate_lrs_target(target: Optional[str]) -> None:
+    """Raise ValueError when *target* is set and is not a safe identifier.
+
+    User-controlled targets (OIDC / auth.json) are interpolated into ClickHouse
+    SQL and Elasticsearch index names; reject path/SQL metacharacters.
+    """
+    if target is None:
+        return
+    if not LRS_TARGET_PATTERN.fullmatch(target):
+        raise ValueError("Invalid LRS target: must match ^[a-z0-9_-]{1,64}$")
 
 
 class BaseLRSBackendSettings(BaseDataBackendSettings):
@@ -92,6 +107,8 @@ class LRSStatementsQuery(BaseQuery):
     LRS Specification:
     https://github.com/adlnet/xAPI-Spec/blob/1.0.3/xAPI-Communication.md#213-get-statements
     """
+
+    model_config = SettingsConfigDict(extra="forbid", populate_by_name=True)
 
     statement_id: Annotated[Optional[str], Field(alias="statementId")] = None
     voided_statement_id: Annotated[Optional[str], Field(alias="voidedStatementId")] = (

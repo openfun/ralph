@@ -6,12 +6,13 @@ from functools import lru_cache
 from threading import Lock
 from typing import Dict, Literal, Optional, Union, get_args
 
+import jwt
 import requests
 from cachetools import TTLCache, cached
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, OpenIdConnect
-from jose import ExpiredSignatureError, JWTError, jwt
-from jose.exceptions import JWTClaimsError
+from jwt import PyJWKSet
+from jwt.exceptions import InvalidTokenError, PyJWKError
 from pydantic import AnyUrl, BaseModel, ConfigDict
 from typing_extensions import Annotated
 
@@ -20,8 +21,9 @@ from ralph.conf import settings
 
 OPENID_CONFIGURATION_PATH = "/.well-known/openid-configuration"
 oauth2_scheme = OpenIdConnect(
-    openIdConnectUrl=f"""{settings.RUNSERVER_AUTH_OIDC_ISSUER_URI}
-    {OPENID_CONFIGURATION_PATH}""",
+    openIdConnectUrl=(
+        f"{settings.RUNSERVER_AUTH_OIDC_ISSUER_URI}{OPENID_CONFIGURATION_PATH}"
+    ),
     auto_error=False,
 )
 
@@ -191,25 +193,46 @@ def get_user_info_data(
         ) from exc
 
 
+_ALLOWED_JWT_ALGORITHMS = ("RS256", "ES256")
+
+
 def decode_jwt_token(encoded_user_info: str, provider_config: dict) -> dict:
-    """Decode and verify an OpenID Connect ID token."""
-    key = get_public_keys(provider_config["jwks_uri"])
-    algorithms = provider_config["id_token_signing_alg_values_supported"]
+    """Decode and verify an OpenID Connect ID token.
+
+    Only RS256/ES256 are accepted. Issuer, audience and expiry are required.
+    Key or claim errors map to 401 (never 500).
+    """
     audience = settings.RUNSERVER_AUTH_OIDC_AUDIENCE
-    options = {
-        "verify_signature": True,
-        "verify_aud": bool(audience),
-        "verify_exp": True,
-    }
+    issuer = str(settings.RUNSERVER_AUTH_OIDC_ISSUER_URI).rstrip("/")
+    provider_algs = provider_config.get("id_token_signing_alg_values_supported") or []
+    algorithms = [alg for alg in provider_algs if alg in _ALLOWED_JWT_ALGORITHMS]
+    if not algorithms:
+        algorithms = list(_ALLOWED_JWT_ALGORITHMS)
     try:
-        return jwt.decode(
-            token=encoded_user_info,
-            key=key,
-            algorithms=algorithms,
-            options=options,
-            audience=audience,
+        jwks = PyJWKSet.from_dict(get_public_keys(provider_config["jwks_uri"]))
+        header = jwt.get_unverified_header(encoded_user_info)
+        kid = header.get("kid")
+        signing_key = next(
+            (jwk for jwk in jwks.keys if kid is None or jwk.key_id == kid),
+            None,
         )
-    except (ExpiredSignatureError, JWTError, JWTClaimsError) as exc:
+        if signing_key is None:
+            raise InvalidTokenError("No matching JWK for token kid")
+        return jwt.decode(
+            encoded_user_info,
+            signing_key.key,
+            algorithms=algorithms,
+            audience=audience,
+            issuer=issuer,
+            options={
+                "require": ["exp", "iss", "aud"],
+                "verify_signature": True,
+                "verify_aud": True,
+                "verify_iss": True,
+                "verify_exp": True,
+            },
+        )
+    except (InvalidTokenError, PyJWKError, StopIteration, KeyError, ValueError) as exc:
         logger.error("Unable to decode the ID token: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

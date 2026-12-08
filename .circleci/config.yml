@@ -117,6 +117,24 @@ jobs:
           name: Run renovate-config-validator command
           command: renovate-config-validator
 
+  # CVE scan of installed extras. Exit 0 so findings are visible without
+  # blocking merge or the tag pipeline (audit M15, phase A1).
+  pip-audit:
+    docker:
+      - image: cimg/python:3.12
+        auth:
+          username: $DOCKER_HUB_USER
+          password: $DOCKER_HUB_PASSWORD
+    working_directory: ~/fun
+    steps:
+      - checkout
+      - run:
+          name: Run pip-audit (non-blocking)
+          command: |
+            pip install --user pip-audit
+            ~/.local/bin/pip-audit --progress-spinner off ".[full]" || \
+              echo "pip-audit reported issues (informational, non-blocking)"
+
   # ---- Docker jobs ----
   # Build the Docker image ready for production
   build-docker:
@@ -505,8 +523,9 @@ jobs:
       - run:
           name: Build python package
           command: |
-            pip install --user build
+            pip install --user build ".[ci]"
             python -m build
+            python -m twine check dist/*
       # Persist build packages to the workspace
       - persist_to_workspace:
           root: ~/fun
@@ -856,6 +875,12 @@ workflows:
             tags:
               only: /^v[0-9]+\.[0-9]+\.[0-9]+-helm$/
 
+      # Informational CVE scan (must not block package / merge).
+      - pip-audit:
+          filters:
+            tags:
+              only: /.*/
+
       # Release
       - release:
           requires:
@@ -865,4 +890,4 @@ workflows:
             branches:
               ignore: /.*/
             tags:
-              only: /^v[0-9]+\.[0-9]+\.[0-9]+$/
+              only: /^v[0-9]+\.[0-9]+\.[0-9]+$//

@@ -2,7 +2,7 @@
 
 import logging
 from io import IOBase
-from typing import AsyncIterator, Iterable, Optional, TypeVar, Union
+from typing import AsyncIterator, Iterable, List, Optional, TypeVar, Union
 
 from elasticsearch import ApiError, AsyncElasticsearch, TransportError
 from elasticsearch.helpers import BulkIndexError, async_streaming_bulk
@@ -201,6 +201,34 @@ class AsyncESDataBackend(
             kwargs["search_after"] = query.search_after
             for document in documents:
                 yield document
+        if count < chunk_size:
+            await self.close_point_in_time(query.pit.id)
+
+    async def close_point_in_time(self, pit_id: Optional[str]) -> None:
+        """Close an Elasticsearch point in time; ignore missing/expired ids."""
+        if not pit_id:
+            return
+        try:
+            await self.client.close_point_in_time(id=pit_id)
+        except (ApiError, TransportError, TypeError, ValueError) as error:
+            logger.warning("Failed to close Elasticsearch point in time: %s", error)
+
+    async def mget_sources(
+        self, ids: List[str], target: Optional[str] = None
+    ) -> AsyncIterator[dict]:
+        """Yield `_source` for existing ids without opening a point in time."""
+        if not ids:
+            return
+        index = target if target else self.settings.DEFAULT_INDEX
+        try:
+            response = await self.client.mget(index=index, ids=ids)
+        except (ApiError, TransportError, TypeError, ValueError) as error:
+            msg = "Failed to mget Elasticsearch documents: %s"
+            logger.error(msg, error)
+            raise BackendException(msg % error) from error
+        for document in response.get("docs", []):
+            if document.get("found") and document.get("_source") is not None:
+                yield document["_source"]
 
     async def write(  # noqa: PLR0913
         self,

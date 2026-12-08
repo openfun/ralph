@@ -2,6 +2,7 @@
 
 import json
 
+import jwt as pyjwt
 import pytest
 import responses
 from fastapi import HTTPException
@@ -20,8 +21,10 @@ from ralph.conf import AuthBackend
 from ralph.models.xapi.base.agents import BaseXapiAgentWithOpenId
 
 from tests.fixtures.auth import (
+    AUDIENCE,
     ISSUER_URI,
     OTHER_CLIENT_ID,
+    PUBLIC_KEY_ID,
     TOKEN_ISS,
     encode_jwt,
     mock_oidc_user,
@@ -43,14 +46,23 @@ from tests.helpers import (
     ],
 )
 @responses.activate
-async def test_api_auth_oidc_userinfo(
+async def test_api_auth_oidc_userinfo(  # noqa: PLR0913
     mock_discovery_response,
     mock_oidc_jwks,
+    monkeypatch,
     response_content_type,
     is_valid,
     token_data,
 ):
 
+    monkeypatch.setattr(
+        "ralph.api.auth.oidc.settings.RUNSERVER_AUTH_OIDC_ISSUER_URI",
+        ISSUER_URI,
+    )
+    monkeypatch.setattr(
+        "ralph.api.auth.oidc.settings.RUNSERVER_AUTH_OIDC_AUDIENCE",
+        AUDIENCE,
+    )
     user_info = UserInfo(**token_data)
     auth_header = "Bearer a_token"
 
@@ -68,8 +80,17 @@ async def test_api_auth_oidc_userinfo(
             status=200,
             headers={"Content-Type": "application/json"},
         )
-        algorithms = mock_discovery_response["id_token_signing_alg_values_supported"]
-        response_body = encode_jwt(algorithm=algorithms[0], claims=token_data)
+        response_body = encode_jwt(
+            algorithm="RS256",
+            claims={
+                **token_data,
+                "iss": ISSUER_URI,
+                "aud": AUDIENCE,
+                "iat": 0,
+                "exp": 9999999999,
+            },
+            headers={"kid": PUBLIC_KEY_ID},
+        )
     responses.add(
         responses.GET,
         mock_discovery_response["userinfo_endpoint"],
@@ -206,11 +227,10 @@ async def test_api_auth_oidc_get_whoami_valid(  # noqa: PLR0913
     )
     assert response.status_code == 200
     assert len(response.json().keys()) == 2
+    iss = ISSUER_URI if not enable_oidc_client else TOKEN_ISS
     agent = {
         "openid": (
-            f"{TOKEN_ISS}/application/{OTHER_CLIENT_ID}"
-            if sub is None
-            else f"{TOKEN_ISS}/{sub}"
+            f"{iss}/application/{OTHER_CLIENT_ID}" if sub is None else f"{iss}/{sub}"
         ),
         "objectType": "Agent",
     }
@@ -437,3 +457,65 @@ async def test_api_auth_oidc_get_whoami_invalid_backend(client, fs, monkeypatch)
 
     assert response.status_code == 401
     assert response.json() == {"detail": "Invalid authentication credentials"}
+
+
+def _offline_jwt(drop=(), **overrides):
+    """Return an RS256 JWT for the offline (no IdP client) OIDC path."""
+    claims = {
+        "sub": "user_jwt",
+        "scope": "all",
+        "iss": ISSUER_URI,
+        "aud": AUDIENCE,
+        "iat": 0,
+        "exp": 9999999999,
+    }
+    claims.update(overrides)
+    for key in drop:
+        claims.pop(key, None)
+    return encode_jwt(
+        claims=claims,
+        algorithm="RS256",
+        headers={"kid": PUBLIC_KEY_ID},
+    )
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "token",
+    [
+        _offline_jwt(iss="https://evil.example"),
+        _offline_jwt(drop=("aud",)),
+        pyjwt.encode(
+            {
+                "sub": "user_jwt",
+                "scope": "all",
+                "iss": ISSUER_URI,
+                "aud": AUDIENCE,
+                "iat": 0,
+                "exp": 9999999999,
+            },
+            "not-the-idp-key",
+            algorithm="HS256",
+        ),
+        _offline_jwt(exp=1),
+    ],
+)
+@responses.activate
+async def test_api_auth_oidc_rejects_untrusted_jwt_claims(client, monkeypatch, token):
+    """Bad issuer, missing audience, HS256, or expired JWT must be 401 not 500."""
+    configure_env_for_mock_oidc_auth(monkeypatch, enable_oidc_client=False)
+    monkeypatch.setattr(
+        "ralph.api.auth.oidc.settings.RUNSERVER_AUTH_OIDC_CLIENT_ID",
+        None,
+    )
+    monkeypatch.setattr(
+        "ralph.api.auth.oidc.settings.RUNSERVER_AUTH_OIDC_CLIENT_SECRET",
+        None,
+    )
+    mock_oidc_user(userinfo_response_type=None)
+    response = await client.get(
+        "/whoami",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Could not validate credentials"}

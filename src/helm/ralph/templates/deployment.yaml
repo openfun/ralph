@@ -42,13 +42,13 @@ spec:
               protocol: TCP
           livenessProbe:
             httpGet:
-              path: /__heartbeat__
+              path: /__lbheartbeat__
               port: http
             initialDelaySeconds: 15
             periodSeconds: 30
           readinessProbe:
             httpGet:
-              path: /__lbheartbeat__
+              path: /__heartbeat__
               port: http
             initialDelaySeconds: 5
             periodSeconds: 5
