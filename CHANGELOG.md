@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- CI: run pytest on Python 3.12 against Elasticsearch `8.19.26`
+  (baseline `test` jobs stay on `elasticsearch:8.8.1`; Compose and
+  Helm defaults are unchanged)
+
 ## [6.1.0] - 2026-12-08
 
 ### Changed
