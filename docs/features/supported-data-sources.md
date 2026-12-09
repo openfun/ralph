@@ -18,7 +18,7 @@ These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 | Engine | Support | CI / Compose default | CI additive | Locally verified | Python extra |
 | --- | --- | --- | --- | --- | --- |
 | Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26` (`test-es-8.19`, Python 3.12) | `9.5.7` (2026-12-07) | `backend-es` |
-| MongoDB | ✅ Stable | `mongo:5.0.9` | — | `6.0.28`, `7.0.48`, `8.0.38` (2026-12-07) | `backend-mongo` |
+| MongoDB | ✅ Stable | `mongo:5.0.9` | `6.0.28` (`test-mongo-6`), `7.0.48` (`test-mongo-7`), `8.0.38` (`test-mongo-8`) (Python 3.12) | — | `backend-mongo` |
 | ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:23.1.1.3077-alpine` | — | `26.8.57.3-alpine` (2026-12-07) | `backend-clickhouse` |
 
 | Engine | Python driver | Constraint |
@@ -143,16 +143,18 @@ Vendor support for the current images is stale (MongoDB 5.0 is EOL,
 ClickHouse 23.1 is unsupported, Elasticsearch 8.8 is outside Elastic's
 maintained 8.x minors). Hops expand coverage **without** dropping the
 rows in the table above. Local pytest is the first gate; CircleCI runs
-an additive `test-es-8.19` job (Python 3.12, Elasticsearch `8.19.26`)
-in parallel with the baseline `test` matrix.
+additive jobs in parallel with the baseline `test` matrix: `test-es-8.19`
+(Elasticsearch `8.19.26`) and `test-mongo-6` / `test-mongo-7` /
+`test-mongo-8` (MongoDB `6.0.28` / `7.0.48` / `8.0.38`), all on Python
+3.12.
 
 | Phase | Engine | Keep (Gate A) | Add (Gate B) | Driver work | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0 | All | current images | local `make test-lrs-*` harness | — | Done |
 | 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local pytest + Avignon curls green (2026-12-07). CircleCI job `test-es-8.19` (Python 3.12). Compose / Helm default still `8.8.1` |
-| 2a | MongoDB | `5.0.9` | `mongo:6.0` (`6.0.28`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
-| 2b | MongoDB | `5.0.9` + `6.0` | `mongo:7.0` (`7.0.48`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
-| 2c | MongoDB | keep `5.0.9` until drop | `mongo:8.0` (`8.0.38`) | none | Local gates green (2026-12-07). CI / Compose default still `5.0.9` |
+| 2a | MongoDB | `5.0.9` | `mongo:6.0` (`6.0.28`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-6` (Python 3.12). Compose / Helm default still `5.0.9` |
+| 2b | MongoDB | `5.0.9` + `6.0` | `mongo:7.0` (`7.0.48`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-7` (Python 3.12). Compose / Helm default still `5.0.9` |
+| 2c | MongoDB | keep `5.0.9` until drop | `mongo:8.0` (`8.0.38`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-8` (Python 3.12). Compose / Helm default still `5.0.9` |
 | 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS (`26.8.57.3-alpine`) | pin `clickhouse-connect<0.8` kept (23.1 and 26.8 both green) | Local gates green (2026-12-07). CI / Compose default still `23.1.1.3077-alpine` |
 | 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.5.7` | pin `elasticsearch[async]<9` kept (8.x client talks to 9.x) | Local pytest + Avignon curls green (2026-12-07). CI / Compose default still `8.8.1` |
 

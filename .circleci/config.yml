@@ -790,12 +790,42 @@ workflows:
             tags:
               only: /.*/
       # Additive: one new DB image, Python 3.12 only. Baseline `test`
-      # matrix above stays on elasticsearch:8.8.1. Compose / Helm
-      # defaults are not changed in this job.
+      # matrix above stays on elasticsearch:8.8.1 / mongo:5.0.9 /
+      # ClickHouse 23.1. Compose / Helm defaults are not changed.
       - test:
           name: test-es-8.19
           python-image: python:3.12
           elasticsearch-image: elasticsearch:8.19.26
+          wait-timeout: 120s
+          requires:
+            - build
+          filters:
+            tags:
+              only: /.*/
+      - test:
+          name: test-mongo-6
+          python-image: python:3.12
+          mongo-image: mongo:6.0.28
+          wait-timeout: 120s
+          requires:
+            - build
+          filters:
+            tags:
+              only: /.*/
+      - test:
+          name: test-mongo-7
+          python-image: python:3.12
+          mongo-image: mongo:7.0.48
+          wait-timeout: 120s
+          requires:
+            - build
+          filters:
+            tags:
+              only: /.*/
+      - test:
+          name: test-mongo-8
+          python-image: python:3.12
+          mongo-image: mongo:8.0.38
           wait-timeout: 120s
           requires:
             - build
@@ -846,6 +876,9 @@ workflows:
             - lint
             - test
             - test-es-8.19
+            - test-mongo-6
+            - test-mongo-7
+            - test-mongo-8
             - test-library
           filters:
             tags:
