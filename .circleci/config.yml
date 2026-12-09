@@ -213,6 +213,18 @@ jobs:
     parameters:
       python-image:
         type: string
+      elasticsearch-image:
+        type: string
+        default: elasticsearch:8.8.1
+      mongo-image:
+        type: string
+        default: mongo:5.0.9
+      clickhouse-image:
+        type: string
+        default: clickhouse/clickhouse-server:23.1.1.3077-alpine
+      wait-timeout:
+        type: string
+        default: 60s
     docker:
       - image: cimg/<< parameters.python-image >>
         auth:
@@ -220,18 +232,18 @@ jobs:
           password: $DOCKER_HUB_PASSWORD
         environment:
           RALPH_APP_DIR: ~/fun/.ralph
-      - image: elasticsearch:8.8.1
+      - image: << parameters.elasticsearch-image >>
         auth:
           username: $DOCKER_HUB_USER
           password: $DOCKER_HUB_PASSWORD
         environment:
           discovery.type: single-node
           xpack.security.enabled: "false"
-      - image: mongo:5.0.9
+      - image: << parameters.mongo-image >>
         auth:
           username: $DOCKER_HUB_USER
           password: $DOCKER_HUB_PASSWORD
-      - image: clickhouse/clickhouse-server:23.1.1.3077-alpine
+      - image: << parameters.clickhouse-image >>
         auth:
           username: $DOCKER_HUB_USER
           password: $DOCKER_HUB_PASSWORD
@@ -250,7 +262,7 @@ jobs:
               -wait tcp://${HOSTNAME}:9200 \
               -wait tcp://${HOSTNAME}:27017 \
               -wait tcp://${HOSTNAME}:9000 \
-              -timeout 60s \
+              -timeout << parameters.wait-timeout >> \
               ~/.local/bin/pytest
 
   test-library:
@@ -777,6 +789,19 @@ workflows:
           filters:
             tags:
               only: /.*/
+      # Additive: one new DB image, Python 3.12 only. Baseline `test`
+      # matrix above stays on elasticsearch:8.8.1. Compose / Helm
+      # defaults are not changed in this job.
+      - test:
+          name: test-es-8.19
+          python-image: python:3.12
+          elasticsearch-image: elasticsearch:8.19.26
+          wait-timeout: 120s
+          requires:
+            - build
+          filters:
+            tags:
+              only: /.*/
       - test-library:
           matrix:
             parameters:
@@ -820,6 +845,7 @@ workflows:
             - build-docs
             - lint
             - test
+            - test-es-8.19
             - test-library
           filters:
             tags:
