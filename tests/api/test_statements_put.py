@@ -144,6 +144,31 @@ async def test_api_statements_put_concurrent_conflicting_ids(
 
 
 @pytest.mark.anyio
+async def test_api_statements_put_concurrent_mongo_unique_ids(
+    client, monkeypatch, basic_auth_credentials, mongo
+):
+    """Method B: unique `_source.id` maps a concurrent conflicting PUT to 409."""
+    monkeypatch.setattr("ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS", True)
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.BACKEND_CLIENT", get_async_mongo_test_backend()
+    )
+    statement_id = str(uuid4())
+    statement_a = mock_statement(id_=statement_id, verb=1, timestamp=1)
+    statement_b = mock_statement(id_=statement_id, verb=2, timestamp=2)
+    headers = {"Authorization": f"Basic {basic_auth_credentials}"}
+
+    async def put(statement):
+        return await client.put(
+            f"/xAPI/statements/?statementId={statement_id}",
+            headers=headers,
+            json=statement,
+        )
+
+    response_a, response_b = await asyncio.gather(put(statement_a), put(statement_b))
+    assert sorted([response_a.status_code, response_b.status_code]) == [204, 409]
+
+
+@pytest.mark.anyio
 async def test_api_statements_put_concurrent_equivalent_ids(
     client, monkeypatch, basic_auth_credentials, es
 ):

@@ -10,7 +10,39 @@ LRS POST and PUT now write with Elasticsearch `create` instead of
 `index`. Two concurrent inserts of the same statement id no longer
 silently overwrite each other. The loser receives HTTP 409 if the
 stored statement differs, or 204 if it is equivalent. Sequential
-idempotent PUTs of the same statement are unchanged (204).
+idempotent PUTs of the same statement are unchanged (204). Elasticsearch
+does not need an opt-in flag: `_id` is already unique.
+
+### Unreleased — optional unique MongoDB statement ids
+
+Default stays **off** (`RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS=false`):
+same behaviour as before. Mongo `_id` still includes the timestamp, so
+two statements with the same xAPI id and different timestamps can both
+be stored.
+
+To enforce uniqueness like Elasticsearch (method B):
+
+```bash
+RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS=true
+```
+
+**Empty collection or no duplicate `_source.id`:** start Ralph; the LRS
+creates a unique index on `_source.id`. Concurrent PUT of a different
+statement with the same id returns HTTP 409.
+
+**Collection already contains duplicate ids:**
+
+1. Count duplicates, for example:
+   `db.<collection>.aggregate([{$group:{_id:"$_source.id",n:{$sum:1}}},{$match:{n:{$gt:1}}}])`
+2. Keep **one** document per id (equivalent statements → keep one;
+   different statements → operator choice, not automatic).
+3. Create the unique index, or start Ralph with the flag set (index
+   creation runs at startup and on first write).
+4. If duplicates remain, Ralph **refuses** to start / the first write
+   fails with a clear error. Do not ignore it.
+
+`ralph write -b mongo` (CLI data backend) is unchanged and does not
+read this flag.
 
 ### 6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND
 

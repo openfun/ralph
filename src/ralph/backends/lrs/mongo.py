@@ -1,12 +1,15 @@
 """MongoDB LRS backend for Ralph."""
 
 import logging
-from typing import Iterator, List, Optional, Union
+from io import IOBase
+from typing import Iterable, Iterator, List, Optional, Union
 
 from bson.objectid import ObjectId
 from pydantic_settings import SettingsConfigDict
 from pymongo import ASCENDING, DESCENDING
+from pymongo.errors import DuplicateKeyError, OperationFailure
 
+from ralph.backends.data.base import BaseOperationType
 from ralph.backends.data.mongo import (
     MongoDataBackend,
     MongoDataBackendSettings,
@@ -20,10 +23,17 @@ from ralph.backends.lrs.base import (
     RalphStatementsQuery,
     StatementQueryResult,
 )
-from ralph.conf import BASE_SETTINGS_CONFIG
+from ralph.conf import BASE_SETTINGS_CONFIG, settings
 from ralph.exceptions import BackendException, BackendParameterException
 
 logger = logging.getLogger(__name__)
+
+UNIQUE_STATEMENT_ID_INDEX = "unique_statement_id"
+UNIQUE_STATEMENT_ID_DUPES_MSG = (
+    "Cannot enable RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS: "
+    "the collection already has duplicate _source.id values. "
+    "Deduplicate then retry. See UPGRADE.md."
+)
 
 
 class MongoLRSBackendSettings(BaseLRSBackendSettings, MongoDataBackendSettings):
@@ -37,6 +47,32 @@ class MongoLRSBackendSettings(BaseLRSBackendSettings, MongoDataBackendSettings):
 
 class MongoLRSBackend(BaseLRSBackend[MongoLRSBackendSettings], MongoDataBackend):
     """MongoDB LRS backend."""
+
+    def ensure_unique_statement_id_index(self, target: Optional[str] = None) -> None:
+        """Create a unique index on ``_source.id`` or fail if duplicates exist."""
+        collection = self._get_target_collection(target)
+        try:
+            collection.create_index(
+                [("_source.id", ASCENDING)],
+                name=UNIQUE_STATEMENT_ID_INDEX,
+                unique=True,
+            )
+        except (DuplicateKeyError, OperationFailure) as error:
+            logger.error(UNIQUE_STATEMENT_ID_DUPES_MSG)
+            raise BackendException(UNIQUE_STATEMENT_ID_DUPES_MSG) from error
+
+    def write(
+        self,
+        data: Union[IOBase, Iterable[bytes], Iterable[dict]],
+        target: Optional[str] = None,
+        chunk_size: Optional[int] = None,
+        ignore_errors: bool = False,
+        operation_type: Optional[BaseOperationType] = None,
+    ) -> int:
+        """Write statements; optionally enforce unique ``_source.id`` first."""
+        if settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
+            self.ensure_unique_statement_id_index(target=target)
+        return super().write(data, target, chunk_size, ignore_errors, operation_type)
 
     def query_statements(
         self, params: RalphStatementsQuery, target: Optional[str] = None

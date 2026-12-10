@@ -1,15 +1,27 @@
 """Async MongoDB LRS backend for Ralph."""
 
 import logging
-from typing import AsyncIterator, List, Optional
+from io import IOBase
+from typing import AsyncIterator, Iterable, List, Optional, Union
+
+from pydantic import PositiveInt
+from pymongo import ASCENDING
+from pymongo.errors import DuplicateKeyError, OperationFailure
 
 from ralph.backends.data.async_mongo import AsyncMongoDataBackend
+from ralph.backends.data.base import BaseOperationType
 from ralph.backends.lrs.base import (
     BaseAsyncLRSBackend,
     RalphStatementsQuery,
     StatementQueryResult,
 )
-from ralph.backends.lrs.mongo import MongoLRSBackend, MongoLRSBackendSettings
+from ralph.backends.lrs.mongo import (
+    UNIQUE_STATEMENT_ID_DUPES_MSG,
+    UNIQUE_STATEMENT_ID_INDEX,
+    MongoLRSBackend,
+    MongoLRSBackendSettings,
+)
+from ralph.conf import settings
 from ralph.exceptions import BackendException, BackendParameterException
 
 logger = logging.getLogger(__name__)
@@ -19,6 +31,37 @@ class AsyncMongoLRSBackend(
     BaseAsyncLRSBackend[MongoLRSBackendSettings], AsyncMongoDataBackend
 ):
     """Async MongoDB LRS backend implementation."""
+
+    async def ensure_unique_statement_id_index(
+        self, target: Optional[str] = None
+    ) -> None:
+        """Create a unique index on ``_source.id`` or fail if duplicates exist."""
+        collection = self._get_target_collection(target)
+        try:
+            await collection.create_index(
+                [("_source.id", ASCENDING)],
+                name=UNIQUE_STATEMENT_ID_INDEX,
+                unique=True,
+            )
+        except (DuplicateKeyError, OperationFailure) as error:
+            logger.error(UNIQUE_STATEMENT_ID_DUPES_MSG)
+            raise BackendException(UNIQUE_STATEMENT_ID_DUPES_MSG) from error
+
+    async def write(  # noqa: PLR0913
+        self,
+        data: Union[IOBase, Iterable[bytes], Iterable[dict]],
+        target: Optional[str] = None,
+        chunk_size: Optional[int] = None,
+        ignore_errors: bool = False,
+        operation_type: Optional[BaseOperationType] = None,
+        concurrency: Optional[PositiveInt] = None,
+    ) -> int:
+        """Write statements; optionally enforce unique ``_source.id`` first."""
+        if settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
+            await self.ensure_unique_statement_id_index(target=target)
+        return await super().write(
+            data, target, chunk_size, ignore_errors, operation_type, concurrency
+        )
 
     async def query_statements(
         self, params: RalphStatementsQuery, target: Optional[str] = None

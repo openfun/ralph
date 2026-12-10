@@ -221,6 +221,8 @@ def _is_create_conflict(exc: BaseException) -> bool:
             "version_conflict",
             "document already exists",
             "document_already_exists",
+            "e11000",
+            "duplicate key",
         )
     ):
         return True

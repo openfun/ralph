@@ -23,6 +23,11 @@ and this project adheres to
   (baseline `test` jobs stay on `elasticsearch:8.8.1`; Compose and
   Helm defaults are unchanged; Python client pin stays
   `elasticsearch[async]>=8.0.0,<9.0.0`)
+- API: optional unique MongoDB `_source.id` via
+  `RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS` (default `false`). When true,
+  concurrent PUTs of the same id return 409 if the stored statement
+  differs; duplicate ids already in the collection block index creation
+  (see `UPGRADE.md`)
 
 ### Fixed
 

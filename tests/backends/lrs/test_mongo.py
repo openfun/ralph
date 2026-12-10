@@ -1,6 +1,7 @@
 """Tests for Ralph MongoDB LRS backend."""
 
 import logging
+from uuid import uuid4
 
 import pytest
 from bson.objectid import ObjectId
@@ -15,6 +16,7 @@ from tests.fixtures.backends import (
     MONGO_TEST_DATABASE,
     MONGO_TEST_FORWARDING_COLLECTION,
 )
+from tests.helpers import mock_statement
 
 
 def test_backends_lrs_mongo_default_instantiation(monkeypatch, fs):
@@ -647,3 +649,40 @@ def test_backends_lrs_mongo_query_statements_by_ids_with_two_collections(
 
     backend_1.close()
     backend_2.close()
+
+
+def test_backends_lrs_mongo_default_allows_duplicate_statement_ids(
+    mongo, mongo_lrs_backend
+):
+    """Without the unique-id flag, the same xAPI id can be inserted twice."""
+    backend = mongo_lrs_backend()
+    statement_id = str(uuid4())
+    assert backend.write([mock_statement(id_=statement_id, verb=1, timestamp=1)]) == 1
+    assert backend.write([mock_statement(id_=statement_id, verb=2, timestamp=2)]) == 1
+    backend.close()
+
+
+def test_backends_lrs_mongo_unique_index_refuses_existing_duplicates(
+    mongo, mongo_lrs_backend
+):
+    """Enabling the unique index fails when `_source.id` duplicates already exist."""
+    backend = mongo_lrs_backend()
+    statement_id = str(uuid4())
+    backend.write([mock_statement(id_=statement_id, verb=1, timestamp=1)])
+    backend.write([mock_statement(id_=statement_id, verb=2, timestamp=2)])
+    with pytest.raises(BackendException, match="RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS"):
+        backend.ensure_unique_statement_id_index()
+    backend.close()
+
+
+def test_backends_lrs_mongo_unique_flag_blocks_second_insert(
+    mongo, mongo_lrs_backend, monkeypatch
+):
+    """With the unique-id flag, a second insert of the same xAPI id fails."""
+    monkeypatch.setattr("ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS", True)
+    backend = mongo_lrs_backend()
+    statement_id = str(uuid4())
+    assert backend.write([mock_statement(id_=statement_id, verb=1, timestamp=1)]) == 1
+    with pytest.raises(BackendException):
+        backend.write([mock_statement(id_=statement_id, verb=2, timestamp=2)])
+    backend.close()
