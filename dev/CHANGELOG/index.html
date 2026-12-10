@@ -3332,6 +3332,11 @@ and this project adheres to
   (baseline <code>test</code> jobs stay on <code>elasticsearch:8.8.1</code>; Compose and
   Helm defaults are unchanged; Python client pin stays
   <code>elasticsearch[async]&gt;=8.0.0,&lt;9.0.0</code>)</li>
+<li>API: optional unique MongoDB <code>_source.id</code> via
+  <code>RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS</code> (default <code>false</code>). When true,
+  concurrent PUTs of the same id return 409 if the stored statement
+  differs; duplicate ids already in the collection block index creation
+  (see <code>UPGRADE.md</code>)</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
