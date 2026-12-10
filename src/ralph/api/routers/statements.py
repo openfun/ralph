@@ -38,6 +38,7 @@ from ralph.api.partial_success import (
     partition_statements,
     validate_strict_statements,
 )
+from ralph.backends.data.base import BaseOperationType
 from ralph.backends.loader import get_lrs_backends
 from ralph.backends.lrs.base import (
     AgentParameters,
@@ -211,20 +212,54 @@ async def _filter_existing_statements(
     }
 
 
+def _is_create_conflict(exc: BaseException) -> bool:
+    """Return True when a CREATE write lost a race on an existing statement id."""
+    text = str(exc).lower()
+    if any(
+        token in text
+        for token in (
+            "version_conflict",
+            "document already exists",
+            "document_already_exists",
+        )
+    ):
+        return True
+    cause = exc.__cause__
+    errors = getattr(cause, "errors", None) or getattr(exc, "errors", None)
+    if not errors:
+        return False
+    blob = str(errors).lower()
+    return "409" in blob or "version_conflict" in blob or "already exists" in blob
+
+
 async def _write_statements(
     statements_dict: Dict[str, dict],
     current_user: AuthenticatedUser,
 ) -> int:
-    """Persist statements and return the number of indexed documents."""
+    """Persist statements and return the number of indexed documents.
+
+    Uses CREATE so a concurrent insert of the same id cannot silently
+    overwrite (Elasticsearch ``index``). A lost race is mapped to 409
+    unless the stored statement is equivalent (204).
+    """
     try:
         return await await_if_coroutine(
             BACKEND_CLIENT.write(
                 data=statements_dict.values(),
                 target=current_user.target,
                 ignore_errors=False,
+                operation_type=BaseOperationType.CREATE,
             )
         )
     except (BackendException, BadFormatException) as exc:
+        if _is_create_conflict(exc):
+            remaining = await _filter_existing_statements(statements_dict, current_user)
+            if not remaining:
+                return 0
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Differing statements already exist with the same ID",
+            ) from exc
         logger.error("Failed to index submitted statements")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -252,6 +287,7 @@ async def _write_statements_partial(
                     data=[statement],
                     target=current_user.target,
                     ignore_errors=True,
+                    operation_type=BaseOperationType.CREATE,
                 )
             )
         except (BackendException, BadFormatException) as exc:
@@ -718,16 +754,27 @@ async def put(
                 )
         return
 
-    # For valid requests, perform the bulk indexing of all incoming statements
+    # For valid requests, CREATE so a concurrent PUT cannot overwrite.
     try:
         success_count = await await_if_coroutine(
             BACKEND_CLIENT.write(
                 data=[statement_as_dict],
                 target=current_user.target,
                 ignore_errors=False,
+                operation_type=BaseOperationType.CREATE,
             )
         )
     except (BackendException, BadFormatException) as exc:
+        if _is_create_conflict(exc):
+            remaining = await _filter_existing_statements(
+                {statement_id: statement_as_dict}, current_user
+            )
+            if not remaining:
+                return
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="A different statement already exists with the same ID",
+            ) from exc
         logger.error("Failed to index submitted statement")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

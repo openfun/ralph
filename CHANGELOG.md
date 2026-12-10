@@ -24,6 +24,13 @@ and this project adheres to
   Helm defaults are unchanged; Python client pin stays
   `elasticsearch[async]>=8.0.0,<9.0.0`)
 
+### Fixed
+
+- API: POST/PUT statements use Elasticsearch `create` (not `index`) so
+  two concurrent writes of the same id cannot silently overwrite; the
+  loser gets 409 if the stored statement differs, 204 if it is
+  equivalent
+
 ## [6.1.0] - 2026-12-08
 
 ### Changed
