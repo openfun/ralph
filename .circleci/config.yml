@@ -832,6 +832,16 @@ workflows:
           filters:
             tags:
               only: /.*/
+      - test:
+          name: test-ch-26.8
+          python-image: python:3.12
+          clickhouse-image: clickhouse/clickhouse-server:26.8.57.3-alpine
+          wait-timeout: 120s
+          requires:
+            - build
+          filters:
+            tags:
+              only: /.*/
       - test-library:
           matrix:
             parameters:
@@ -879,6 +889,7 @@ workflows:
             - test-mongo-6
             - test-mongo-7
             - test-mongo-8
+            - test-ch-26.8
             - test-library
           filters:
             tags:
