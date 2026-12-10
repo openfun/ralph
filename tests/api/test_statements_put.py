@@ -1,5 +1,6 @@
 """Tests for the PUT statements endpoint of the Ralph API."""
 
+import asyncio
 from uuid import uuid4
 
 import pytest
@@ -98,6 +99,70 @@ async def test_api_statements_put_single_statement_directly(  # noqa: PLR0913
     assert_statement_get_responses_are_equivalent(
         response.json(), {"statements": [statement]}
     )
+
+
+@pytest.mark.anyio
+async def test_api_statements_put_concurrent_conflicting_ids(
+    client, monkeypatch, basic_auth_credentials, es
+):
+    """Two concurrent PUTs of different statements with the same id: one 204, one 409.
+
+    Uses the async Elasticsearch backend so both requests can pass the
+    lookup before either CREATE lands. Sync backends serialize on the
+    event loop and never hit that race.
+    """
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.BACKEND_CLIENT", get_async_es_test_backend()
+    )
+    statement_id = str(uuid4())
+    statement_a = mock_statement(id_=statement_id, verb=1, timestamp=1)
+    statement_b = mock_statement(id_=statement_id, verb=2, timestamp=1)
+    headers = {"Authorization": f"Basic {basic_auth_credentials}"}
+
+    async def put(statement):
+        return await client.put(
+            f"/xAPI/statements/?statementId={statement_id}",
+            headers=headers,
+            json=statement,
+        )
+
+    response_a, response_b = await asyncio.gather(put(statement_a), put(statement_b))
+    assert sorted([response_a.status_code, response_b.status_code]) == [204, 409]
+
+    es.indices.refresh()
+    listing = await client.get(
+        "/xAPI/statements/",
+        headers=headers,
+    )
+    assert listing.status_code == 200
+    stored = listing.json()["statements"]
+    assert len(stored) == 1
+    assert stored[0]["verb"]["id"] in {
+        statement_a["verb"]["id"],
+        statement_b["verb"]["id"],
+    }
+
+
+@pytest.mark.anyio
+async def test_api_statements_put_concurrent_equivalent_ids(
+    client, monkeypatch, basic_auth_credentials, es
+):
+    """Two concurrent PUTs of equivalent statements with the same id both 204."""
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.BACKEND_CLIENT", get_async_es_test_backend()
+    )
+    statement = mock_statement()
+    headers = {"Authorization": f"Basic {basic_auth_credentials}"}
+
+    async def put():
+        return await client.put(
+            f"/xAPI/statements/?statementId={statement['id']}",
+            headers=headers,
+            json=statement,
+        )
+
+    response_a, response_b = await asyncio.gather(put(), put())
+    assert sorted([response_a.status_code, response_b.status_code]) == [204, 204]
 
 
 @pytest.mark.parametrize(

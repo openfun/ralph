@@ -4,6 +4,14 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — concurrent PUT/POST of the same statement id
+
+LRS POST and PUT now write with Elasticsearch `create` instead of
+`index`. Two concurrent inserts of the same statement id no longer
+silently overwrite each other. The loser receives HTTP 409 if the
+stored statement differs, or 204 if it is equivalent. Sequential
+idempotent PUTs of the same statement are unchanged (204).
+
 ### 6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND
 
 OIDC JWT validation now uses PyJWT. Tokens must include `iss` (the
