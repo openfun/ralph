@@ -13,6 +13,9 @@ and this project adheres to
 - CI: run pytest on Python 3.12 against Elasticsearch `8.19.26`
   (baseline `test` jobs stay on `elasticsearch:8.8.1`; Compose and
   Helm defaults are unchanged)
+- CI: run pytest on Python 3.12 against MongoDB `6.0.28`, `7.0.48`
+  and `8.0.38` (baseline `test` jobs stay on `mongo:5.0.9`; Compose
+  and Helm defaults are unchanged)
 
 ## [6.1.0] - 2026-12-08
 
