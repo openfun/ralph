@@ -17,7 +17,7 @@ These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 
 | Engine | Support | CI / Compose default | CI additive | Locally verified | Python extra |
 | --- | --- | --- | --- | --- | --- |
-| Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26` (`test-es-8.19`, Python 3.12) | `9.5.7` (2026-12-07) | `backend-es` |
+| Elasticsearch | ✅ Stable | `elasticsearch:8.8.1` | `8.19.26` (`test-es-8.19`), `9.5.7` (`test-es-9.5`) (Python 3.12) | — | `backend-es` |
 | MongoDB | ✅ Stable | `mongo:5.0.9` | `6.0.28` (`test-mongo-6`), `7.0.48` (`test-mongo-7`), `8.0.38` (`test-mongo-8`) (Python 3.12) | — | `backend-mongo` |
 | ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:23.1.1.3077-alpine` | `26.8.57.3-alpine` (`test-ch-26.8`, Python 3.12) | — | `backend-clickhouse` |
 
@@ -144,9 +144,9 @@ ClickHouse 23.1 is unsupported, Elasticsearch 8.8 is outside Elastic's
 maintained 8.x minors). Hops expand coverage **without** dropping the
 rows in the table above. Local pytest is the first gate; CircleCI runs
 additive jobs in parallel with the baseline `test` matrix: `test-es-8.19`
-(Elasticsearch `8.19.26`), `test-mongo-6` / `test-mongo-7` /
-`test-mongo-8` (MongoDB `6.0.28` / `7.0.48` / `8.0.38`), and
-`test-ch-26.8` (ClickHouse `26.8.57.3-alpine`), all on Python 3.12.
+and `test-es-9.5` (Elasticsearch `8.19.26` / `9.5.7`), `test-mongo-6` /
+`test-mongo-7` / `test-mongo-8` (MongoDB `6.0.28` / `7.0.48` / `8.0.38`),
+and `test-ch-26.8` (ClickHouse `26.8.57.3-alpine`), all on Python 3.12.
 
 | Phase | Engine | Keep (Gate A) | Add (Gate B) | Driver work | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -156,7 +156,7 @@ additive jobs in parallel with the baseline `test` matrix: `test-es-8.19`
 | 2b | MongoDB | `5.0.9` + `6.0` | `mongo:7.0` (`7.0.48`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-7` (Python 3.12). Compose / Helm default still `5.0.9` |
 | 2c | MongoDB | keep `5.0.9` until drop | `mongo:8.0` (`8.0.38`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-8` (Python 3.12). Compose / Helm default still `5.0.9` |
 | 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS (`26.8.57.3-alpine`) | pin `clickhouse-connect<0.8` kept (23.1 and 26.8 both green) | Local gates green (2026-12-07). CircleCI job `test-ch-26.8` (Python 3.12). Compose / Helm default still `23.1.1.3077-alpine` |
-| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.5.7` | pin `elasticsearch[async]<9` kept (8.x client talks to 9.x) | Local pytest + Avignon curls green (2026-12-07). CI / Compose default still `8.8.1` |
+| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.5.7` | pin `elasticsearch[async]<9` kept (8.x client talks to 9.x) | Local pytest + Avignon curls green (2026-12-07). CircleCI job `test-es-9.5` (Python 3.12). Compose / Helm default still `8.8.1` |
 
 Phase 1 (run 2026-12-07):
 
@@ -243,8 +243,8 @@ docker compose down -v && make test-lrs-baseline
 
 Elasticsearch 9 is not blocked by the current Python pin for the **server**
 (the 8.x client speaks to 9.x; local Gate B on `9.5.7` is green). The pin
-`<9.0.0` only forbids installing elasticsearch-py 9. Compose / CI still
-use `8.8.1`.
+`<9.0.0` only forbids installing elasticsearch-py 9. Compose / Helm still
+use `8.8.1`; CircleCI also runs `test-es-9.5`.
 
 Each phase lands as its own PR after local gates are green. Compose /
 tutorial images become the new default only then; the previous image

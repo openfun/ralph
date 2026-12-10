@@ -842,6 +842,16 @@ workflows:
           filters:
             tags:
               only: /.*/
+      - test:
+          name: test-es-9.5
+          python-image: python:3.12
+          elasticsearch-image: elasticsearch:9.5.7
+          wait-timeout: 120s
+          requires:
+            - build
+          filters:
+            tags:
+              only: /.*/
       - test-library:
           matrix:
             parameters:
@@ -890,6 +900,7 @@ workflows:
             - test-mongo-7
             - test-mongo-8
             - test-ch-26.8
+            - test-es-9.5
             - test-library
           filters:
             tags:
