@@ -19,6 +19,10 @@ and this project adheres to
 - CI: run pytest on Python 3.12 against ClickHouse `26.8.57.3-alpine`
   (baseline `test` jobs stay on `23.1.1.3077-alpine`; Compose and
   Helm defaults are unchanged)
+- CI: run pytest on Python 3.12 against Elasticsearch `9.5.7`
+  (baseline `test` jobs stay on `elasticsearch:8.8.1`; Compose and
+  Helm defaults are unchanged; Python client pin stays
+  `elasticsearch[async]>=8.0.0,<9.0.0`)
 
 ## [6.1.0] - 2026-12-08
 
