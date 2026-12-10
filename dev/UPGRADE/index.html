@@ -1097,6 +1097,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_concurrent_putpost_of_the_same_statement_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — concurrent PUT/POST of the same statement id
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#610_pyjwt_lrs_targets_helm_probes_fs_append" class="md-nav__link">
     <span class="md-ellipsis">
       6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND
@@ -1392,6 +1401,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_concurrent_putpost_of_the_same_statement_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — concurrent PUT/POST of the same statement id
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#610_pyjwt_lrs_targets_helm_probes_fs_append" class="md-nav__link">
     <span class="md-ellipsis">
       6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND
@@ -1581,6 +1599,12 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_concurrent_putpost_of_the_same_statement_id">Unreleased — concurrent PUT/POST of the same statement id<a class="headerlink" href="#unreleased_concurrent_putpost_of_the_same_statement_id" title="Permanent link">&para;</a></h3>
+<p>LRS POST and PUT now write with Elasticsearch <code>create</code> instead of
+<code>index</code>. Two concurrent inserts of the same statement id no longer
+silently overwrite each other. The loser receives HTTP 409 if the
+stored statement differs, or 204 if it is equivalent. Sequential
+idempotent PUTs of the same statement are unchanged (204).</p>
 <h3 id="610_pyjwt_lrs_targets_helm_probes_fs_append">6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND<a class="headerlink" href="#610_pyjwt_lrs_targets_helm_probes_fs_append" title="Permanent link">&para;</a></h3>
 <p>OIDC JWT validation now uses PyJWT. Tokens must include <code>iss</code> (the
 configured issuer URI, no trailing slash), <code>aud</code> (the configured audience)
