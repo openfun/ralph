@@ -8,6 +8,7 @@ from pydantic import PositiveInt
 from pymongo import ASCENDING
 from pymongo.errors import DuplicateKeyError, OperationFailure
 
+import ralph.conf
 from ralph.backends.data.async_mongo import AsyncMongoDataBackend
 from ralph.backends.data.base import BaseOperationType
 from ralph.backends.lrs.base import (
@@ -21,7 +22,6 @@ from ralph.backends.lrs.mongo import (
     MongoLRSBackend,
     MongoLRSBackendSettings,
 )
-from ralph.conf import settings
 from ralph.exceptions import BackendException, BackendParameterException
 
 logger = logging.getLogger(__name__)
@@ -57,7 +57,8 @@ class AsyncMongoLRSBackend(
         concurrency: Optional[PositiveInt] = None,
     ) -> int:
         """Write statements; optionally enforce unique ``_source.id`` first."""
-        if settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
+        # Look up at call time: tests/api/test_cors.py reloads ralph.conf.
+        if ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
             await self.ensure_unique_statement_id_index(target=target)
         return await super().write(
             data, target, chunk_size, ignore_errors, operation_type, concurrency

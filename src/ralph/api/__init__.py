@@ -10,6 +10,7 @@ import sentry_sdk
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+import ralph.conf
 from ralph.conf import settings
 
 from .. import __version__
@@ -48,7 +49,7 @@ if settings.SENTRY_DSN is not None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Fail fast when Mongo unique ids are on and the default collection has dupes."""
-    if settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
+    if ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
         # Imported lazily: statements.BACKEND_CLIENT is created at module load.
         from ralph.api.routers.statements import BACKEND_CLIENT
 

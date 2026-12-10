@@ -9,6 +9,7 @@ from pydantic_settings import SettingsConfigDict
 from pymongo import ASCENDING, DESCENDING
 from pymongo.errors import DuplicateKeyError, OperationFailure
 
+import ralph.conf
 from ralph.backends.data.base import BaseOperationType
 from ralph.backends.data.mongo import (
     MongoDataBackend,
@@ -23,7 +24,7 @@ from ralph.backends.lrs.base import (
     RalphStatementsQuery,
     StatementQueryResult,
 )
-from ralph.conf import BASE_SETTINGS_CONFIG, settings
+from ralph.conf import BASE_SETTINGS_CONFIG
 from ralph.exceptions import BackendException, BackendParameterException
 
 logger = logging.getLogger(__name__)
@@ -70,7 +71,8 @@ class MongoLRSBackend(BaseLRSBackend[MongoLRSBackendSettings], MongoDataBackend)
         operation_type: Optional[BaseOperationType] = None,
     ) -> int:
         """Write statements; optionally enforce unique ``_source.id`` first."""
-        if settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
+        # Look up at call time: tests/api/test_cors.py reloads ralph.conf.
+        if ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
             self.ensure_unique_statement_id_index(target=target)
         return super().write(data, target, chunk_size, ignore_errors, operation_type)
 
