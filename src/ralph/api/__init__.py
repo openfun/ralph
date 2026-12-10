@@ -1,6 +1,8 @@
 """Main module for Ralph's LRS API."""
 
+from contextlib import asynccontextmanager
 from functools import lru_cache
+from inspect import isawaitable
 from typing import Any, Dict, List, Union
 from urllib.parse import urlparse
 
@@ -8,6 +10,7 @@ import sentry_sdk
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+import ralph.conf
 from ralph.conf import settings
 
 from .. import __version__
@@ -42,7 +45,23 @@ if settings.SENTRY_DSN is not None:
         before_send_transaction=filter_transactions,
     )
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Fail fast when Mongo unique ids are on and the default collection has dupes."""
+    if ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
+        # Imported lazily: statements.BACKEND_CLIENT is created at module load.
+        from ralph.api.routers.statements import BACKEND_CLIENT
+
+        ensure = getattr(BACKEND_CLIENT, "ensure_unique_statement_id_index", None)
+        if ensure is not None:
+            result = ensure()
+            if isawaitable(result):
+                await result
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 if len(settings.RUNSERVER_CORS_ALLOW_ORIGINS) != 0:
     app.add_middleware(
         CORSMiddleware,
