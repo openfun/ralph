@@ -1417,8 +1417,8 @@ A driver constraint is <strong>not</strong> a certification of every server in t
 <td>ClickHouse</td>
 <td>✅ Stable</td>
 <td><code>clickhouse/clickhouse-server:23.1.1.3077-alpine</code></td>
+<td><code>26.8.57.3-alpine</code> (<code>test-ch-26.8</code>, Python 3.12)</td>
 <td>—</td>
-<td><code>26.8.57.3-alpine</code> (2026-12-07)</td>
 <td><code>backend-clickhouse</code></td>
 </tr>
 </tbody>
@@ -1635,9 +1635,9 @@ ClickHouse 23.1 is unsupported, Elasticsearch 8.8 is outside Elastic&rsquo;s
 maintained 8.x minors). Hops expand coverage <strong>without</strong> dropping the
 rows in the table above. Local pytest is the first gate; CircleCI runs
 additive jobs in parallel with the baseline <code>test</code> matrix: <code>test-es-8.19</code>
-(Elasticsearch <code>8.19.26</code>) and <code>test-mongo-6</code> / <code>test-mongo-7</code> /
-<code>test-mongo-8</code> (MongoDB <code>6.0.28</code> / <code>7.0.48</code> / <code>8.0.38</code>), all on Python
-3.12.</p>
+(Elasticsearch <code>8.19.26</code>), <code>test-mongo-6</code> / <code>test-mongo-7</code> /
+<code>test-mongo-8</code> (MongoDB <code>6.0.28</code> / <code>7.0.48</code> / <code>8.0.38</code>), and
+<code>test-ch-26.8</code> (ClickHouse <code>26.8.57.3-alpine</code>), all on Python 3.12.</p>
 <table>
 <thead>
 <tr>
@@ -1696,7 +1696,7 @@ additive jobs in parallel with the baseline <code>test</code> matrix: <code>test
 <td><code>23.1.1.3077-alpine</code></td>
 <td><code>26.8</code> LTS (<code>26.8.57.3-alpine</code>)</td>
 <td>pin <code>clickhouse-connect&lt;0.8</code> kept (23.1 and 26.8 both green)</td>
-<td>Local gates green (2026-12-07). CI / Compose default still <code>23.1.1.3077-alpine</code></td>
+<td>Local gates green (2026-12-07). CircleCI job <code>test-ch-26.8</code> (Python 3.12). Compose / Helm default still <code>23.1.1.3077-alpine</code></td>
 </tr>
 <tr>
 <td>4</td>
