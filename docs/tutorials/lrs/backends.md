@@ -192,6 +192,13 @@ Let's add the service of your choice to the `docker-compose.yml` file:
           http :8123
         ```
 
+    This is method A (default). Duplicate `event_id` rows are allowed.
+    For method B (`RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS=true`), create
+    `ENGINE ReplacingMergeTree ORDER BY (event_id)` instead (no
+    `PRIMARY KEY` other than that order). See `UPGRADE.md` to migrate an
+    existing table. The flag makes LRS GET use `SELECT … FINAL`; it does
+    not turn inserts into HTTP 409.
+
 Then we can start Ralph LRS:
 ```bash
 docker compose up -d lrs

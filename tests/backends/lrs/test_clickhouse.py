@@ -12,6 +12,13 @@ from ralph.backends.lrs.clickhouse import ClickHouseLRSBackend
 from ralph.exceptions import BackendException
 from ralph.models.xapi.base.common import IRI
 
+from tests.fixtures.backends import (
+    CLICKHOUSE_TEST_DATABASE,
+    CLICKHOUSE_TEST_HOST,
+    CLICKHOUSE_TEST_PORT,
+)
+from tests.helpers import mock_statement
+
 
 def test_backends_lrs_clickhouse_default_instantiation(monkeypatch, fs):
     """Test the `ClickHouseLRSBackend` default instantiation."""
@@ -692,3 +699,61 @@ def test_backends_lrs_clickhouse_query_statements_by_ids_client_failure(
         "Failed to read from ClickHouse",
     ) in caplog.record_tuples
     backend.close()
+
+
+def test_backends_lrs_clickhouse_default_allows_duplicate_event_ids(
+    clickhouse, clickhouse_lrs_backend
+):
+    """Without the unique-id flag, the same xAPI id can be inserted twice."""
+    backend = clickhouse_lrs_backend()
+    statement_id = str(uuid.uuid4())
+    assert backend.write([mock_statement(id_=statement_id, verb=1, timestamp=1)]) == 1
+    assert backend.write([mock_statement(id_=statement_id, verb=2, timestamp=2)]) == 1
+    stored = list(backend.query_statements_by_ids([statement_id]))
+    assert len(stored) == 2
+    backend.close()
+
+
+def test_backends_lrs_clickhouse_unique_flag_rejects_mergetree(
+    clickhouse, clickhouse_lrs_backend, monkeypatch
+):
+    """FINAL is illegal on MergeTree 23.1: refuse the flag until migration."""
+    monkeypatch.setattr("ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS", True)
+    backend = clickhouse_lrs_backend()
+    with pytest.raises(BackendException, match="ReplacingMergeTree"):
+        list(backend.query_statements_by_ids([str(uuid.uuid4())]))
+    backend.close()
+
+
+def test_backends_lrs_clickhouse_unique_flag_get_collapses_duplicates(
+    clickhouse, monkeypatch
+):
+    """On ReplacingMergeTree, FINAL returns one row per event_id."""
+    table = "test_xapi_events_replacing"
+    clickhouse.command(f"DROP TABLE IF EXISTS {table}")
+    clickhouse.command(
+        f"""
+        CREATE TABLE {table} (
+            event_id UUID NOT NULL,
+            emission_time DateTime64(6) NOT NULL,
+            event String NOT NULL
+        )
+        ENGINE ReplacingMergeTree ORDER BY (event_id)
+        """
+    )
+    monkeypatch.setattr("ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS", True)
+    backend = ClickHouseLRSBackend(
+        settings=ClickHouseLRSBackend.settings_class(
+            HOST=CLICKHOUSE_TEST_HOST,
+            PORT=CLICKHOUSE_TEST_PORT,
+            DATABASE=CLICKHOUSE_TEST_DATABASE,
+            EVENT_TABLE_NAME=table,
+        )
+    )
+    statement_id = str(uuid.uuid4())
+    assert backend.write([mock_statement(id_=statement_id, verb=1, timestamp=1)]) == 1
+    assert backend.write([mock_statement(id_=statement_id, verb=2, timestamp=2)]) == 1
+    stored = list(backend.query_statements_by_ids([statement_id]))
+    assert len(stored) == 1
+    backend.close()
+    clickhouse.command(f"DROP TABLE IF EXISTS {table}")
