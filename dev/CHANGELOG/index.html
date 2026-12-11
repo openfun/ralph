@@ -3373,6 +3373,8 @@ and this project adheres to
   two concurrent writes of the same id cannot silently overwrite; the
   loser gets 409 if the stored statement differs, 204 if it is
   equivalent</li>
+<li>API: forward xAPI statements only after a successful local write; 409,
+  500 and idempotent 204 do not forward</li>
 </ul>
 <h2 id="610_-_2026-12-08"><a href="https://github.com/openfun/ralph/compare/v6.0.1...v6.1.0">6.1.0</a> - 2026-12-08<a class="headerlink" href="#610_-_2026-12-08" title="Permanent link">&para;</a></h2>
 <h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>

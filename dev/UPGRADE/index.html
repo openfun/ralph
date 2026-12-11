@@ -1097,6 +1097,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_xapi_forwarding_after_successful_write" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — xAPI forwarding after successful write
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_postput_body_and_batch_size_limits" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — POST/PUT body and batch size limits
@@ -1428,6 +1437,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_xapi_forwarding_after_successful_write" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — xAPI forwarding after successful write
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_postput_body_and_batch_size_limits" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — POST/PUT body and batch size limits
@@ -1653,6 +1671,11 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_xapi_forwarding_after_successful_write">Unreleased — xAPI forwarding after successful write<a class="headerlink" href="#unreleased_xapi_forwarding_after_successful_write" title="Permanent link">&para;</a></h3>
+<p>POST and PUT forward to configured LRS targets only after the statement
+is stored locally. HTTP 409, 500, and idempotent 204 (already stored,
+equivalent) do not forward. Partial-success POST forwards only the
+statements that were inserted.</p>
 <h3 id="unreleased_postput_body_and_batch_size_limits">Unreleased — POST/PUT body and batch size limits<a class="headerlink" href="#unreleased_postput_body_and_batch_size_limits" title="Permanent link">&para;</a></h3>
 <p>LRS POST and PUT now reject oversized payloads:</p>
 <table>

@@ -1216,6 +1216,9 @@ for a seamless transition. 🚀
 <h1 id="forwarding_to_another_lrs">Forwarding to another LRS<a class="headerlink" href="#forwarding_to_another_lrs" title="Permanent link">&para;</a></h1>
 <p>Ralph LRS server can be configured to forward xAPI statements it receives to other LRSs.
 Statement forwarding enables the <a href="https://adlnet.gov/projects/tla/">Total Learning Architecture</a> and allows systems containing multiple LRS to share data.</p>
+<p>Only statements that were <strong>stored successfully</strong> are forwarded. A 409
+conflict, a 500 write error, or an idempotent 204 (the statement was
+already present and equivalent) does not trigger forwarding.</p>
 <p>To configure statement forwarding, you need to create a <code>.env</code> file in the current
 directory and define the <code>RALPH_XAPI_FORWARDINGS</code> variable or define the
 <code>RALPH_XAPI_FORWARDINGS</code> environment variable.</p>
