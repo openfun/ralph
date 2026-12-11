@@ -1394,6 +1394,12 @@ We can now start the database service and wait for it to be up and healthy:
 </div>
 </div>
 </div>
+<p>This is method A (default). Duplicate <code>event_id</code> rows are allowed.
+For method B (<code>RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS=true</code>), create
+<code>ENGINE ReplacingMergeTree ORDER BY (event_id)</code> instead (no
+<code>PRIMARY KEY</code> other than that order). See <code>UPGRADE.md</code> to migrate an
+existing table. The flag makes LRS GET use <code>SELECT … FINAL</code>; it does
+not turn inserts into HTTP 409.</p>
 </div>
 </div>
 </div>
