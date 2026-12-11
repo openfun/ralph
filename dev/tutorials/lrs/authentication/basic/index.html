@@ -1425,7 +1425,10 @@ and running the Ralph LRS with:</p>
 <p class="admonition-title">HTTP Basic auth caching</p>
 <p>HTTP Basic auth implementation uses the secure and standard bcrypt algorithm to hash/salt passwords before storing them.
 This implementation comes with a performance cost.</p>
-<p>To speed up requests, credentials are stored in an LRU cache with a &ldquo;Time To Live&rdquo;.</p>
+<p>To speed up requests, successful logins are stored in an LRU cache with a
+&ldquo;Time To Live&rdquo;. Cache keys do not contain the password in plaintext.
+The credentials file is re-read when its modification time changes, so
+adding or removing a user applies on the next request without restart.</p>
 <p>To configure this cache, you can define the following environment variables:</p>
 <ul>
 <li>the maximum number of entries in the cache. Select a value greater than the maximum number of individual user credentials, for better performance. Defaults to 100.</li>

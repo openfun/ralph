@@ -1097,6 +1097,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_basic_auth_cache_and_authjson_reload" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — Basic auth cache and auth.json reload
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_get_pagination_cursor_bound_to_lrs_target" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — GET pagination cursor bound to LRS target
@@ -1446,6 +1455,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_basic_auth_cache_and_authjson_reload" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — Basic auth cache and auth.json reload
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_get_pagination_cursor_bound_to_lrs_target" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — GET pagination cursor bound to LRS target
@@ -1689,6 +1707,11 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_basic_auth_cache_and_authjson_reload">Unreleased — Basic auth cache and auth.json reload<a class="headerlink" href="#unreleased_basic_auth_cache_and_authjson_reload" title="Permanent link">&para;</a></h3>
+<p>HTTP Basic no longer keeps the password in the in-memory cache key.
+<code>auth.json</code> is re-read when its modification time changes: adding or
+removing a user takes effect on the next request without restart and
+without waiting for <code>RALPH_AUTH_CACHE_TTL</code> (default 3600 s).</p>
 <h3 id="unreleased_get_pagination_cursor_bound_to_lrs_target">Unreleased — GET pagination cursor bound to LRS target<a class="headerlink" href="#unreleased_get_pagination_cursor_bound_to_lrs_target" title="Permanent link">&para;</a></h3>
 <p><code>GET /xAPI/statements</code> <code>more</code> links now carry a signed <code>pit_id</code> bound to
 the user&rsquo;s store (<code>target</code>). Reusing another user&rsquo;s cursor, a raw
