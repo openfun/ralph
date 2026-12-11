@@ -153,7 +153,10 @@ Congrats! 🎉 You have been successfully authenticated!
     HTTP Basic auth implementation uses the secure and standard bcrypt algorithm to hash/salt passwords before storing them.
     This implementation comes with a performance cost.
 
-    To speed up requests, credentials are stored in an LRU cache with a "Time To Live".
+    To speed up requests, successful logins are stored in an LRU cache with a
+    "Time To Live". Cache keys do not contain the password in plaintext.
+    The credentials file is re-read when its modification time changes, so
+    adding or removing a user applies on the next request without restart.
 
     To configure this cache, you can define the following environment variables:
 

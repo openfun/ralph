@@ -1,11 +1,13 @@
 """Basic authentication & authorization related tools for the Ralph API."""
 
+import hashlib
+import hmac
 import logging
 import os
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
-from typing import Any, Iterator, List, Optional
+from typing import Any, Iterator, List, Optional, Tuple
 
 import bcrypt
 from cachetools import TTLCache, cached
@@ -14,6 +16,7 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import RootModel, model_validator
 from starlette.authentication import AuthenticationError
 
+import ralph.conf
 from ralph.api.auth.user import AuthenticatedUser
 from ralph.conf import settings
 
@@ -21,6 +24,9 @@ from ralph.conf import settings
 # with invalid credentials to something innocuous with the same method as if
 # it were a legitimate user.
 UNUSED_PASSWORD = bcrypt.hashpw(b"ralph", bcrypt.gensalt())
+# Process-local HMAC key so TTLCache entries do not store the password in
+# plaintext. Restarting the process rotates the key and empties the cache.
+_AUTH_CACHE_HMAC_KEY = os.urandom(32)
 
 
 security = HTTPBasic(auto_error=False)
@@ -75,41 +81,68 @@ class ServerUsersCredentials(RootModel[List[UserCredentials]]):
         return self
 
 
-@lru_cache()
+def _auth_file_mtime(auth_file: os.PathLike) -> float:
+    """Return the credentials file mtime, or -1 if it is missing."""
+    try:
+        return Path(auth_file).stat().st_mtime
+    except OSError:
+        return -1.0
+
+
+@lru_cache(maxsize=8)
+def _load_stored_credentials(auth_file: str, _mtime: float) -> ServerUsersCredentials:
+    """Read and parse *auth_file*; *_mtime* is only a cache key."""
+    path = Path(auth_file)
+    if not path.exists():
+        msg = "Credentials file <%s> not found."
+        logger.warning(msg, path)
+        raise AuthenticationError(msg.format(path))
+
+    with open(path, encoding=ralph.conf.settings.LOCALE_ENCODING) as file:
+        return ServerUsersCredentials.model_validate_json(file.read())
+
+
 def get_stored_credentials(auth_file: os.PathLike) -> ServerUsersCredentials:
     """Helper to read the credentials/scopes file.
 
-    Read credentials from JSON file and stored them to avoid reloading them with every
-    request.
-
-    Args:
-        auth_file (Path): Path to the JSON credentials scope file.
-
-    Returns:
-        credentials (ServerUsersCredentials): Cache-memorized credentials.
-
+    Credentials are cached until the file's modification time changes so a
+    user added or removed from ``auth.json`` is picked up without restart.
     """
-    auth_file = Path(auth_file)
-    if not auth_file.exists():
-        msg = "Credentials file <%s> not found."
-        logger.warning(msg, auth_file)
-        raise AuthenticationError(msg.format(auth_file))
+    path = Path(auth_file)
+    return _load_stored_credentials(str(path), _auth_file_mtime(path))
 
-    with open(auth_file, encoding=settings.LOCALE_ENCODING) as f:
-        return ServerUsersCredentials.model_validate_json(f.read())
+
+def _clear_stored_credentials_cache() -> None:
+    _load_stored_credentials.cache_clear()
+
+
+get_stored_credentials.cache_clear = _clear_stored_credentials_cache
+
+
+def _basic_auth_user_cache_key(
+    credentials: Optional[HTTPBasicCredentials] = None,
+) -> Optional[Tuple[str, float, str, str]]:
+    """TTLCache key: path, mtime, username, HMAC of the password (not plaintext)."""
+    if credentials is None:
+        return None
+    auth_file = ralph.conf.settings.AUTH_FILE
+    password_mac = hmac.new(
+        _AUTH_CACHE_HMAC_KEY,
+        credentials.password.encode(ralph.conf.settings.LOCALE_ENCODING),
+        hashlib.sha256,
+    ).hexdigest()
+    return (
+        str(auth_file),
+        _auth_file_mtime(auth_file),
+        credentials.username,
+        password_mac,
+    )
 
 
 @cached(
     TTLCache(maxsize=settings.AUTH_CACHE_MAX_SIZE, ttl=settings.AUTH_CACHE_TTL),
     lock=Lock(),
-    key=lambda credentials: (
-        (
-            credentials.username,
-            credentials.password,
-        )
-        if credentials is not None
-        else None
-    ),
+    key=_basic_auth_user_cache_key,
 )
 def get_basic_auth_user(
     credentials: Optional[HTTPBasicCredentials] = Depends(security),
@@ -133,7 +166,7 @@ def get_basic_auth_user(
         user = next(
             filter(
                 lambda u: u.username == credentials.username,
-                get_stored_credentials(settings.AUTH_FILE),
+                get_stored_credentials(ralph.conf.settings.AUTH_FILE),
             )
         )
         hashed_password = user.hash
