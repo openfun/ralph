@@ -4,6 +4,10 @@
 Ralph LRS server can be configured to forward xAPI statements it receives to other LRSs.
 Statement forwarding enables the [Total Learning Architecture](https://adlnet.gov/projects/tla/) and allows systems containing multiple LRS to share data.
 
+Only statements that were **stored successfully** are forwarded. A 409
+conflict, a 500 write error, or an idempotent 204 (the statement was
+already present and equivalent) does not trigger forwarding.
+
 To configure statement forwarding, you need to create a `.env` file in the current
 directory and define the `RALPH_XAPI_FORWARDINGS` variable or define the
 `RALPH_XAPI_FORWARDINGS` environment variable.

@@ -4,6 +4,13 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — xAPI forwarding after successful write
+
+POST and PUT forward to configured LRS targets only after the statement
+is stored locally. HTTP 409, 500, and idempotent 204 (already stored,
+equivalent) do not forward. Partial-success POST forwards only the
+statements that were inserted.
+
 ### Unreleased — POST/PUT body and batch size limits
 
 LRS POST and PUT now reject oversized payloads:
