@@ -677,6 +677,112 @@ async def test_api_statements_post_list_without_forwarding(  # noqa: PLR0913
 
 
 @pytest.mark.anyio
+async def test_api_statements_post_does_not_forward_on_write_failure(
+    client, basic_auth_credentials, monkeypatch, es
+):
+    """POST must not forward when the local write returns 500."""
+    called = []
+
+    async def spy(*args, **kwargs):
+        called.append(True)
+
+    monkeypatch.setattr("ralph.api.routers.statements.forward_xapi_statements", spy)
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.get_active_xapi_forwardings",
+        lambda: [object()],
+    )
+    backend = get_es_test_backend()
+
+    def fail_write(*args, **kwargs):
+        raise BackendException("boom")
+
+    monkeypatch.setattr(backend, "write", fail_write)
+    monkeypatch.setattr("ralph.api.routers.statements.BACKEND_CLIENT", backend)
+
+    response = await client.post(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=mock_statement(),
+    )
+    assert response.status_code == 500
+    assert called == []
+
+
+@pytest.mark.anyio
+async def test_api_statements_post_does_not_forward_on_conflict(
+    client, basic_auth_credentials, monkeypatch, es
+):
+    """POST must not forward a 409 conflicting duplicate."""
+    called = []
+
+    async def spy(*args, **kwargs):
+        called.append(True)
+
+    monkeypatch.setattr("ralph.api.routers.statements.forward_xapi_statements", spy)
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.get_active_xapi_forwardings",
+        lambda: [object()],
+    )
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.BACKEND_CLIENT", get_es_test_backend()
+    )
+    statement = mock_statement()
+    first = await client.post(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=statement,
+    )
+    assert first.status_code == 200
+    es.indices.refresh()
+    called.clear()
+
+    second = await client.post(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=dict(statement, **{"timestamp": "2023-03-15T14:07:51Z"}),
+    )
+    assert second.status_code == 409
+    assert called == []
+
+
+@pytest.mark.anyio
+async def test_api_statements_post_does_not_forward_idempotent_duplicate(
+    client, basic_auth_credentials, monkeypatch, es
+):
+    """POST 204 (already stored, equivalent) must not forward again."""
+    called = []
+
+    async def spy(*args, **kwargs):
+        called.append(True)
+
+    monkeypatch.setattr("ralph.api.routers.statements.forward_xapi_statements", spy)
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.get_active_xapi_forwardings",
+        lambda: [object()],
+    )
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.BACKEND_CLIENT", get_es_test_backend()
+    )
+    statement = mock_statement()
+    first = await client.post(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=statement,
+    )
+    assert first.status_code == 200
+    es.indices.refresh()
+    called.clear()
+
+    second = await client.post(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=statement,
+    )
+    assert second.status_code == 204
+    assert called == []
+
+
+@pytest.mark.anyio
 @pytest.mark.parametrize(
     "receiving_backend",
     [

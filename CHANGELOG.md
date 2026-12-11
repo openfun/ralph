@@ -46,6 +46,8 @@ and this project adheres to
   two concurrent writes of the same id cannot silently overwrite; the
   loser gets 409 if the stored statement differs, 204 if it is
   equivalent
+- API: forward xAPI statements only after a successful local write; 409,
+  500 and idempotent 204 do not forward
 
 ## [6.1.0] - 2026-12-08
 

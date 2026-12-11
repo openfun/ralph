@@ -342,6 +342,16 @@ def _parse_agent_parameters(agent_obj: dict) -> AgentParameters:
     return AgentParameters.model_construct(**agent_query_params)
 
 
+def _schedule_forward(
+    background_tasks: BackgroundTasks,
+    statements: Union[dict, List[dict]],
+    method: Literal["post", "put"],
+) -> None:
+    """Queue forwarding only after a successful local write."""
+    if get_active_xapi_forwardings():
+        background_tasks.add_task(forward_xapi_statements, statements, method=method)
+
+
 def _ensure_valid_target(current_user: AuthenticatedUser) -> None:
     """Reject user-controlled LRS targets that are not safe identifiers."""
     try:
@@ -765,16 +775,8 @@ async def put(
             detail="xAPI statement id does not match given statementId",
         )
 
-    # Enrich statement before forwarding (NB: id is already set)
     _enrich_statement_with_stored(statement_as_dict)
     _enrich_statement_with_timestamp(statement_as_dict)
-
-    if get_active_xapi_forwardings():
-        background_tasks.add_task(
-            forward_xapi_statements, statement_as_dict, method="put"
-        )
-
-    # Finish enriching statements after forwarding
     _enrich_statement_with_authority(statement_as_dict, current_user)
 
     try:
@@ -837,6 +839,8 @@ async def put(
         ) from exc
 
     logger.info("Indexed %d statements with success", success_count)
+    if success_count:
+        _schedule_forward(background_tasks, statement_as_dict, "put")
 
 
 async def _post_statements_standard(
@@ -848,11 +852,6 @@ async def _post_statements_standard(
     """Default xAPI POST behaviour (atomic batch)."""
     statements_dict = _statements_to_dict(statements, current_user)
 
-    if get_active_xapi_forwardings():
-        background_tasks.add_task(
-            forward_xapi_statements, list(statements_dict.values()), method="post"
-        )
-
     statements_dict = await _filter_existing_statements(statements_dict, current_user)
     if not statements_dict:
         response.status_code = status.HTTP_204_NO_CONTENT
@@ -860,6 +859,8 @@ async def _post_statements_standard(
 
     success_count = await _write_statements(statements_dict, current_user)
     logger.info("Indexed %d statements with success", success_count)
+    if success_count:
+        _schedule_forward(background_tasks, list(statements_dict.values()), "post")
     return list(statements_dict)
 
 
@@ -889,11 +890,6 @@ async def _post_statements_partial_success(
         for (body_index, _), stmt_id in zip(valid_items, statements_dict.keys())
     }
 
-    if get_active_xapi_forwardings():
-        background_tasks.add_task(
-            forward_xapi_statements, list(statements_dict.values()), method="post"
-        )
-
     try:
         statements_dict = await _filter_existing_statements(
             statements_dict, current_user, partial_success=True
@@ -920,6 +916,12 @@ async def _post_statements_partial_success(
             len(inserted_ids),
             len(errors),
         )
+        if inserted_ids:
+            _schedule_forward(
+                background_tasks,
+                [statements_dict[stmt_id] for stmt_id in inserted_ids],
+                "post",
+            )
 
     payload = build_partial_success_response(inserted_ids=inserted_ids, errors=errors)
     if payload.inserted == 0:
