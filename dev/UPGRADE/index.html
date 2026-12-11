@@ -1097,6 +1097,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_postput_body_and_batch_size_limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — POST/PUT body and batch size limits
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_concurrent_putpost_of_the_same_statement_id" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — concurrent PUT/POST of the same statement id
@@ -1419,6 +1428,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_postput_body_and_batch_size_limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — POST/PUT body and batch size limits
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_concurrent_putpost_of_the_same_statement_id" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — concurrent PUT/POST of the same statement id
@@ -1635,6 +1653,34 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_postput_body_and_batch_size_limits">Unreleased — POST/PUT body and batch size limits<a class="headerlink" href="#unreleased_postput_body_and_batch_size_limits" title="Permanent link">&para;</a></h3>
+<p>LRS POST and PUT now reject oversized payloads:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th><code>0</code> means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RALPH_RUNSERVER_MAX_REQUEST_BODY_BYTES</code></td>
+<td>16777216 (16 MiB)</td>
+<td>unlimited</td>
+</tr>
+<tr>
+<td><code>RALPH_RUNSERVER_MAX_STATEMENTS_PER_POST</code></td>
+<td>10000</td>
+<td>unlimited</td>
+</tr>
+</tbody>
+</table>
+<p>Oversize body → HTTP <strong>413</strong>. POST array longer than the statement cap →
+HTTP <strong>400</strong>. PUT is always one statement; only the body cap applies.</p>
+<p>The defaults cover large bulk POSTs (up to 10 000 statements). Increase
+the values or set <code>0</code> for bigger lots. A reverse proxy
+<code>client_max_body_size</code> can sit in front of these limits.</p>
 <h3 id="unreleased_concurrent_putpost_of_the_same_statement_id">Unreleased — concurrent PUT/POST of the same statement id<a class="headerlink" href="#unreleased_concurrent_putpost_of_the_same_statement_id" title="Permanent link">&para;</a></h3>
 <p>LRS POST and PUT now write with Elasticsearch <code>create</code> instead of
 <code>index</code>. Two concurrent inserts of the same statement id no longer

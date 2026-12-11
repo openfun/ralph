@@ -1664,7 +1664,7 @@ and <code>test-ch-26.8</code> (ClickHouse <code>26.8.57.3-alpine</code>), all on
 <td><code>8.8.1</code></td>
 <td><code>8.19.26</code> (last 8.x minor)</td>
 <td>none (<code>&lt;9</code> already allows 8.19)</td>
-<td>Local pytest + Avignon curls green (2026-12-07). CircleCI job <code>test-es-8.19</code> (Python 3.12). Compose / Helm default still <code>8.8.1</code></td>
+<td>Local pytest green (2026-12-07). CircleCI job <code>test-es-8.19</code> (Python 3.12). Compose / Helm default still <code>8.8.1</code></td>
 </tr>
 <tr>
 <td>2a</td>
@@ -1704,7 +1704,7 @@ and <code>test-ch-26.8</code> (ClickHouse <code>26.8.57.3-alpine</code>), all on
 <td><code>8.8.1</code> + <code>8.19.26</code></td>
 <td>server <code>9.5.7</code></td>
 <td>pin <code>elasticsearch[async]&lt;9</code> kept (8.x client talks to 9.x)</td>
-<td>Local pytest + Avignon curls green (2026-12-07). CircleCI job <code>test-es-9.5</code> (Python 3.12). Compose / Helm default still <code>8.8.1</code></td>
+<td>Local pytest green (2026-12-07). CircleCI job <code>test-es-9.5</code> (Python 3.12). Compose / Helm default still <code>8.8.1</code></td>
 </tr>
 </tbody>
 </table>
@@ -1767,7 +1767,7 @@ stateful.</p>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># 529 passed</span>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>make<span class="w"> </span>test-lrs-es<span class="w"> </span><span class="nv">RALPH_ES_IMAGE</span><span class="o">=</span>elasticsearch:9.5.7
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># 409 passed (Mongo 5.0.9 and ClickHouse 23.1 unchanged)</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># Avignon T1b/T1/T2b identical on 8.8.1 and 9.5.7</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># xAPI POST/GET checks identical on 8.8.1 and 9.5.7</span>
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>docker<span class="w"> </span>compose<span class="w"> </span>down<span class="w"> </span>-v<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>test-lrs-baseline
 </span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># 529 passed again on 8.8.1</span>
 </span></code></pre></div>
