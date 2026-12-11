@@ -4,6 +4,13 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — Basic auth cache and auth.json reload
+
+HTTP Basic no longer keeps the password in the in-memory cache key.
+`auth.json` is re-read when its modification time changes: adding or
+removing a user takes effect on the next request without restart and
+without waiting for `RALPH_AUTH_CACHE_TTL` (default 3600 s).
+
 ### Unreleased — GET pagination cursor bound to LRS target
 
 `GET /xAPI/statements` `more` links now carry a signed `pit_id` bound to

@@ -50,6 +50,8 @@ and this project adheres to
   500 and idempotent 204 do not forward
 - API: bind GET ``more`` ``pit_id`` to the authenticated user's LRS
   target so another tenant cannot reuse an Elasticsearch point in time
+- Auth: reload Basic ``auth.json`` when its mtime changes; TTLCache
+  keys HMAC the password instead of storing it in plaintext
 
 ## [6.1.0] - 2026-12-08
 

@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 
 import bcrypt
 import pytest
@@ -27,6 +28,17 @@ STORED_CREDENTIALS = json.dumps(
             "scopes": ["statements/read/mine", "statements/write"],
             "agent": {"mbox": "mailto:ralph@example.com"},
             "target": "custom_target",
+        }
+    ]
+)
+
+STORED_CREDENTIALS_OTHER = json.dumps(
+    [
+        {
+            "username": "other",
+            "hash": bcrypt.hashpw(b"secret", bcrypt.gensalt()).decode("UTF-8"),
+            "scopes": ["all"],
+            "agent": {"mbox": "mailto:other@example.com"},
         }
     ]
 )
@@ -109,14 +121,34 @@ def test_api_auth_basic_caching_credentials(fs):
     # Call function as in a first request with these credentials
     get_basic_auth_user(credentials=credentials)
 
-    assert get_basic_auth_user.cache.popitem() == (
-        ("ralph", "admin"),
-        AuthenticatedUser(
-            agent={"mbox": "mailto:ralph@example.com"},
-            scopes=UserScopes(["statements/read/mine", "statements/write"]),
-            target="custom_target",
-        ),
+    cache_key, cached_user = get_basic_auth_user.cache.popitem()
+    assert credentials.password not in str(cache_key)
+    assert "admin" not in cache_key
+    assert cached_user == AuthenticatedUser(
+        agent={"mbox": "mailto:ralph@example.com"},
+        scopes=UserScopes(["statements/read/mine", "statements/write"]),
+        target="custom_target",
     )
+
+
+def test_api_auth_basic_revoked_user_without_restart(fs):
+    """A user removed from auth.json must be refused without cache_clear or restart."""
+    auth_file_path = settings.APP_DIR / "auth.json"
+    fs.create_file(auth_file_path, contents=STORED_CREDENTIALS)
+    get_basic_auth_user.cache_clear()
+    get_stored_credentials.cache_clear()
+
+    credentials = HTTPBasicCredentials(username="ralph", password="admin")
+    assert get_basic_auth_user(credentials=credentials)
+
+    previous_mtime = os.path.getmtime(auth_file_path)
+    os.remove(auth_file_path)
+    fs.create_file(auth_file_path, contents=STORED_CREDENTIALS_OTHER)
+    assert os.path.getmtime(auth_file_path) > previous_mtime
+
+    with pytest.raises(HTTPException) as exc_info:
+        get_basic_auth_user(credentials=credentials)
+    assert exc_info.value.status_code == 401
 
 
 def test_api_auth_basic_with_wrong_password(fs):
