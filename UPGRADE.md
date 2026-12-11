@@ -4,6 +4,18 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — GET pagination cursor bound to LRS target
+
+`GET /xAPI/statements` `more` links now carry a signed `pit_id` bound to
+the user's store (`target`). Reusing another user's cursor, a raw
+Elasticsearch point-in-time id, or a tampered token returns HTTP **400**.
+In-flight `more` URLs from a previous version expire with the PIT
+keep-alive (default `1m`).
+
+Optional `RALPH_LRS_PAGINATION_KEY` shares the HMAC key across replicas.
+When unset, the key is derived from `AUTH_FILE`. Set the variable for
+OIDC-only deployments (no auth file) or if `auth.json` changes often.
+
 ### Unreleased — xAPI forwarding after successful write
 
 POST and PUT forward to configured LRS targets only after the statement

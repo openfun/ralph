@@ -290,6 +290,7 @@ PYTEST_LRS_API = \
 	tests/api/test_statements_post.py \
 	tests/api/test_statements_put.py \
 	tests/api/test_statements_get.py \
+	tests/api/test_pagination.py \
 	tests/api/test_statements_target.py \
 	tests/api/test_partial_success.py \
 	tests/api/test_partial_success_post.py

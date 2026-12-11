@@ -1160,3 +1160,90 @@ async def test_api_statements_get_related_agents_false_is_boolean(
     assert response.status_code == 200
     returned_ids = {item["id"] for item in response.json()["statements"]}
     assert returned_ids == {statements[0]["id"], statements[1]["id"]}
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "backend_factory", [get_es_test_backend, get_async_es_test_backend]
+)
+async def test_api_statements_get_rejects_foreign_tenant_pit(
+    fs, client, monkeypatch, es_custom, backend_factory
+):
+    """A client must not reuse another tenant's Elasticsearch point-in-time id.
+
+    GET pagination puts ``pit_id`` in ``more``. Searching with a PIT ignores
+    the request index, so a raw foreign PIT would leak the other tenant's
+    statements.
+    """
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.settings.RUNSERVER_MAX_SEARCH_HITS_COUNT", 2
+    )
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.BACKEND_CLIENT", backend_factory()
+    )
+
+    tenant_a = "tenant-a"
+    tenant_b = "tenant-b"
+    creds_a = mock_basic_auth_user(
+        fs, "alice", "alicepwd", ["all"], mock_agent("mbox", 1), tenant_a
+    )
+    creds_b = mock_basic_auth_user(
+        fs, "bob", "bobpwd", ["all"], mock_agent("mbox", 2), tenant_b
+    )
+    get_basic_auth_user.cache_clear()
+
+    statements_a = [
+        {
+            "id": f"aa000000-0000-4000-8000-00000000000{i}",
+            "timestamp": (datetime.now() - timedelta(hours=6 - i)).isoformat(),
+        }
+        for i in range(1, 6)
+    ]
+    statements_b = [
+        {
+            "id": "bb000000-0000-4000-8000-000000000001",
+            "timestamp": (datetime.now() - timedelta(hours=3)).isoformat(),
+        },
+        {
+            "id": "bb000000-0000-4000-8000-000000000002",
+            "timestamp": (datetime.now() - timedelta(hours=2)).isoformat(),
+        },
+        {
+            "id": "bb000000-0000-4000-8000-000000000003",
+            "timestamp": (datetime.now() - timedelta(hours=1)).isoformat(),
+        },
+    ]
+    es_a = es_custom(index=tenant_a)
+    es_b = es_custom(index=tenant_b)
+    insert_es_statements(es_a, statements_a, tenant_a)
+    insert_es_statements(es_b, statements_b, tenant_b)
+
+    first_a = await client.get(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {creds_a}"},
+    )
+    assert first_a.status_code == 200
+    more_a = first_a.json()["more"]
+    assert "pit_id" in parse_qs(urlparse(more_a).query)
+
+    # Reuse the still-open PIT before the last page closes it.
+    foreign = await client.get(
+        more_a,
+        headers={"Authorization": f"Basic {creds_b}"},
+    )
+    assert foreign.status_code == 400
+    leaked = {
+        item["id"]
+        for item in foreign.json().get("statements", [])
+        if isinstance(foreign.json().get("statements"), list)
+    }
+    assert leaked.isdisjoint({item["id"] for item in statements_a})
+
+    own_next = await client.get(
+        more_a,
+        headers={"Authorization": f"Basic {creds_a}"},
+    )
+    assert own_next.status_code == 200
+    assert {item["id"] for item in own_next.json()["statements"]} <= {
+        item["id"] for item in statements_a
+    }
