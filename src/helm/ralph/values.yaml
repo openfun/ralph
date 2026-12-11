@@ -126,6 +126,8 @@ lrs:
   appDir: "/app/.ralph"
   backend: "es"
   maxSearchHitsCount: 100
+  maxRequestBodyBytes: 16777216
+  maxStatementsPerPost: 10000
   converterNamespace: ""
   auth:
     file: "/var/run/ralph/auth.json"

@@ -65,6 +65,50 @@ async def test_api_statements_post_invalid_parameters(client, basic_auth_credent
 
 
 @pytest.mark.anyio
+async def test_api_statements_post_rejects_oversized_body(
+    client, basic_auth_credentials, monkeypatch
+):
+    """POST bodies larger than RUNSERVER_MAX_REQUEST_BODY_BYTES return 413."""
+    monkeypatch.setattr("ralph.conf.settings.RUNSERVER_MAX_REQUEST_BODY_BYTES", 10)
+    response = await client.post(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=mock_statement(),
+    )
+    assert response.status_code == 413
+    assert "exceeds" in response.json()["detail"]
+
+
+@pytest.mark.anyio
+async def test_api_statements_post_rejects_oversized_batch(
+    client, basic_auth_credentials, monkeypatch
+):
+    """POST arrays larger than RUNSERVER_MAX_STATEMENTS_PER_POST return 400."""
+    monkeypatch.setattr("ralph.conf.settings.RUNSERVER_MAX_STATEMENTS_PER_POST", 2)
+    response = await client.post(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=[mock_statement(), mock_statement(), mock_statement()],
+    )
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Batch exceeds 2 statements"}
+
+
+@pytest.mark.anyio
+async def test_api_statements_post_unlimited_body_when_max_zero(
+    client, basic_auth_credentials, monkeypatch
+):
+    """Zero disables the body-size cap (may still fail later, but not 413)."""
+    monkeypatch.setattr("ralph.conf.settings.RUNSERVER_MAX_REQUEST_BODY_BYTES", 0)
+    response = await client.post(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=mock_statement(),
+    )
+    assert response.status_code != 413
+
+
+@pytest.mark.anyio
 @pytest.mark.parametrize(
     "backend",
     [

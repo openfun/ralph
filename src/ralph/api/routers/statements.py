@@ -23,6 +23,7 @@ from pydantic import TypeAdapter, ValidationError
 from pydantic.types import Json
 from typing_extensions import Annotated
 
+import ralph.conf
 from ralph.api.auth import get_authenticated_user
 from ralph.api.auth.user import AuthenticatedUser
 from ralph.api.forwarding import forward_xapi_statements, get_active_xapi_forwardings
@@ -84,6 +85,10 @@ POST_PUT_RESPONSES = {
     409: {
         "model": ErrorDetail,
         "description": "Statements had a conflict with existing statements.",
+    },
+    413: {
+        "model": ErrorDetail,
+        "description": "The request body was too large.",
     },
 }
 
@@ -346,6 +351,53 @@ def _ensure_valid_target(current_user: AuthenticatedUser) -> None:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
         ) from error
+
+
+async def enforce_max_request_body(request: Request) -> None:
+    """Reject POST/PUT bodies larger than RUNSERVER_MAX_REQUEST_BODY_BYTES.
+
+    Zero disables the limit. Content-Length is checked before the body is
+    buffered. Look up settings at call time: tests/api/test_cors.py reloads
+    ralph.conf.
+    """
+    max_bytes = ralph.conf.settings.RUNSERVER_MAX_REQUEST_BODY_BYTES
+    if max_bytes <= 0:
+        return
+    content_length = request.headers.get("content-length")
+    if content_length is not None:
+        try:
+            declared = int(content_length)
+        except ValueError as error:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid Content-Length header",
+            ) from error
+        if declared > max_bytes:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail=f"Request body exceeds {max_bytes} bytes",
+            )
+    body = await request.body()
+    if len(body) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"Request body exceeds {max_bytes} bytes",
+        )
+
+
+def _reject_oversized_statement_batch(body: object) -> None:
+    """Reject POST arrays larger than RUNSERVER_MAX_STATEMENTS_PER_POST.
+
+    Zero disables the limit. A single statement object counts as one.
+    """
+    max_statements = ralph.conf.settings.RUNSERVER_MAX_STATEMENTS_PER_POST
+    if max_statements <= 0:
+        return
+    if isinstance(body, list) and len(body) > max_statements:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Batch exceeds {max_statements} statements",
+        )
 
 
 def strict_query_params(request: Request) -> None:
@@ -694,6 +746,7 @@ async def put(
     background_tasks: BackgroundTasks,
     statement_id: UUID = Query(alias="statementId"),
     _=Depends(strict_query_params),
+    __=Depends(enforce_max_request_body),
 ) -> None:
     """Store a single statement as a single member of a set.
 
@@ -902,6 +955,7 @@ async def post(  # noqa: PLR0913
         ),
     ] = False,
     _=Depends(strict_query_params),
+    __=Depends(enforce_max_request_body),
 ) -> Union[List[str], PartialSuccessResponse, None]:
     """Store a set of statements (or a single statement as a single member of a set).
 
@@ -924,6 +978,8 @@ async def post(  # noqa: PLR0913
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid JSON body",
         ) from exc
+
+    _reject_oversized_statement_batch(body)
 
     if partial_success_enabled(
         partial_success=partial_success,
