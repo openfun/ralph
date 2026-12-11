@@ -1097,6 +1097,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_get_pagination_cursor_bound_to_lrs_target" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — GET pagination cursor bound to LRS target
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_xapi_forwarding_after_successful_write" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — xAPI forwarding after successful write
@@ -1437,6 +1446,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_get_pagination_cursor_bound_to_lrs_target" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — GET pagination cursor bound to LRS target
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_xapi_forwarding_after_successful_write" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — xAPI forwarding after successful write
@@ -1671,6 +1689,15 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_get_pagination_cursor_bound_to_lrs_target">Unreleased — GET pagination cursor bound to LRS target<a class="headerlink" href="#unreleased_get_pagination_cursor_bound_to_lrs_target" title="Permanent link">&para;</a></h3>
+<p><code>GET /xAPI/statements</code> <code>more</code> links now carry a signed <code>pit_id</code> bound to
+the user&rsquo;s store (<code>target</code>). Reusing another user&rsquo;s cursor, a raw
+Elasticsearch point-in-time id, or a tampered token returns HTTP <strong>400</strong>.
+In-flight <code>more</code> URLs from a previous version expire with the PIT
+keep-alive (default <code>1m</code>).</p>
+<p>Optional <code>RALPH_LRS_PAGINATION_KEY</code> shares the HMAC key across replicas.
+When unset, the key is derived from <code>AUTH_FILE</code>. Set the variable for
+OIDC-only deployments (no auth file) or if <code>auth.json</code> changes often.</p>
 <h3 id="unreleased_xapi_forwarding_after_successful_write">Unreleased — xAPI forwarding after successful write<a class="headerlink" href="#unreleased_xapi_forwarding_after_successful_write" title="Permanent link">&para;</a></h3>
 <p>POST and PUT forward to configured LRS targets only after the statement
 is stored locally. HTTP 409, 500, and idempotent 204 (already stored,
