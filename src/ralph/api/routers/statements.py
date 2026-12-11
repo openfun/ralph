@@ -33,6 +33,7 @@ from ralph.api.models import (
     PartialSuccessError,
     PartialSuccessResponse,
 )
+from ralph.api.pagination import bind_pit_id, unbind_pit_id
 from ralph.api.partial_success import (
     build_partial_success_response,
     partial_success_enabled,
@@ -429,7 +430,7 @@ def strict_query_params(request: Request) -> None:
 
 @router.get("")
 @router.get("/")
-async def get(  # noqa: PLR0913
+async def get(  # noqa: PLR0912, PLR0913
     request: Request,
     current_user: Annotated[
         AuthenticatedUser,
@@ -618,6 +619,15 @@ async def get(  # noqa: PLR0913
 
     _ensure_valid_target(current_user)
 
+    if pit_id is not None:
+        try:
+            pit_id = unbind_pit_id(pit_id, current_user.target)
+        except ValueError as error:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(error),
+            ) from error
+
     # 400 Bad Request for requests using both `statement_id` and `voided_statement_id`
     if (statement_id is not None) and (voided_statement_id is not None):
         raise HTTPException(
@@ -724,7 +734,7 @@ async def get(  # noqa: PLR0913
 
         query.update(
             {
-                "pit_id": query_result.pit_id,
+                "pit_id": bind_pit_id(query_result.pit_id, current_user.target),
                 "search_after": query_result.search_after,
             }
         )

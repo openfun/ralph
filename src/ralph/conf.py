@@ -281,6 +281,7 @@ class Settings(BaseSettings):
     )
     LRS_RESTRICT_BY_AUTHORITY: bool = False
     LRS_RESTRICT_BY_SCOPES: bool = False
+    LRS_PAGINATION_KEY: Optional[SecretStr] = None
     LRS_PARTIAL_SUCCESS_DEFAULT: bool = False
     LRS_MONGO_UNIQUE_STATEMENT_IDS: bool = False
     LRS_CLICKHOUSE_UNIQUE_EVENT_IDS: bool = False
