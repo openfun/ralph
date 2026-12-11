@@ -21,6 +21,12 @@ def test_helm_reads_oidc_audience_from_values():
     assert "lrs.authOIDCIssuerURI" not in CM_LRS
 
 
+def test_helm_casts_request_body_bytes_to_int():
+    """Large YAML numbers are float64 in Helm; quote without int is scientific."""
+    assert "int .Values.lrs.maxRequestBodyBytes" in CM_LRS
+    assert "int .Values.lrs.maxStatementsPerPost" in CM_LRS
+
+
 def test_helm_liveness_uses_lbheartbeat():
     """Liveness must not hit the database; readiness does."""
     live = DEPLOYMENT.split("livenessProbe:", 1)[1].split("readinessProbe:", 1)[0]

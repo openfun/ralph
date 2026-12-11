@@ -8,7 +8,9 @@ data:
   # App configuration
   RALPH_APP_DIR: {{ .Values.lrs.appDir | quote }}
   RALPH_RUNSERVER_BACKEND: {{ .Values.lrs.backend | quote }}
-  RALPH_RUNSERVER_MAX_SEARCH_HITS_COUNT: {{ .Values.lrs.maxSearchHitsCount | quote }}
+  RALPH_RUNSERVER_MAX_SEARCH_HITS_COUNT: {{ int .Values.lrs.maxSearchHitsCount | quote }}
+  RALPH_RUNSERVER_MAX_REQUEST_BODY_BYTES: {{ int .Values.lrs.maxRequestBodyBytes | quote }}
+  RALPH_RUNSERVER_MAX_STATEMENTS_PER_POST: {{ int .Values.lrs.maxStatementsPerPost | quote }}
 
   # CLI
   RALPH_CONVERTER_EDX_XAPI_UUID_NAMESPACE: {{ .Values.lrs.converterNamespace | quote }}

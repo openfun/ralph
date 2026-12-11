@@ -126,6 +126,9 @@ lrs:
   appDir: "/app/.ralph"
   backend: "es"
   maxSearchHitsCount: 100
+  # Quoted strings: Helm float64 + quote would render 16777216 as 1.6777216e+07
+  maxRequestBodyBytes: "16777216"
+  maxStatementsPerPost: "10000"
   converterNamespace: ""
   auth:
     file: "/var/run/ralph/auth.json"

@@ -33,6 +33,13 @@ and this project adheres to
   LRS GET uses `SELECT … FINAL`; use a `ReplacingMergeTree` table
   (`ORDER BY event_id`). Concurrent PUT is not 409 — see `UPGRADE.md`
 
+### Changed
+
+- API: cap POST/PUT statement bodies at 16 MiB and POST batches at 10 000
+  statements (`RALPH_RUNSERVER_MAX_REQUEST_BODY_BYTES`,
+  `RALPH_RUNSERVER_MAX_STATEMENTS_PER_POST`; `0` disables a limit).
+  Oversized body → 413; oversized batch → 400. See `UPGRADE.md`
+
 ### Fixed
 
 - API: POST/PUT statements use Elasticsearch `create` (not `index`) so

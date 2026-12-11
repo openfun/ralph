@@ -62,6 +62,22 @@ async def test_api_statements_put_invalid_parameters(client, basic_auth_credenti
     }
 
 
+@pytest.mark.anyio
+async def test_api_statements_put_rejects_oversized_body(
+    client, basic_auth_credentials, monkeypatch
+):
+    """PUT bodies larger than RUNSERVER_MAX_REQUEST_BODY_BYTES return 413."""
+    monkeypatch.setattr("ralph.conf.settings.RUNSERVER_MAX_REQUEST_BODY_BYTES", 10)
+    statement = mock_statement()
+    response = await client.put(
+        f"/xAPI/statements/?statementId={statement['id']}",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+        json=statement,
+    )
+    assert response.status_code == 413
+    assert "exceeds" in response.json()["detail"]
+
+
 @pytest.mark.parametrize(
     "backend",
     [
