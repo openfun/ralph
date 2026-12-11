@@ -4,8 +4,10 @@ import logging
 from functools import reduce
 from typing import Generator, Iterator, List, Optional, Union
 
+from clickhouse_connect.driver.exceptions import ClickHouseError
 from pydantic_settings import SettingsConfigDict
 
+import ralph.conf
 from ralph.backends.data.clickhouse import (
     ClickHouseDataBackend,
     ClickHouseDataBackendSettings,
@@ -22,6 +24,12 @@ from ralph.conf import BASE_SETTINGS_CONFIG
 from ralph.exceptions import BackendException, BackendParameterException
 
 logger = logging.getLogger(__name__)
+
+UNIQUE_EVENT_IDS_ENGINE_MSG = (
+    "Cannot enable RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS: "
+    "table {table} uses {engine}, not ReplacingMergeTree. "
+    "Migrate as in UPGRADE.md."
+)
 
 
 class ClickHouseLRSBackendSettings(
@@ -46,10 +54,45 @@ class ClickHouseLRSBackend(
 ):
     """ClickHouse LRS backend implementation."""
 
+    def ensure_replacing_mergetree(self, target: Optional[str] = None) -> None:
+        """Refuse FINAL reads unless the table is ReplacingMergeTree.
+
+        ClickHouse 23.1 MergeTree rejects ``FINAL`` (``ILLEGAL_FINAL``).
+        """
+        # Look up at call time: tests/api/test_cors.py reloads ralph.conf.
+        if not ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS:
+            return
+        table = self._validated_table(target)
+        checked = getattr(self, "_replacing_ok", None)
+        if checked is None:
+            self._replacing_ok = set()
+            checked = self._replacing_ok
+        if table in checked:
+            return
+        try:
+            result = self.client.query(
+                "SELECT engine FROM system.tables "
+                "WHERE database = {db:String} AND name = {tbl:String}",
+                parameters={"db": self.database, "tbl": table},
+            )
+            rows = list(result.named_results())
+        except ClickHouseError as error:
+            msg = "Failed to inspect ClickHouse table engine: %s"
+            logger.error(msg, error)
+            raise BackendException(msg % error) from error
+        engine = rows[0]["engine"] if rows else "missing"
+        if not str(engine).startswith("ReplacingMergeTree"):
+            msg = UNIQUE_EVENT_IDS_ENGINE_MSG.format(table=table, engine=engine)
+            logger.error(msg)
+            raise BackendException(msg)
+        checked.add(table)
+
     def query_statements(
         self, params: RalphStatementsQuery, target: Optional[str] = None
     ) -> StatementQueryResult:
         """Return the statements query payload using xAPI parameters."""
+        if ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS:
+            self.ensure_replacing_mergetree(target=target)
         ch_params = params.model_dump(exclude_none=True)
 
         if "statement_id" in ch_params:
@@ -104,6 +147,7 @@ class ClickHouseLRSBackend(
             parameters=ch_params,
             limit=params.limit,
             sort=order_by,
+            final=ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS,
         )
 
         try:
@@ -138,6 +182,8 @@ class ClickHouseLRSBackend(
         self, ids: List[str], target: Optional[str] = None
     ) -> Iterator[dict]:
         """Yield statements with matching ids from the backend."""
+        if ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS:
+            self.ensure_replacing_mergetree(target=target)
 
         def chunk_id_list(chunk_size: int = self.settings.IDS_CHUNK_SIZE) -> Generator:
             for i in range(0, len(ids), chunk_size):
@@ -148,6 +194,7 @@ class ClickHouseLRSBackend(
             where="event_id IN ({ids:Array(String)})",
             parameters={"ids": ["1"]},
             column_oriented=True,
+            final=ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS,
         )
         try:
             for chunk_ids in chunk_id_list():

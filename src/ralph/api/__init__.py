@@ -48,16 +48,26 @@ if settings.SENTRY_DSN is not None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Fail fast when Mongo unique ids are on and the default collection has dupes."""
-    if ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
+    """Fail fast when optional unique-id backends cannot start."""
+    if (
+        ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS
+        or ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS
+    ):
         # Imported lazily: statements.BACKEND_CLIENT is created at module load.
         from ralph.api.routers.statements import BACKEND_CLIENT
 
-        ensure = getattr(BACKEND_CLIENT, "ensure_unique_statement_id_index", None)
-        if ensure is not None:
-            result = ensure()
-            if isawaitable(result):
-                await result
+        if ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
+            ensure = getattr(BACKEND_CLIENT, "ensure_unique_statement_id_index", None)
+            if ensure is not None:
+                result = ensure()
+                if isawaitable(result):
+                    await result
+        if ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS:
+            ensure = getattr(BACKEND_CLIENT, "ensure_replacing_mergetree", None)
+            if ensure is not None:
+                result = ensure()
+                if isawaitable(result):
+                    await result
     yield
 
 

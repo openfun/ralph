@@ -104,6 +104,8 @@ class ClickHouseQuery(BaseQuery):
         sort (str): Order by expression determining the sorting direction.
         column_oriented (bool): Whether to return the results as a sequence of columns
             rather than a sequence of rows.
+        final (bool): If true, append `FINAL` so ReplacingMergeTree replacements
+            apply at query time.
     """
 
     select: Union[str, List[str]] = "event"
@@ -112,6 +114,7 @@ class ClickHouseQuery(BaseQuery):
     limit: Optional[int] = None
     sort: Optional[str] = None
     column_oriented: Optional[bool] = False
+    final: bool = False
 
 
 Settings = TypeVar("Settings", bound=ClickHouseDataBackendSettings)
@@ -271,6 +274,8 @@ class ClickHouseDataBackend(
             query.select = [query.select]
         select = ",".join(query.select)
         sql = f"SELECT {select} FROM {target}"  # noqa: S608
+        if query.final:
+            sql += " FINAL"
 
         if query.where:
             if isinstance(query.where, str):

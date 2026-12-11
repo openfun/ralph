@@ -44,6 +44,67 @@ statement with the same id returns HTTP 409.
 `ralph write -b mongo` (CLI data backend) is unchanged and does not
 read this flag.
 
+### Unreleased — optional unique ClickHouse event ids
+
+Default stays **off** (`RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS=false`):
+same behaviour as before. The tutorial table stays `MergeTree ORDER BY
+(emission_time, event_id)`. Two rows can share the same `event_id`.
+Concurrent PUT of the same id can both succeed (204+204). ClickHouse
+does **not** return HTTP 409 on insert.
+
+To collapse duplicates on GET (method B):
+
+```bash
+RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS=true
+```
+
+LRS GET then uses `SELECT … FINAL`. This only collapses rows if the
+table is `ReplacingMergeTree ORDER BY (event_id)`. Enabling the flag on
+the default `MergeTree` table **fails** (ClickHouse 23.1 rejects
+`FINAL` on `MergeTree`): Ralph refuses to start / GET raises a clear
+error pointing here. Do not set the flag before the migration.
+
+`ALTER TABLE … ENGINE` is not supported. Migrate:
+
+1. Create a new table, for example `xapi_events_all_uniq`:
+
+   ```sql
+   CREATE TABLE xapi.xapi_events_all_uniq (
+     event_id UUID NOT NULL,
+     emission_time DateTime64(6) NOT NULL,
+     event String NOT NULL
+   )
+   ENGINE ReplacingMergeTree ORDER BY (event_id)
+   ```
+
+2. Copy data:
+
+   ```sql
+   INSERT INTO xapi.xapi_events_all_uniq
+   SELECT * FROM xapi.xapi_events_all
+   ```
+
+3. Swap names:
+
+   ```sql
+   EXCHANGE TABLES xapi.xapi_events_all AND xapi.xapi_events_all_uniq
+   ```
+
+4. Set the flag and restart Ralph. GET by `statementId` should return
+   one statement per id (`FINAL` applies replacements at query time).
+
+5. Drop the old table when you no longer need it.
+
+**New install with method B:** create the `ReplacingMergeTree` table
+directly (see `docs/tutorials/lrs/backends.md`); skip the copy/exchange.
+
+Which row survives a duplicate `event_id` is ClickHouse's last-insert
+wins (or a `version` column if you add one). Ralph does not pick
+between conflicting statements.
+
+`ralph write -b clickhouse` / `ralph read -b clickhouse` (CLI data
+backend) do not read this flag.
+
 ### 6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND
 
 OIDC JWT validation now uses PyJWT. Tokens must include `iss` (the

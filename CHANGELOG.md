@@ -28,6 +28,10 @@ and this project adheres to
   concurrent PUTs of the same id return 409 if the stored statement
   differs; duplicate ids already in the collection block index creation
   (see `UPGRADE.md`)
+- API: optional ClickHouse unique `event_id` via
+  `RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS` (default `false`). When true,
+  LRS GET uses `SELECT … FINAL`; use a `ReplacingMergeTree` table
+  (`ORDER BY event_id`). Concurrent PUT is not 409 — see `UPGRADE.md`
 
 ### Fixed
 
