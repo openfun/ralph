@@ -16,9 +16,9 @@ LRS POST and PUT now reject oversized payloads:
 Oversize body → HTTP **413**. POST array longer than the statement cap →
 HTTP **400**. PUT is always one statement; only the body cap applies.
 
-Avignon / tutorial batches of 10 000 statements fit the defaults. Larger
-lots: raise the values or set `0`. A reverse proxy `client_max_body_size`
-can sit in front of these limits.
+The defaults cover large bulk POSTs (up to 10 000 statements). Increase
+the values or set `0` for bigger lots. A reverse proxy
+`client_max_body_size` can sit in front of these limits.
 
 ### Unreleased — concurrent PUT/POST of the same statement id
 

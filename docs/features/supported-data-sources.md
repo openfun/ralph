@@ -151,12 +151,12 @@ and `test-ch-26.8` (ClickHouse `26.8.57.3-alpine`), all on Python 3.12.
 | Phase | Engine | Keep (Gate A) | Add (Gate B) | Driver work | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0 | All | current images | local `make test-lrs-*` harness | — | Done |
-| 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local pytest + Avignon curls green (2026-12-07). CircleCI job `test-es-8.19` (Python 3.12). Compose / Helm default still `8.8.1` |
+| 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local pytest green (2026-12-07). CircleCI job `test-es-8.19` (Python 3.12). Compose / Helm default still `8.8.1` |
 | 2a | MongoDB | `5.0.9` | `mongo:6.0` (`6.0.28`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-6` (Python 3.12). Compose / Helm default still `5.0.9` |
 | 2b | MongoDB | `5.0.9` + `6.0` | `mongo:7.0` (`7.0.48`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-7` (Python 3.12). Compose / Helm default still `5.0.9` |
 | 2c | MongoDB | keep `5.0.9` until drop | `mongo:8.0` (`8.0.38`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-8` (Python 3.12). Compose / Helm default still `5.0.9` |
 | 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS (`26.8.57.3-alpine`) | pin `clickhouse-connect<0.8` kept (23.1 and 26.8 both green) | Local gates green (2026-12-07). CircleCI job `test-ch-26.8` (Python 3.12). Compose / Helm default still `23.1.1.3077-alpine` |
-| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.5.7` | pin `elasticsearch[async]<9` kept (8.x client talks to 9.x) | Local pytest + Avignon curls green (2026-12-07). CircleCI job `test-es-9.5` (Python 3.12). Compose / Helm default still `8.8.1` |
+| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.5.7` | pin `elasticsearch[async]<9` kept (8.x client talks to 9.x) | Local pytest green (2026-12-07). CircleCI job `test-es-9.5` (Python 3.12). Compose / Helm default still `8.8.1` |
 
 Phase 1 (run 2026-12-07):
 
@@ -236,7 +236,7 @@ make test-lrs-baseline
 # 529 passed
 make test-lrs-es RALPH_ES_IMAGE=elasticsearch:9.5.7
 # 409 passed (Mongo 5.0.9 and ClickHouse 23.1 unchanged)
-# Avignon T1b/T1/T2b identical on 8.8.1 and 9.5.7
+# xAPI POST/GET checks identical on 8.8.1 and 9.5.7
 docker compose down -v && make test-lrs-baseline
 # 529 passed again on 8.8.1
 ```
