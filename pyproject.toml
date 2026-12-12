@@ -90,7 +90,7 @@ cli = [
 dev = [
     "anyio==4.9.0",
     "black==24.8.0",
-    "cryptography==43.0.1",
+    "cryptography==49.0.0",
     "factory-boy==3.3.1",
     "logging-gelf==0.0.32",
     "mike==2.1.3",
