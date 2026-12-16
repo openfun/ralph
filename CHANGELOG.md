@@ -55,6 +55,9 @@ and this project adheres to
 - Auth: OIDC discovery and JWKS use ``RALPH_AUTH_OIDC_CACHE_TTL`` and
   refetch JWKS on an unknown ``kid``; an unreachable IdP returns 503;
   cached introspection respects token ``exp``
+- CI: set ``GLIBC_TUNABLES=glibc.pthread.rseq=1`` on the MongoDB service
+  so ``test-mongo-8`` can start on CircleCI Docker hosts (kernel
+  6.19–7.0.13, SERVER-121912)
 
 ## [6.1.0] - 2026-12-08
 
