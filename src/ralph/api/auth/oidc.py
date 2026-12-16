@@ -2,9 +2,9 @@
 
 import base64
 import logging
-from functools import lru_cache
+import time
 from threading import Lock
-from typing import Dict, Literal, Optional, Union, get_args
+from typing import Dict, Literal, NoReturn, Optional, Union, get_args
 
 import jwt
 import requests
@@ -29,6 +29,37 @@ oauth2_scheme = OpenIdConnect(
 
 # API auth logger
 logger = logging.getLogger(__name__)
+
+
+def _raise_from_idp_request(exc: requests.exceptions.RequestException) -> NoReturn:
+    """Map IdP HTTP 4xx to 401; timeouts, 5xx and network errors to 503."""
+    response = getattr(exc, "response", None)
+    if (
+        response is not None
+        and status.HTTP_400_BAD_REQUEST
+        <= response.status_code
+        < status.HTTP_500_INTERNAL_SERVER_ERROR
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail="Identity provider unavailable",
+    ) from exc
+
+
+def _utcnow_ts() -> float:
+    """Unix timestamp; tests patch this to freeze introspection expiry."""
+    return time.time()
+
+
+def _oidc_ttl_cache() -> TTLCache:
+    return TTLCache(
+        maxsize=settings.AUTH_CACHE_MAX_SIZE, ttl=settings.AUTH_OIDC_CACHE_TTL
+    )
 
 
 class UserInfo(BaseModel):
@@ -114,7 +145,7 @@ def make_authenticated_oidc_client(token_info: TokenIntrospection) -> Authentica
     )
 
 
-@lru_cache(maxsize=1)
+@cached(cache=_oidc_ttl_cache(), lock=Lock())
 def discover_provider(base_url: AnyUrl) -> Dict:
     """Discover the authentication server (or OpenId Provider) configuration."""
     try:
@@ -125,11 +156,7 @@ def discover_provider(base_url: AnyUrl) -> Dict:
         logger.error(
             "Unable to discover the authentication server configuration: %s", exc
         )
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from exc
+        _raise_from_idp_request(exc)
 
 
 def get_user_info(provider_config: dict, auth_header: str) -> UserInfo:
@@ -186,11 +213,7 @@ def get_user_info_data(
         return (body, is_jwt)
     except requests.exceptions.RequestException as exc:
         logger.error("Unable to get the user's ID token: %s", exc)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from exc
+        _raise_from_idp_request(exc)
 
 
 _ALLOWED_JWT_ALGORITHMS = ("RS256", "ES256")
@@ -209,13 +232,13 @@ def decode_jwt_token(encoded_user_info: str, provider_config: dict) -> dict:
     if not algorithms:
         algorithms = list(_ALLOWED_JWT_ALGORITHMS)
     try:
-        jwks = PyJWKSet.from_dict(get_public_keys(provider_config["jwks_uri"]))
         header = jwt.get_unverified_header(encoded_user_info)
         kid = header.get("kid")
-        signing_key = next(
-            (jwk for jwk in jwks.keys if kid is None or jwk.key_id == kid),
-            None,
-        )
+        jwks_uri = provider_config["jwks_uri"]
+        signing_key = _signing_key_for_kid(jwks_uri, kid)
+        if signing_key is None:
+            get_public_keys.cache_clear()
+            signing_key = _signing_key_for_kid(jwks_uri, kid)
         if signing_key is None:
             raise InvalidTokenError("No matching JWK for token kid")
         return jwt.decode(
@@ -262,16 +285,11 @@ def get_client_basic_auth_header(client_id: str, client_secret: str) -> str:
     return f"Basic {token}"
 
 
-@cached(
-    cache=TTLCache(
-        maxsize=settings.AUTH_CACHE_MAX_SIZE, ttl=settings.AUTH_OIDC_CACHE_TTL
-    ),
-    lock=Lock(),
-)
-def get_token_introspection(
+@cached(cache=_oidc_ttl_cache(), lock=Lock())
+def _fetch_token_introspection(
     introspection_endpoint: AnyUrl, token: str, client_basic_auth_header: str
 ) -> TokenIntrospection:
-    """Get info on given token from the IdP using /introspection OIDC endpoint."""
+    """Call the IdP ``/introspect`` endpoint (cached)."""
     token_info = None
     try:
         response = requests.post(
@@ -286,11 +304,7 @@ def get_token_introspection(
         token_info = response.json()
     except requests.exceptions.RequestException as exc:
         logger.error("Unable to get token info: %s", exc)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from exc
+        _raise_from_idp_request(exc)
     if not token_info.get("active"):
         logger.error("Inactive or invalid token info.")
         raise HTTPException(
@@ -301,7 +315,39 @@ def get_token_introspection(
     return TokenIntrospection.model_validate(token_info)
 
 
-@lru_cache(maxsize=1)
+def get_token_introspection(
+    introspection_endpoint: AnyUrl, token: str, client_basic_auth_header: str
+) -> TokenIntrospection:
+    """Get info on given token from the IdP using /introspection OIDC endpoint.
+
+    Cached responses are still rejected once ``exp`` is in the past.
+    """
+    token_info = _fetch_token_introspection(
+        introspection_endpoint, token, client_basic_auth_header
+    )
+    if token_info.exp < _utcnow_ts():
+        logger.error("Introspected token has expired")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return token_info
+
+
+get_token_introspection.cache_clear = _fetch_token_introspection.cache_clear
+
+
+def _signing_key_for_kid(jwks_uri: AnyUrl, kid: Optional[str]):
+    """Return the JWK matching *kid*, or the first key when *kid* is absent."""
+    jwks = PyJWKSet.from_dict(get_public_keys(jwks_uri))
+    return next(
+        (jwk for jwk in jwks.keys if kid is None or jwk.key_id == kid),
+        None,
+    )
+
+
+@cached(cache=_oidc_ttl_cache(), lock=Lock())
 def get_public_keys(jwks_uri: AnyUrl) -> Dict:
     """Retrieve the public keys used by the provider server for signing."""
     try:
@@ -316,11 +362,7 @@ def get_public_keys(jwks_uri: AnyUrl) -> Dict:
             ),
             exc,
         )
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from exc
+        _raise_from_idp_request(exc)
 
 
 def get_user_scopes(oidc_scopes: Optional[str]) -> UserScopes:

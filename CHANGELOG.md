@@ -52,6 +52,9 @@ and this project adheres to
   target so another tenant cannot reuse an Elasticsearch point in time
 - Auth: reload Basic ``auth.json`` when its mtime changes; TTLCache
   keys HMAC the password instead of storing it in plaintext
+- Auth: OIDC discovery and JWKS use ``RALPH_AUTH_OIDC_CACHE_TTL`` and
+  refetch JWKS on an unknown ``kid``; an unreachable IdP returns 503;
+  cached introspection respects token ``exp``
 
 ## [6.1.0] - 2026-12-08
 
