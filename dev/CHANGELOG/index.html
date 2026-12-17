@@ -844,6 +844,8 @@ for a seamless transition. 🚀
       
         
       
+        
+      
     
     
       
@@ -929,6 +931,27 @@ for a seamless transition. 🚀
   
   <span class="md-ellipsis">
     Sentry
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/personal-data/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Personal data
   </span>
   
 
@@ -3359,6 +3382,8 @@ and this project adheres to
   <code>RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS</code> (default <code>false</code>). When true,
   LRS GET uses <code>SELECT … FINAL</code>; use a <code>ReplacingMergeTree</code> table
   (<code>ORDER BY event_id</code>). Concurrent PUT is not 409 — see <code>UPGRADE.md</code></li>
+<li>Docs: LRS personal-data page (telemetry redaction and stored-statement
+  erasure; the HTTP API still has no DELETE)</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3366,6 +3391,8 @@ and this project adheres to
   statements (<code>RALPH_RUNSERVER_MAX_REQUEST_BODY_BYTES</code>,
   <code>RALPH_RUNSERVER_MAX_STATEMENTS_PER_POST</code>; <code>0</code> disables a limit).
   Oversized body → 413; oversized batch → 400. See <code>UPGRADE.md</code></li>
+<li>Sentry: default <code>RALPH_SENTRY_LRS_TRACES_SAMPLE_RATE</code> and
+  <code>RALPH_SENTRY_CLI_TRACES_SAMPLE_RATE</code> are <code>0.1</code> (was <code>1.0</code>)</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3387,6 +3414,9 @@ and this project adheres to
   6.19–7.0.13, SERVER-121912)</li>
 <li>Auth: skip disabled Basic and OIDC backends so a Bearer token does not
   contact the IdP when only Basic is enabled</li>
+<li>Sentry: never send HTTP request bodies; strip query strings and
+  <code>Authorization</code> from events</li>
+<li>Logs: uvicorn access lines drop the query string (no <code>agent=</code> / <code>mbox</code>)</li>
 </ul>
 <h2 id="610_-_2026-12-08"><a href="https://github.com/openfun/ralph/compare/v6.0.1...v6.1.0">6.1.0</a> - 2026-12-08<a class="headerlink" href="#610_-_2026-12-08" title="Permanent link">&para;</a></h2>
 <h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>

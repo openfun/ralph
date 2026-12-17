@@ -844,6 +844,8 @@ for a seamless transition. 🚀
       
         
       
+        
+      
     
     
       
@@ -929,6 +931,27 @@ for a seamless transition. 🚀
   
   <span class="md-ellipsis">
     Sentry
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/personal-data/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Personal data
   </span>
   
 
@@ -1095,6 +1118,15 @@ for a seamless transition. 🚀
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased_sentry_and_access_logs_personal_data" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — Sentry and access logs (personal data)
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#unreleased_disabled_auth_backends_are_not_executed" class="md-nav__link">
@@ -1473,6 +1505,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_sentry_and_access_logs_personal_data" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — Sentry and access logs (personal data)
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_disabled_auth_backends_are_not_executed" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — Disabled auth backends are not executed
@@ -1743,6 +1784,18 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_sentry_and_access_logs_personal_data">Unreleased — Sentry and access logs (personal data)<a class="headerlink" href="#unreleased_sentry_and_access_logs_personal_data" title="Permanent link">&para;</a></h3>
+<p>Sentry no longer attaches HTTP request bodies
+(<code>max_request_body_size=never</code>). Query strings and <code>Authorization</code>
+headers are stripped from events. Default
+<code>RALPH_SENTRY_LRS_TRACES_SAMPLE_RATE</code> and
+<code>RALPH_SENTRY_CLI_TRACES_SAMPLE_RATE</code> are <strong>0.1</strong> (was 1.0). Set <code>1.0</code>
+to keep sending every trace.</p>
+<p>Uvicorn access logs omit the query string so <code>GET /xAPI/statements?agent=</code>
+does not record <code>mbox</code> values.</p>
+<p>The LRS HTTP API still has no statement DELETE. Operators erase stored
+statements in Elasticsearch, MongoDB, ClickHouse or the filesystem
+backend; see <code>docs/tutorials/lrs/personal-data.md</code>.</p>
 <h3 id="unreleased_disabled_auth_backends_are_not_executed">Unreleased — Disabled auth backends are not executed<a class="headerlink" href="#unreleased_disabled_auth_backends_are_not_executed" title="Permanent link">&para;</a></h3>
 <p><code>RALPH_RUNSERVER_AUTH_BACKENDS</code> now controls which verifiers run, not
 only which result is kept. A Bearer token on a Basic-only LRS no longer
