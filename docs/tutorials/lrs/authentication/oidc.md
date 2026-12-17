@@ -19,6 +19,11 @@ RALPH_RUNSERVER_AUTH_OIDC_CLIENT_SECRET=some_client_secret
 
 It is also strongly recommended to set the optional `RALPH_RUNSERVER_AUTH_OIDC_AUDIENCE` environment variable to the origin address of Ralph LRS itself (e.g. "http://localhost:8100") to enable verification that a given token was issued specifically for that Ralph LRS.
 
+Discovery and JWKS are cached for `RALPH_AUTH_OIDC_CACHE_TTL` seconds
+(default 60). An unknown JWT `kid` triggers a JWKS refetch. If the
+identity provider is down or returns 5xx, Ralph answers HTTP **503**.
+Invalid tokens remain **401**.
+
 ## Identity Providers
 
 OpenID Connect support is currently developed and tested against [Keycloak](https://www.keycloak.org/) but may work with other identity providers that implement the specification.

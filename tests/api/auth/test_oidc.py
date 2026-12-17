@@ -5,6 +5,8 @@ import json
 import jwt as pyjwt
 import pytest
 import responses
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
 from pydantic import TypeAdapter
 
@@ -27,6 +29,7 @@ from tests.fixtures.auth import (
     PUBLIC_KEY_ID,
     TOKEN_ISS,
     encode_jwt,
+    get_jwk,
     mock_oidc_user,
 )
 from tests.fixtures.backends import get_es_test_backend
@@ -122,7 +125,7 @@ async def test_api_auth_oidc_userinfo(  # noqa: PLR0913
                 "client_id": "client_1",
                 "sub": "my_user_1",
                 "scope": "statements/write",
-                "exp": 3600,
+                "exp": 9999999999,
                 "iat": 0,
             },
         ),
@@ -133,7 +136,7 @@ async def test_api_auth_oidc_userinfo(  # noqa: PLR0913
                 "iss": TOKEN_ISS,
                 "client_id": "client_2",
                 "scope": "statements/write",
-                "exp": 3600,
+                "exp": 9999999999,
                 "iat": 0,
             },
         ),
@@ -145,7 +148,7 @@ async def test_api_auth_oidc_userinfo(  # noqa: PLR0913
                 "client_id": "client_1",
                 "sub": "my_user_2",
                 "scope": "statements/write",
-                "exp": 3600,
+                "exp": 9999999999,
                 "iat": 0,
             },
         ),
@@ -375,9 +378,8 @@ async def test_api_auth_oidc_get_whoami_invalid_discovery(
         headers={"Authorization": f"Bearer {access_token}"},
     )
 
-    assert response.status_code == 401
-    assert response.headers["www-authenticate"] == "Bearer"
-    assert response.json() == {"detail": "Could not validate credentials"}
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Identity provider unavailable"}
 
 
 @pytest.mark.anyio
@@ -414,9 +416,8 @@ async def test_api_auth_oidc_get_whoami_invalid_keys(
         headers={"Authorization": f"Bearer {access_token}"},
     )
 
-    assert response.status_code == 401
-    assert response.headers["www-authenticate"] == "Bearer"
-    assert response.json() == {"detail": "Could not validate credentials"}
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Identity provider unavailable"}
 
 
 @pytest.mark.anyio
@@ -519,3 +520,119 @@ async def test_api_auth_oidc_rejects_untrusted_jwt_claims(client, monkeypatch, t
     )
     assert response.status_code == 401
     assert response.json() == {"detail": "Could not validate credentials"}
+
+
+@pytest.mark.anyio
+@responses.activate
+async def test_api_auth_oidc_refetches_jwks_on_unknown_kid(
+    client, monkeypatch, mock_discovery_response
+):
+    """A rotated signing key must be fetched even if JWKS were already cached."""
+    configure_env_for_mock_oidc_auth(monkeypatch, enable_oidc_client=False)
+    monkeypatch.setattr(
+        "ralph.api.auth.oidc.settings.RUNSERVER_AUTH_OIDC_CLIENT_ID",
+        None,
+    )
+    monkeypatch.setattr(
+        "ralph.api.auth.oidc.settings.RUNSERVER_AUTH_OIDC_CLIENT_SECRET",
+        None,
+    )
+    discover_provider.cache_clear()
+    get_public_keys.cache_clear()
+
+    from tests.fixtures import public_key as fixture_public_key
+
+    jwks_uri = mock_discovery_response["jwks_uri"]
+    responses.add(
+        responses.GET,
+        f"{ISSUER_URI}/.well-known/openid-configuration",
+        json=mock_discovery_response,
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        jwks_uri,
+        json={"keys": [get_jwk(fixture_public_key)]},
+        status=200,
+    )
+    token_a = encode_jwt(
+        claims={
+            "sub": "user_jwt",
+            "scope": "all",
+            "iss": ISSUER_URI,
+            "aud": AUDIENCE,
+            "iat": 0,
+            "exp": 9999999999,
+        },
+        algorithm="RS256",
+        headers={"kid": PUBLIC_KEY_ID},
+    )
+    first = await client.get("/whoami", headers={"Authorization": f"Bearer {token_a}"})
+    assert first.status_code == 200
+
+    rotated = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    rotated_kid = "rotated-key-id"
+    rotated_jwk = get_jwk(rotated.public_key())
+    rotated_jwk["kid"] = rotated_kid
+    responses.replace(
+        responses.GET,
+        jwks_uri,
+        json={"keys": [rotated_jwk]},
+        status=200,
+    )
+    token_b = pyjwt.encode(
+        {
+            "sub": "user_jwt",
+            "scope": "all",
+            "iss": ISSUER_URI,
+            "aud": AUDIENCE,
+            "iat": 0,
+            "exp": 9999999999,
+        },
+        rotated.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        ),
+        algorithm="RS256",
+        headers={"kid": rotated_kid},
+    )
+    second = await client.get("/whoami", headers={"Authorization": f"Bearer {token_b}"})
+    assert second.status_code == 200
+
+
+@responses.activate
+def test_api_auth_oidc_introspection_rejects_cached_expired_token(
+    mock_discovery_response, monkeypatch
+):
+    """A cached introspection result must not outlive the token exp claim."""
+    get_token_introspection.cache_clear()
+    times = iter([1_000.0, 5_000.0])
+    monkeypatch.setattr("ralph.api.auth.oidc._utcnow_ts", lambda: next(times))
+    responses.add(
+        responses.POST,
+        mock_discovery_response["introspection_endpoint"],
+        json={
+            "active": True,
+            "iss": TOKEN_ISS,
+            "client_id": "client_1",
+            "sub": "my_user_1",
+            "scope": "statements/write",
+            "exp": 2_000.0,
+            "iat": 0.0,
+        },
+        status=200,
+    )
+    first = get_token_introspection(
+        mock_discovery_response["introspection_endpoint"],
+        token="cached_token",
+        client_basic_auth_header="Basic aaaaa",
+    )
+    assert first.sub == "my_user_1"
+    with pytest.raises(HTTPException) as exc_info:
+        get_token_introspection(
+            mock_discovery_response["introspection_endpoint"],
+            token="cached_token",
+            client_basic_auth_header="Basic aaaaa",
+        )
+    assert exc_info.value.status_code == 401

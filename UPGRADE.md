@@ -4,6 +4,17 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — OIDC discovery, JWKS rotation, IdP errors
+
+OIDC discovery and JWKS are cached with `RALPH_AUTH_OIDC_CACHE_TTL`
+(default 60 s), not forever. An unknown JWT `kid` triggers a JWKS
+refetch so key rotation does not require a restart.
+
+When the identity provider is unreachable or returns 5xx, Ralph
+responds **503** (`Identity provider unavailable`) instead of 401.
+Invalid tokens remain **401**. Cached token introspection is rejected
+once `exp` is in the past.
+
 ### Unreleased — Basic auth cache and auth.json reload
 
 HTTP Basic no longer keeps the password in the in-memory cache key.

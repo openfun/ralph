@@ -243,6 +243,12 @@ jobs:
         auth:
           username: $DOCKER_HUB_USER
           password: $DOCKER_HUB_PASSWORD
+        environment:
+          # MongoDB 8.x exits on CircleCI Docker hosts (kernel 6.19–7.0.13,
+          # SERVER-121912 / GhostLock). Disabling glibc rseq turns off
+          # TCMalloc per-CPU caches so mongod can boot. Harmless on 5/6/7.
+          # https://discuss.circleci.com/t/54758
+          GLIBC_TUNABLES: glibc.pthread.rseq=1
       - image: << parameters.clickhouse-image >>
         auth:
           username: $DOCKER_HUB_USER
