@@ -11,3 +11,7 @@ Either one or both can be enabled for Ralph LRS using the environment variable `
 ```bash
 RALPH_RUNSERVER_AUTH_BACKENDS=basic,oidc
 ```
+
+Only enabled backends run. A Bearer token on a Basic-only LRS does not
+contact the identity provider; a Basic header on an OIDC-only LRS does
+not read `auth.json`.

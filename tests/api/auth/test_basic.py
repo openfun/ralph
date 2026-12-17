@@ -295,6 +295,20 @@ async def test_api_auth_basic_get_whoami_invalid_backend(fs, monkeypatch, client
     assert response.json() == {"detail": "Invalid authentication credentials"}
 
 
+@pytest.mark.anyio
+async def test_api_auth_basic_disabled_does_not_read_auth_file(fs, monkeypatch, client):
+    """With only OIDC enabled, a Basic header must not read auth.json."""
+    configure_env_for_mock_oidc_auth(monkeypatch, [AuthBackend.OIDC])
+    get_basic_auth_user.cache_clear()
+    credential_bytes = base64.b64encode(b"ralph:admin")
+    credentials = str(credential_bytes, "utf-8")
+    response = await client.get(
+        "/whoami", headers={"Authorization": f"Basic {credentials}"}
+    )
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid authentication credentials"}
+
+
 def test_api_auth_user_all_scope_includes_authority_write():
     """The `all` scope includes `authority/write` and `all/read`."""
     scopes = UserScopes(["all"])

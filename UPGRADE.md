@@ -4,6 +4,13 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — Disabled auth backends are not executed
+
+`RALPH_RUNSERVER_AUTH_BACKENDS` now controls which verifiers run, not
+only which result is kept. A Bearer token on a Basic-only LRS no longer
+contacts the identity provider (HTTP 401, not 503 if the IdP is down).
+A Basic header on an OIDC-only LRS no longer reads `auth.json`.
+
 ### Unreleased — OIDC discovery, JWKS rotation, IdP errors
 
 OIDC discovery and JWKS are cached with `RALPH_AUTH_OIDC_CACHE_TTL`

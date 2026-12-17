@@ -460,6 +460,30 @@ async def test_api_auth_oidc_get_whoami_invalid_backend(client, fs, monkeypatch)
     assert response.json() == {"detail": "Invalid authentication credentials"}
 
 
+@pytest.mark.anyio
+@responses.activate
+async def test_api_auth_oidc_disabled_does_not_call_idp(client, monkeypatch):
+    """With only Basic enabled, a Bearer token must not contact the IdP."""
+    configure_env_for_mock_oidc_auth(monkeypatch, [AuthBackend.BASIC])
+    discover_provider.cache_clear()
+    get_public_keys.cache_clear()
+    get_token_introspection.cache_clear()
+    get_user_info_data.cache_clear()
+    responses.add(
+        responses.GET,
+        f"{ISSUER_URI}/.well-known/openid-configuration",
+        json=None,
+        status=500,
+    )
+    response = await client.get(
+        "/whoami",
+        headers={"Authorization": "Bearer ignored.token"},
+    )
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid authentication credentials"}
+    assert len(responses.calls) == 0
+
+
 def _offline_jwt(drop=(), **overrides):
     """Return an RS256 JWT for the offline (no IdP client) OIDC path."""
     claims = {

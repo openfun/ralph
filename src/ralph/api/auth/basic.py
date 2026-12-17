@@ -18,7 +18,7 @@ from starlette.authentication import AuthenticationError
 
 import ralph.conf
 from ralph.api.auth.user import AuthenticatedUser
-from ralph.conf import settings
+from ralph.conf import AuthBackend, settings
 
 # Unused password used to avoid timing attacks, by comparing passwords supplied
 # with invalid credentials to something innocuous with the same method as if
@@ -158,6 +158,10 @@ def get_basic_auth_user(
     Raises:
         HTTPException
     """
+    if AuthBackend.BASIC not in settings.RUNSERVER_AUTH_BACKENDS:
+        logger.debug("Not using Basic auth. The Basic backend is disabled")
+        return None
+
     if not credentials:
         logger.debug("No credentials were found for Basic auth")
         return None
