@@ -1302,6 +1302,10 @@ for a seamless transition. 🚀
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nv">RALPH_RUNSERVER_AUTH_OIDC_CLIENT_SECRET</span><span class="o">=</span>some_client_secret
 </span></code></pre></div>
 <p>It is also strongly recommended to set the optional <code>RALPH_RUNSERVER_AUTH_OIDC_AUDIENCE</code> environment variable to the origin address of Ralph LRS itself (e.g. &ldquo;http://localhost:8100&rdquo;) to enable verification that a given token was issued specifically for that Ralph LRS.</p>
+<p>Discovery and JWKS are cached for <code>RALPH_AUTH_OIDC_CACHE_TTL</code> seconds
+(default 60). An unknown JWT <code>kid</code> triggers a JWKS refetch. If the
+identity provider is down or returns 5xx, Ralph answers HTTP <strong>503</strong>.
+Invalid tokens remain <strong>401</strong>.</p>
 <h2 id="identity_providers">Identity Providers<a class="headerlink" href="#identity_providers" title="Permanent link">&para;</a></h2>
 <p>OpenID Connect support is currently developed and tested against <a href="https://www.keycloak.org/">Keycloak</a> but may work with other identity providers that implement the specification.</p>
 <h2 id="an_example_with_keycloak">An example with Keycloak<a class="headerlink" href="#an_example_with_keycloak" title="Permanent link">&para;</a></h2>

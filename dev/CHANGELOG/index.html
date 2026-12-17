@@ -3379,6 +3379,12 @@ and this project adheres to
   target so another tenant cannot reuse an Elasticsearch point in time</li>
 <li>Auth: reload Basic <code>auth.json</code> when its mtime changes; TTLCache
   keys HMAC the password instead of storing it in plaintext</li>
+<li>Auth: OIDC discovery and JWKS use <code>RALPH_AUTH_OIDC_CACHE_TTL</code> and
+  refetch JWKS on an unknown <code>kid</code>; an unreachable IdP returns 503;
+  cached introspection respects token <code>exp</code></li>
+<li>CI: set <code>GLIBC_TUNABLES=glibc.pthread.rseq=1</code> on the MongoDB service
+  so <code>test-mongo-8</code> can start on CircleCI Docker hosts (kernel
+  6.19–7.0.13, SERVER-121912)</li>
 </ul>
 <h2 id="610_-_2026-12-08"><a href="https://github.com/openfun/ralph/compare/v6.0.1...v6.1.0">6.1.0</a> - 2026-12-08<a class="headerlink" href="#610_-_2026-12-08" title="Permanent link">&para;</a></h2>
 <h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
