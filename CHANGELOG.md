@@ -34,6 +34,8 @@ and this project adheres to
   (`ORDER BY event_id`). Concurrent PUT is not 409 — see `UPGRADE.md`
 - Docs: LRS personal-data page (telemetry redaction and stored-statement
   erasure; the HTTP API still has no DELETE)
+- Docs: GitHub-visible OpenAPI link on the LRS HTTP server page (MkDocs
+  still renders the OAD widget on the published site)
 
 ### Changed
 
@@ -67,6 +69,8 @@ and this project adheres to
 - Sentry: never send HTTP request bodies; strip query strings and
   ``Authorization`` from events
 - Logs: uvicorn access lines drop the query string (no ``agent=`` / ``mbox``)
+- Auth: run OIDC IdP HTTP in a worker thread so async LRS routes are not
+  blocked by blocking ``requests``
 
 ## [6.1.0] - 2026-12-08
 

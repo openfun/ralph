@@ -22,7 +22,8 @@ It is also strongly recommended to set the optional `RALPH_RUNSERVER_AUTH_OIDC_A
 Discovery and JWKS are cached for `RALPH_AUTH_OIDC_CACHE_TTL` seconds
 (default 60). An unknown JWT `kid` triggers a JWKS refetch. If the
 identity provider is down or returns 5xx, Ralph answers HTTP **503**.
-Invalid tokens remain **401**.
+Invalid tokens remain **401**. IdP HTTP runs in a worker thread so
+async LRS routes are not blocked.
 
 ## Identity Providers
 

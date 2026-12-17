@@ -14,6 +14,7 @@ from ralph.api.auth.oidc import (
     TokenIntrospection,
     UserInfo,
     discover_provider,
+    get_oidc_user,
     get_public_keys,
     get_token_introspection,
     get_user_info,
@@ -660,3 +661,40 @@ def test_api_auth_oidc_introspection_rejects_cached_expired_token(
             client_basic_auth_header="Basic aaaaa",
         )
     assert exc_info.value.status_code == 401
+
+
+def test_api_auth_oidc_get_oidc_user_is_async():
+    """OIDC auth must be async so IdP HTTP does not block the event loop (M12)."""
+    import inspect
+
+    assert inspect.iscoroutinefunction(get_oidc_user)
+
+
+@pytest.mark.anyio
+@responses.activate
+async def test_api_auth_oidc_idp_http_runs_off_event_loop(monkeypatch):
+    """IdP ``requests`` calls must not run on the asyncio event-loop thread."""
+    import threading
+
+    import requests
+
+    configure_env_for_mock_oidc_auth(monkeypatch)
+    token = mock_oidc_user(scopes=["all"])
+    loop_ident = threading.get_ident()
+    http_idents = []
+
+    def _spy(orig):
+        def wrapped(*args, **kwargs):
+            http_idents.append(threading.get_ident())
+            return orig(*args, **kwargs)
+
+        return wrapped
+
+    monkeypatch.setattr("ralph.api.auth.oidc.requests.get", _spy(requests.get))
+    monkeypatch.setattr("ralph.api.auth.oidc.requests.post", _spy(requests.post))
+
+    user = await get_oidc_user(f"Bearer {token}")
+    assert user is not None
+    assert str(user.agent.openid).endswith("/123|oidc")
+    assert http_idents
+    assert loop_ident not in http_idents

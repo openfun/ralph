@@ -14,6 +14,7 @@ from fastapi.security import HTTPBearer, OpenIdConnect
 from jwt import PyJWKSet
 from jwt.exceptions import InvalidTokenError, PyJWKError
 from pydantic import AnyUrl, BaseModel, ConfigDict
+from starlette.concurrency import run_in_threadpool
 from typing_extensions import Annotated
 
 from ralph.api.auth.user import AuthenticatedUser, Scope, UserScopes
@@ -404,33 +405,8 @@ def _can_query_user_info(provider_config: dict) -> bool:
     )
 
 
-def get_oidc_user(
-    auth_header: Annotated[Optional[HTTPBearer], Depends(oauth2_scheme)],
-) -> AuthenticatedUser:
-    """Decode and validate OpenId Connect ID token against issuer in config.
-
-    Args:
-        auth_header (str): Authentication header containing the Base64 encoded
-            OIDC Token. This is invoked behind the scenes by Depends.
-        security_scopes (SecurityScopes): Scopes required to access the endpoint.
-
-    Return:
-        AuthenticatedUser (AuthenticatedUser)
-
-    Raises:
-        HTTPException
-    """
-    if AuthBackend.OIDC not in settings.RUNSERVER_AUTH_BACKENDS:
-        logger.debug("Not using OIDC auth. The OIDC backend is disabled")
-        return None
-
-    if auth_header is None or "bearer" not in auth_header.lower():
-        logger.debug(
-            "Not using OIDC auth. The OpenID Connect authentication mode requires a "
-            "Bearer token"
-        )
-        return None
-
+def _authenticate_oidc_user(auth_header: str) -> AuthenticatedUser:
+    """Talk to the IdP (blocking ``requests``). Called from a worker thread."""
     access_token = auth_header.split(" ")[-1]
     provider_config = discover_provider(settings.RUNSERVER_AUTH_OIDC_ISSUER_URI)
 
@@ -482,3 +458,36 @@ def get_oidc_user(
         return make_authenticated_oidc_user(
             user_info=user_info, iss=token_info.iss, scope=token_info.scope
         )
+
+
+async def get_oidc_user(
+    auth_header: Annotated[Optional[HTTPBearer], Depends(oauth2_scheme)],
+) -> AuthenticatedUser:
+    """Decode and validate OpenId Connect ID token against issuer in config.
+
+    IdP HTTP uses blocking ``requests``; run it in a worker thread so async
+    LRS routes are not stalled on the event loop.
+
+    Args:
+        auth_header (str): Authentication header containing the Base64 encoded
+            OIDC Token. This is invoked behind the scenes by Depends.
+        security_scopes (SecurityScopes): Scopes required to access the endpoint.
+
+    Return:
+        AuthenticatedUser (AuthenticatedUser)
+
+    Raises:
+        HTTPException
+    """
+    if AuthBackend.OIDC not in settings.RUNSERVER_AUTH_BACKENDS:
+        logger.debug("Not using OIDC auth. The OIDC backend is disabled")
+        return None
+
+    if auth_header is None or "bearer" not in auth_header.lower():
+        logger.debug(
+            "Not using OIDC auth. The OpenID Connect authentication mode requires a "
+            "Bearer token"
+        )
+        return None
+
+    return await run_in_threadpool(_authenticate_oidc_user, auth_header)
