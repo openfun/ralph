@@ -58,6 +58,8 @@ and this project adheres to
 - CI: set ``GLIBC_TUNABLES=glibc.pthread.rseq=1`` on the MongoDB service
   so ``test-mongo-8`` can start on CircleCI Docker hosts (kernel
   6.19–7.0.13, SERVER-121912)
+- Auth: skip disabled Basic and OIDC backends so a Bearer token does not
+  contact the IdP when only Basic is enabled
 
 ## [6.1.0] - 2026-12-08
 
