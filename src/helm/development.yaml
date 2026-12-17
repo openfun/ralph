@@ -17,6 +17,9 @@ loggingConfig:
     access:
       "()": uvicorn.logging.AccessFormatter
       fmt: '%(levelprefix)s %(client_addr)s - "%(request_line)s" %(status_code)s'
+  filters:
+    drop_query_string:
+      "()": ralph.logger.DropQueryStringFilter
   handlers:
     default:
       formatter: default
@@ -26,6 +29,8 @@ loggingConfig:
       formatter: access
       class: logging.StreamHandler
       stream: ext://sys.stdout
+      filters:
+        - drop_query_string
   loggers:
     uvicorn:
       handlers:

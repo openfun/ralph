@@ -63,6 +63,7 @@ nav:
                 - tutorials/lrs/forwarding.md
                 - tutorials/lrs/partial-success.md
                 - tutorials/lrs/sentry.md
+                - tutorials/lrs/personal-data.md
         - Ralph Library Guide: tutorials/library.md
         - Ralph Helm chart: tutorials/helm.md
         - Development Guide: tutorials/development_guide.md

@@ -233,12 +233,18 @@ class Settings(BaseSettings):
                 "format": "%(asctime)-23s %(levelname)-8s %(name)-8s %(message)s"
             },
         },
+        "filters": {
+            "drop_query_string": {
+                "()": "ralph.logger.DropQueryStringFilter",
+            },
+        },
         "handlers": {
             "console": {
                 "class": "logging.StreamHandler",
                 "level": "INFO",
                 "stream": "ext://sys.stderr",
                 "formatter": "ralph",
+                "filters": ["drop_query_string"],
             },
         },
         "loggers": {
@@ -286,10 +292,10 @@ class Settings(BaseSettings):
     LRS_MONGO_UNIQUE_STATEMENT_IDS: bool = False
     LRS_CLICKHOUSE_UNIQUE_EVENT_IDS: bool = False
     LRS_ELASTICSEARCH_VALIDATE_KEYS: bool = True
-    SENTRY_CLI_TRACES_SAMPLE_RATE: float = 1.0
+    SENTRY_CLI_TRACES_SAMPLE_RATE: float = 0.1
     SENTRY_DSN: Optional[str] = None
     SENTRY_IGNORE_HEALTH_CHECKS: bool = False
-    SENTRY_LRS_TRACES_SAMPLE_RATE: float = 1.0
+    SENTRY_LRS_TRACES_SAMPLE_RATE: float = 0.1
     XAPI_FORWARDINGS: List[XapiForwardingConfigurationSettings] = []
 
     @property

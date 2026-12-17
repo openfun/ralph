@@ -4,6 +4,22 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — Sentry and access logs (personal data)
+
+Sentry no longer attaches HTTP request bodies
+(`max_request_body_size=never`). Query strings and `Authorization`
+headers are stripped from events. Default
+`RALPH_SENTRY_LRS_TRACES_SAMPLE_RATE` and
+`RALPH_SENTRY_CLI_TRACES_SAMPLE_RATE` are **0.1** (was 1.0). Set `1.0`
+to keep sending every trace.
+
+Uvicorn access logs omit the query string so `GET /xAPI/statements?agent=`
+does not record `mbox` values.
+
+The LRS HTTP API still has no statement DELETE. Operators erase stored
+statements in Elasticsearch, MongoDB, ClickHouse or the filesystem
+backend; see `docs/tutorials/lrs/personal-data.md`.
+
 ### Unreleased — Disabled auth backends are not executed
 
 `RALPH_RUNSERVER_AUTH_BACKENDS` now controls which verifiers run, not

@@ -32,6 +32,8 @@ and this project adheres to
   `RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS` (default `false`). When true,
   LRS GET uses `SELECT … FINAL`; use a `ReplacingMergeTree` table
   (`ORDER BY event_id`). Concurrent PUT is not 409 — see `UPGRADE.md`
+- Docs: LRS personal-data page (telemetry redaction and stored-statement
+  erasure; the HTTP API still has no DELETE)
 
 ### Changed
 
@@ -39,6 +41,8 @@ and this project adheres to
   statements (`RALPH_RUNSERVER_MAX_REQUEST_BODY_BYTES`,
   `RALPH_RUNSERVER_MAX_STATEMENTS_PER_POST`; `0` disables a limit).
   Oversized body → 413; oversized batch → 400. See `UPGRADE.md`
+- Sentry: default ``RALPH_SENTRY_LRS_TRACES_SAMPLE_RATE`` and
+  ``RALPH_SENTRY_CLI_TRACES_SAMPLE_RATE`` are ``0.1`` (was ``1.0``)
 
 ### Fixed
 
@@ -60,6 +64,9 @@ and this project adheres to
   6.19–7.0.13, SERVER-121912)
 - Auth: skip disabled Basic and OIDC backends so a Bearer token does not
   contact the IdP when only Basic is enabled
+- Sentry: never send HTTP request bodies; strip query strings and
+  ``Authorization`` from events
+- Logs: uvicorn access lines drop the query string (no ``agent=`` / ``mbox``)
 
 ## [6.1.0] - 2026-12-08
 

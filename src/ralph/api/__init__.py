@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 from functools import lru_cache
 from inspect import isawaitable
 from typing import Any, Dict, List, Union
-from urllib.parse import urlparse
 
 import sentry_sdk
 from fastapi import Depends, FastAPI
@@ -12,8 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import ralph.conf
 from ralph.conf import settings
+from ralph.sentry import filter_sentry_transaction, sentry_init_kwargs
 
-from .. import __version__
 from .auth import get_authenticated_user
 from .auth.user import AuthenticatedUser
 from .routers import health, statements
@@ -25,24 +24,22 @@ def get_health_check_routes() -> List:
     return [route.path for route in health.router.routes]
 
 
-def filter_transactions(event: Dict, hint) -> Union[Dict, None]:  # noqa: ARG001
-    """Filter transactions for Sentry."""
-    url = urlparse(event["request"]["url"])
+def filter_transactions(event: Dict, hint) -> Union[Dict, None]:
+    """Scrub PII and optionally drop health-check traces."""
+    return filter_sentry_transaction(
+        event,
+        hint,
+        ignore_health=ralph.conf.settings.SENTRY_IGNORE_HEALTH_CHECKS,
+        health_paths=get_health_check_routes(),
+    )
 
-    if settings.SENTRY_IGNORE_HEALTH_CHECKS and url.path in get_health_check_routes():
-        return None
 
-    return event
-
-
-if settings.SENTRY_DSN is not None:
+if ralph.conf.settings.SENTRY_DSN is not None:
     sentry_sdk.init(
-        dsn=settings.SENTRY_DSN,
-        traces_sample_rate=settings.SENTRY_LRS_TRACES_SAMPLE_RATE,
-        release=__version__,
-        environment=settings.EXECUTION_ENVIRONMENT,
-        max_breadcrumbs=50,
-        before_send_transaction=filter_transactions,
+        **sentry_init_kwargs(
+            traces_sample_rate=ralph.conf.settings.SENTRY_LRS_TRACES_SAMPLE_RATE,
+            before_send_transaction=filter_transactions,
+        )
     )
 
 
