@@ -1212,6 +1212,9 @@ for a seamless transition. 🚀
 <p>Either one or both can be enabled for Ralph LRS using the environment variable <code>RALPH_RUNSERVER_AUTH_BACKENDS</code>:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">RALPH_RUNSERVER_AUTH_BACKENDS</span><span class="o">=</span>basic,oidc
 </span></code></pre></div>
+<p>Only enabled backends run. A Bearer token on a Basic-only LRS does not
+contact the identity provider; a Basic header on an OIDC-only LRS does
+not read <code>auth.json</code>.</p>
 
 
 
