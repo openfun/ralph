@@ -4,6 +4,13 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — OIDC IdP HTTP does not block the event loop
+
+OpenID Connect discovery, JWKS, introspection and `/userinfo` still use
+the blocking `requests` library, but Ralph runs them in a worker thread
+so async LRS routes stay responsive while the IdP is slow. HTTP status
+mapping is unchanged (401 vs 503).
+
 ### Unreleased — Sentry and access logs (personal data)
 
 Sentry no longer attaches HTTP request bodies
