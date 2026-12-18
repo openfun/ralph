@@ -3384,6 +3384,8 @@ and this project adheres to
   (<code>ORDER BY event_id</code>). Concurrent PUT is not 409 — see <code>UPGRADE.md</code></li>
 <li>Docs: LRS personal-data page (telemetry redaction and stored-statement
   erasure; the HTTP API still has no DELETE)</li>
+<li>Docs: GitHub-visible OpenAPI link on the LRS HTTP server page (MkDocs
+  still renders the OAD widget on the published site)</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3417,6 +3419,8 @@ and this project adheres to
 <li>Sentry: never send HTTP request bodies; strip query strings and
   <code>Authorization</code> from events</li>
 <li>Logs: uvicorn access lines drop the query string (no <code>agent=</code> / <code>mbox</code>)</li>
+<li>Auth: run OIDC IdP HTTP in a worker thread so async LRS routes are not
+  blocked by blocking <code>requests</code></li>
 </ul>
 <h2 id="610_-_2026-12-08"><a href="https://github.com/openfun/ralph/compare/v6.0.1...v6.1.0">6.1.0</a> - 2026-12-08<a class="headerlink" href="#610_-_2026-12-08" title="Permanent link">&para;</a></h2>
 <h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>

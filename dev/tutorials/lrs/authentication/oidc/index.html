@@ -1328,7 +1328,8 @@ for a seamless transition. 🚀
 <p>Discovery and JWKS are cached for <code>RALPH_AUTH_OIDC_CACHE_TTL</code> seconds
 (default 60). An unknown JWT <code>kid</code> triggers a JWKS refetch. If the
 identity provider is down or returns 5xx, Ralph answers HTTP <strong>503</strong>.
-Invalid tokens remain <strong>401</strong>.</p>
+Invalid tokens remain <strong>401</strong>. IdP HTTP runs in a worker thread so
+async LRS routes are not blocked.</p>
 <h2 id="identity_providers">Identity Providers<a class="headerlink" href="#identity_providers" title="Permanent link">&para;</a></h2>
 <p>OpenID Connect support is currently developed and tested against <a href="https://www.keycloak.org/">Keycloak</a> but may work with other identity providers that implement the specification.</p>
 <h2 id="an_example_with_keycloak">An example with Keycloak<a class="headerlink" href="#an_example_with_keycloak" title="Permanent link">&para;</a></h2>
