@@ -8,6 +8,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Compose, Makefile, LRS backend tutorial examples, and Helm
+  `data-lake.yml` default to Elasticsearch `8.19.26`, MongoDB `8.0.38`,
+  and ClickHouse `26.8.57.3-alpine`. CircleCI `test` jobs stay on
+  `elasticsearch:8.8.1` / `mongo:5.0.9` / ClickHouse `23.1` until those
+  images are dropped. Elasticsearch 9 is not the Compose default.
+  See `UPGRADE.md`.
+
 ## [6.2.0] - 2026-12-21
 
 ### Added
