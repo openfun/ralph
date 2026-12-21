@@ -3392,6 +3392,10 @@ and this project adheres to
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
+<li>API: <code>RALPH_LRS_RESTRICT_BY_AUTHORITY</code> and
+  <code>RALPH_LRS_RESTRICT_BY_SCOPES</code> default to <code>true</code> (Helm
+  <code>restrictByAuthority</code> / <code>restrictByScope</code> too). Set both to <code>false</code> to
+  keep an open LRS. See <code>UPGRADE.md</code></li>
 <li>API: cap POST/PUT statement bodies at 16 MiB and POST batches at 10 000
   statements (<code>RALPH_RUNSERVER_MAX_REQUEST_BODY_BYTES</code>,
   <code>RALPH_RUNSERVER_MAX_STATEMENTS_PER_POST</code>; <code>0</code> disables a limit).

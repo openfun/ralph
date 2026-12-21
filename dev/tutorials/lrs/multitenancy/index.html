@@ -1321,10 +1321,14 @@ for a seamless transition. 🚀
 
 
 <h1 id="multitenancy">Multitenancy<a class="headerlink" href="#multitenancy" title="Permanent link">&para;</a></h1>
-<p>By default, all authenticated users have full read and write access to the server. Ralph LRS implements the specified <a href="https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Data.md#249-authority">Authority mechanism</a> to restrict behavior.</p>
+<p>By default, Ralph LRS restricts statement access by <strong>authority</strong> and
+<strong>scopes</strong>. Users need matching scopes in <code>auth.json</code>; GET is limited to
+the caller&rsquo;s own statements unless they have <code>statements/read</code> or <code>all</code>.
+Set both flags to <code>False</code> for an open LRS (any authenticated user, all
+statements). Ralph implements the specified <a href="https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Data.md#249-authority">Authority mechanism</a>.</p>
 <h2 id="filtering_results_by_authority_multitenancy">Filtering results by authority (multitenancy)<a class="headerlink" href="#filtering_results_by_authority_multitenancy" title="Permanent link">&para;</a></h2>
-<p>In Ralph LRS, all incoming statements are assigned an <code>authority</code> (or ownership) derived from the user that makes the request. You may restrict read access to users &ldquo;own&rdquo; statements (thus enabling multitenancy) by setting the following environment variable:</p>
-<div class="language-bash highlight"><span class="filename">.env</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">RALPH_LRS_RESTRICT_BY_AUTHORITY</span><span class="o">=</span>True<span class="w"> </span><span class="c1"># Default: False</span>
+<p>In Ralph LRS, all incoming statements are assigned an <code>authority</code> (or ownership) derived from the user that makes the request. Restricting read access to a user&rsquo;s own statements (multitenancy) is <strong>on by default</strong>:</p>
+<div class="language-bash highlight"><span class="filename">.env</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">RALPH_LRS_RESTRICT_BY_AUTHORITY</span><span class="o">=</span>True<span class="w"> </span><span class="c1"># Default: True</span>
 </span></code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
@@ -1337,7 +1341,7 @@ for a seamless transition. 🚀
 <h3 id="scopes">Scopes<a class="headerlink" href="#scopes" title="Permanent link">&para;</a></h3>
 <p>In Ralph, users are assigned scopes which may be used to restrict endpoint access or
 functionalities. You may enable this option by setting the following environment variable:</p>
-<div class="language-bash highlight"><span class="filename">.env</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">RALPH_LRS_RESTRICT_BY_SCOPES</span><span class="o">=</span>True<span class="w"> </span><span class="c1"># Default: False</span>
+<div class="language-bash highlight"><span class="filename">.env</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">RALPH_LRS_RESTRICT_BY_SCOPES</span><span class="o">=</span>True<span class="w"> </span><span class="c1"># Default: True</span>
 </span></code></pre></div>
 <p>Valid scopes are a slight variation on those proposed by the
 <a href="https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Communication.md#details-15">xAPI specification</a>:</p>
