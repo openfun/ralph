@@ -172,7 +172,7 @@ async def test_api_statements_get_mine(
 
     username_1 = "jane"
     password_1 = "janepwd"
-    scopes = []
+    scopes = ["statements/read/mine"]
 
     credentials_1_bis = mock_basic_auth_user(
         fs, username_1, password_1, scopes, agent_1_bis
@@ -197,7 +197,22 @@ async def test_api_statements_get_mine(
     ]
     insert_statements_and_monkeypatch_backend(statements)
 
-    # No restriction on "mine" (implicit) : Return all statements
+    # Default restrict-by-scopes: ``statements/read/mine`` implies mine=True
+    response = await client.get(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {credentials_1_bis}"},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"statements": [statements[0]]}
+
+    # Opt-out: unrestricted GET still returns every statement
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.settings.LRS_RESTRICT_BY_AUTHORITY", False
+    )
+    monkeypatch.setattr(
+        "ralph.api.routers.statements.settings.LRS_RESTRICT_BY_SCOPES", False
+    )
+    monkeypatch.setattr("ralph.api.auth.basic.settings.LRS_RESTRICT_BY_SCOPES", False)
     response = await client.get(
         "/xAPI/statements/",
         headers={"Authorization": f"Basic {credentials_1_bis}"},
@@ -205,7 +220,6 @@ async def test_api_statements_get_mine(
     assert response.status_code == 200
     assert response.json() == {"statements": [statements[1], statements[0]]}
 
-    # No restriction on "mine" (explicit) : Return all statements
     response = await client.get(
         "/xAPI/statements/?mine=False",
         headers={"Authorization": f"Basic {credentials_1_bis}"},
@@ -259,6 +273,18 @@ async def test_api_statements_get_mine(
 
 
 @pytest.mark.anyio
+async def test_api_statements_get_empty_scopes_unauthorized(client, fs):
+    """With restrict-by-scopes, a user without scopes cannot GET statements."""
+    credentials = mock_basic_auth_user(fs, scopes=[])
+    get_basic_auth_user.cache_clear()
+    response = await client.get(
+        "/xAPI/statements/",
+        headers={"Authorization": f"Basic {credentials}"},
+    )
+    assert response.status_code == 401
+
+
+@pytest.mark.anyio
 async def test_api_statements_get(
     client, insert_statements_and_monkeypatch_backend, basic_auth_credentials
 ):
@@ -295,7 +321,7 @@ async def test_api_statements_get_from_target(
     # Create one user with a specific target
     username = "jane"
     password = "janepwd"
-    scopes = []
+    scopes = ["all"]
     target = "custom_target"
     agent = mock_agent("account", 1, home_page_id=1)
 

@@ -174,7 +174,7 @@ async def test_api_statements_post_single_statement_to_target(  # noqa: PLR0913
     # Create one user with a specific target
     username = "jane"
     password = "janepwd"
-    scopes = []
+    scopes = ["statements/read/mine", "statements/write"]
     target = "custom_target"
     agent = mock_agent("account", 1, home_page_id=1)
 
@@ -995,8 +995,8 @@ async def test_api_statements_post_scopes(  # noqa: PLR0913
     "scopes,can_set_authority",
     [
         (["all"], True),
-        (["statements/write"], False),
-        (["authority/write", "statements/write"], True),
+        (["statements/write", "statements/read"], False),
+        (["authority/write", "statements/write", "statements/read"], True),
     ],
 )
 async def test_api_statements_post_set_authority(  # noqa: PLR0913

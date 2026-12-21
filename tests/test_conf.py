@@ -1,6 +1,7 @@
 """Tests for Ralph's configuration loading."""
 
 from importlib import reload
+from pathlib import Path
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
@@ -111,6 +112,21 @@ def test_conf_core_settings_should_impact_settings_defaults(monkeypatch):
     assert str(conf.settings.AUTH_FILE) == "/foo/auth.json"
 
 
+def test_conf_restrict_defaults_are_enabled():
+    """LRS restrict-by-authority and restrict-by-scopes default to True (audit A2)."""
+    assert Settings.model_fields["LRS_RESTRICT_BY_AUTHORITY"].default is True
+    assert Settings.model_fields["LRS_RESTRICT_BY_SCOPES"].default is True
+
+
+def test_conf_env_dist_restrict_defaults_are_enabled():
+    """.env.dist must ship the secure restrict defaults."""
+    env_dist = (Path(__file__).resolve().parents[1] / ".env.dist").read_text(
+        encoding="utf-8"
+    )
+    assert "RALPH_LRS_RESTRICT_BY_AUTHORITY=True" in env_dist
+    assert "RALPH_LRS_RESTRICT_BY_SCOPES=True" in env_dist
+
+
 def test_conf_forbidden_scopes_without_authority(monkeypatch):
     """Test that using RESTRICT_BY_SCOPES without RESTRICT_BY_AUTHORITY raises an
     error."""
@@ -131,6 +147,7 @@ def test_conf_forbidden_scopes_without_authority(monkeypatch):
 def test_conf_typo_restrict_by_scope_env_is_ignored(monkeypatch):
     """The misspelled RALPH_LRS_RESTRICT_BY_SCOPE env var must not enable scopes."""
     monkeypatch.setenv("RALPH_LRS_RESTRICT_BY_AUTHORITY", "True")
+    monkeypatch.setenv("RALPH_LRS_RESTRICT_BY_SCOPES", "False")
     monkeypatch.setenv("RALPH_LRS_RESTRICT_BY_SCOPE", "True")
     settings = Settings()
     assert settings.LRS_RESTRICT_BY_SCOPES is False

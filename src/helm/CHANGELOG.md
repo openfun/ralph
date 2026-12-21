@@ -12,6 +12,8 @@ and this project adheres to
 ### Changed
 
 - Access logs drop query strings (`ralph.logger.DropQueryStringFilter`)
+- Default `lrs.auth.restrictByAuthority` and `restrictByScope` to
+  `true` (set `false` to keep an open LRS)
 
 ## [0.6.2] - 2026-12-08
 

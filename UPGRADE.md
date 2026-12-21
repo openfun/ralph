@@ -4,6 +4,27 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — LRS restrict-by-authority and restrict-by-scopes default on
+
+`RALPH_LRS_RESTRICT_BY_AUTHORITY` and `RALPH_LRS_RESTRICT_BY_SCOPES`
+default to **True** (Helm `lrs.auth.restrictByAuthority` /
+`restrictByScope` too). Authenticated users without matching scopes get
+**401** on statement POST/PUT/GET. Users with only
+`statements/read/mine` only see their own statements. Users with
+`statements/read` or `all` still see every statement on GET.
+
+To keep the previous open LRS (any authenticated user, all statements):
+
+```bash
+RALPH_LRS_RESTRICT_BY_AUTHORITY=False
+RALPH_LRS_RESTRICT_BY_SCOPES=False
+```
+
+Helm: `lrs.auth.restrictByAuthority: false` and
+`restrictByScope: false`. `auth.json` users need real xAPI scopes
+(`statements/write`, `statements/read` or `statements/read/mine`, or
+`all`). Empty `scopes: []` is no longer enough to call the LRS HTTP API.
+
 ### Unreleased — LRS read indexes and Elasticsearch mappings
 
 The LRS backends now create read indexes on first use:

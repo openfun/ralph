@@ -285,8 +285,8 @@ class Settings(BaseSettings):
             ["https://my-allowed-origin.com", "https://my-other-allowed-origin.com"]
         ],
     )
-    LRS_RESTRICT_BY_AUTHORITY: bool = False
-    LRS_RESTRICT_BY_SCOPES: bool = False
+    LRS_RESTRICT_BY_AUTHORITY: bool = True
+    LRS_RESTRICT_BY_SCOPES: bool = True
     LRS_PAGINATION_KEY: Optional[SecretStr] = None
     LRS_PARTIAL_SUCCESS_DEFAULT: bool = False
     LRS_MONGO_UNIQUE_STATEMENT_IDS: bool = False
