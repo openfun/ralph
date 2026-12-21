@@ -1,0 +1,2530 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A learning events processor to feed your LRS">
+      
+      
+        <meta name="author" content="Open FUN (France Universite Numerique)">
+      
+      
+        <link rel="canonical" href="https://openfun.github.io/ralph/latest/UPGRADE/">
+      
+      
+        <link rel="prev" href="../contribute/">
+      
+      
+        <link rel="next" href="../CHANGELOG/">
+      
+      
+      <link rel="icon" href="../img/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.34">
+    
+    
+      
+        <title>Migration - Ralph</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.35f28582.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../css/mkdocsoad.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="pink" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#upgrade" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  <!-- the following line is displayed in the announcement bar -->
+<!-- keep length under 164 characters (less HTML tags) to fit on 1280px desktop window -->
+🌟 Big News! Ralph 6.2 is here. Don't forget to check out our
+<a href=https://github.com/openfun/ralph/blob/main/UPGRADE.md>migration guide</a>
+for a seamless transition. 🚀
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Ralph" class="md-header__button md-logo" aria-label="Ralph" data-md-component="logo">
+      
+  <img src="../img/ralph-white.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Ralph
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Migration
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/openfun/ralph/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    openfun/ralph
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+    
+  
+  Ralph
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../features/api/" class="md-tabs__link">
+          
+  
+    
+  
+  Features
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../tutorials/cli/" class="md-tabs__link">
+          
+  
+    
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../contribute/" class="md-tabs__link">
+        
+  
+    
+  
+  Contributing
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+    
+  
+  Migration
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../CHANGELOG/" class="md-tabs__link">
+          
+  
+    
+  
+  About the project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Ralph" class="md-nav__button md-logo" aria-label="Ralph" data-md-component="logo">
+      
+  <img src="../img/ralph-white.png" alt="logo">
+
+    </a>
+    Ralph
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/openfun/ralph/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    openfun/ralph
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ralph
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Features
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Features
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/api/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    LRS HTTP server
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/backends/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Backends for data storage
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/supported-data-sources/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Supported data sources
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../features/models/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Learning statements models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Tutorials
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/cli/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ralph CLI Guide
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorials/lrs/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Ralph LRS Guide
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Ralph LRS Guide
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/first-steps/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    First steps
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2_3" >
+        
+          
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorials/lrs/authentication/" class="md-nav__link ">
+              
+  
+  <span class="md-ellipsis">
+    Authentication
+  </span>
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2_3" id="__nav_3_2_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            Authentication
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/authentication/basic/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    HTTP Basic Authentication
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/authentication/oidc/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    OpenID Connect authentication
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/backends/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Backends
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/multitenancy/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Multitenancy
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2_6" id="__nav_3_2_6_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Additional configurations
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            Additional configurations
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/forwarding/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Forwarding to another LRS
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/partial-success/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Partial success on bulk POST (issue #622)
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/sentry/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Sentry
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/lrs/personal-data/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Personal data
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/library/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ralph Library Guide
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/helm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Ralph Helm chart
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/development_guide/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Development Guide
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contribute/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Contributing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Migration
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Migration
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#620_lrs_restrict-by-authority_and_restrict-by-scopes_default_on" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — LRS restrict-by-authority and restrict-by-scopes default on
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_lrs_read_indexes_and_elasticsearch_mappings" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — LRS read indexes and Elasticsearch mappings
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_oidc_idp_http_does_not_block_the_event_loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — OIDC IdP HTTP does not block the event loop
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_sentry_and_access_logs_personal_data" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — Sentry and access logs (personal data)
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_disabled_auth_backends_are_not_executed" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — Disabled auth backends are not executed
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_oidc_discovery_jwks_rotation_idp_errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — OIDC discovery, JWKS rotation, IdP errors
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_basic_auth_cache_and_authjson_reload" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — Basic auth cache and auth.json reload
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_get_pagination_cursor_bound_to_lrs_target" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — GET pagination cursor bound to LRS target
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_xapi_forwarding_after_successful_write" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — xAPI forwarding after successful write
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_postput_body_and_batch_size_limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — POST/PUT body and batch size limits
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_concurrent_putpost_of_the_same_statement_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — concurrent PUT/POST of the same statement id
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_optional_unique_mongodb_statement_ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — optional unique MongoDB statement ids
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_optional_unique_clickhouse_event_ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — optional unique ClickHouse event ids
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#610_pyjwt_lrs_targets_helm_probes_fs_append" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#601_helm_env_names_and_limit0" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.0.1 — Helm env names and limit=0
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#600_rename_ldp_stream_id_setting_issue_572" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.0.0 — Rename LDP STREAM_ID setting (issue #572)
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.0.0 — Rename LDP STREAM_ID setting (issue #572)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rename_ldp_default_stream_id_setting_issue_572" class="md-nav__link">
+    <span class="md-ellipsis">
+      Rename LDP DEFAULT_STREAM_ID setting (issue #572)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#510_partial_success_issue_622" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.1.0 — partial success (issue #622)
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.1.0 — partial success (issue #622)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#partialsuccess_issue_622" class="md-nav__link">
+    <span class="md-ellipsis">
+      partialSuccess (issue #622)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elasticsearch_per-statement_isolation_502-beta1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Elasticsearch per-statement isolation (5.0.2-beta1)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elasticsearch-compatible_dict_keys_510" class="md-nav__link">
+    <span class="md-ellipsis">
+      Elasticsearch-compatible dict keys (5.1.0)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4x_to_5y" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.x to 5.y
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.x to 5.y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_learning_events_models" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade learning events models
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3x_to_4y" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.x to 4.y
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.x to 4.y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_user_credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade user credentials
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_ralph_cli_usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade Ralph CLI usage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_history_syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade history syntax
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_ralph_library_usage_backends" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade Ralph library usage (backends)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_clickhouse_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade ClickHouse schema
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    About the project
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            About the project
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHANGELOG/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Changelog
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LICENSE/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    License
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#620_lrs_restrict-by-authority_and_restrict-by-scopes_default_on" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — LRS restrict-by-authority and restrict-by-scopes default on
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_lrs_read_indexes_and_elasticsearch_mappings" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — LRS read indexes and Elasticsearch mappings
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_oidc_idp_http_does_not_block_the_event_loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — OIDC IdP HTTP does not block the event loop
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_sentry_and_access_logs_personal_data" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — Sentry and access logs (personal data)
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_disabled_auth_backends_are_not_executed" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — Disabled auth backends are not executed
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_oidc_discovery_jwks_rotation_idp_errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — OIDC discovery, JWKS rotation, IdP errors
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_basic_auth_cache_and_authjson_reload" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — Basic auth cache and auth.json reload
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_get_pagination_cursor_bound_to_lrs_target" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — GET pagination cursor bound to LRS target
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_xapi_forwarding_after_successful_write" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — xAPI forwarding after successful write
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_postput_body_and_batch_size_limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — POST/PUT body and batch size limits
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_concurrent_putpost_of_the_same_statement_id" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — concurrent PUT/POST of the same statement id
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_optional_unique_mongodb_statement_ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — optional unique MongoDB statement ids
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#620_optional_unique_clickhouse_event_ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.0 — optional unique ClickHouse event ids
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#610_pyjwt_lrs_targets_helm_probes_fs_append" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#601_helm_env_names_and_limit0" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.0.1 — Helm env names and limit=0
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#600_rename_ldp_stream_id_setting_issue_572" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.0.0 — Rename LDP STREAM_ID setting (issue #572)
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6.0.0 — Rename LDP STREAM_ID setting (issue #572)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rename_ldp_default_stream_id_setting_issue_572" class="md-nav__link">
+    <span class="md-ellipsis">
+      Rename LDP DEFAULT_STREAM_ID setting (issue #572)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#510_partial_success_issue_622" class="md-nav__link">
+    <span class="md-ellipsis">
+      5.1.0 — partial success (issue #622)
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5.1.0 — partial success (issue #622)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#partialsuccess_issue_622" class="md-nav__link">
+    <span class="md-ellipsis">
+      partialSuccess (issue #622)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elasticsearch_per-statement_isolation_502-beta1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Elasticsearch per-statement isolation (5.0.2-beta1)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elasticsearch-compatible_dict_keys_510" class="md-nav__link">
+    <span class="md-ellipsis">
+      Elasticsearch-compatible dict keys (5.1.0)
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4x_to_5y" class="md-nav__link">
+    <span class="md-ellipsis">
+      4.x to 5.y
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4.x to 5.y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_learning_events_models" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade learning events models
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3x_to_4y" class="md-nav__link">
+    <span class="md-ellipsis">
+      3.x to 4.y
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.x to 4.y">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_user_credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade user credentials
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_ralph_cli_usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade Ralph CLI usage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_history_syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade history syntax
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_ralph_library_usage_backends" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade Ralph library usage (backends)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upgrade_clickhouse_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      Upgrade ClickHouse schema
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+  
+                  
+
+  
+  
+
+
+<h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
+<p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
+<p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="620_lrs_restrict-by-authority_and_restrict-by-scopes_default_on">6.2.0 — LRS restrict-by-authority and restrict-by-scopes default on<a class="headerlink" href="#620_lrs_restrict-by-authority_and_restrict-by-scopes_default_on" title="Permanent link">&para;</a></h3>
+<p><code>RALPH_LRS_RESTRICT_BY_AUTHORITY</code> and <code>RALPH_LRS_RESTRICT_BY_SCOPES</code>
+default to <strong>True</strong> (Helm <code>lrs.auth.restrictByAuthority</code> /
+<code>restrictByScope</code> too). Authenticated users without matching scopes get
+<strong>401</strong> on statement POST/PUT/GET. Users with only
+<code>statements/read/mine</code> only see their own statements. Users with
+<code>statements/read</code> or <code>all</code> still see every statement on GET.</p>
+<p>To keep the previous open LRS (any authenticated user, all statements):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">RALPH_LRS_RESTRICT_BY_AUTHORITY</span><span class="o">=</span>False
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">RALPH_LRS_RESTRICT_BY_SCOPES</span><span class="o">=</span>False
+</span></code></pre></div>
+<p>Helm: <code>lrs.auth.restrictByAuthority: false</code> and
+<code>restrictByScope: false</code>. <code>auth.json</code> users need real xAPI scopes
+(<code>statements/write</code>, <code>statements/read</code> or <code>statements/read/mine</code>, or
+<code>all</code>). Empty <code>scopes: []</code> is no longer enough to call the LRS HTTP API.</p>
+<h3 id="620_lrs_read_indexes_and_elasticsearch_mappings">6.2.0 — LRS read indexes and Elasticsearch mappings<a class="headerlink" href="#620_lrs_read_indexes_and_elasticsearch_mappings" title="Permanent link">&para;</a></h3>
+<p>The LRS backends now create read indexes on first use:</p>
+<ul>
+<li>MongoDB: non-unique <code>statement_id</code> on <code>_source.id</code> and
+  <code>statement_timestamp</code> on <code>(_source.timestamp, _id)</code>. The optional
+  unique <code>_source.id</code> flag (<code>RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS</code>) is
+  unchanged.</li>
+<li>ClickHouse: skip index <code>idx_event_id</code> (<code>bloom_filter</code>) on <code>event_id</code>.
+  New granules use it automatically. For rows already on disk, run
+  <code>ALTER TABLE … MATERIALIZE INDEX idx_event_id</code> once.</li>
+<li>Elasticsearch: on LRS write, Ralph creates the target index (if
+  missing) or updates mappings: <code>timestamp</code> as a date and <code>extensions</code>
+  as <code>flattened</code> so IRI keys cannot explode the mapping. Existing
+  indexes whose <code>extensions</code> field is already an <code>object</code> keep that
+  mapping; create a new index (or reindex) to apply flattened.</li>
+</ul>
+<p>CLI <code>ralph write -b es|mongo|clickhouse</code> is unchanged (data backends,
+not LRS).</p>
+<h3 id="620_oidc_idp_http_does_not_block_the_event_loop">6.2.0 — OIDC IdP HTTP does not block the event loop<a class="headerlink" href="#620_oidc_idp_http_does_not_block_the_event_loop" title="Permanent link">&para;</a></h3>
+<p>OpenID Connect discovery, JWKS, introspection and <code>/userinfo</code> still use
+the blocking <code>requests</code> library, but Ralph runs them in a worker thread
+so async LRS routes stay responsive while the IdP is slow. HTTP status
+mapping is unchanged (401 vs 503).</p>
+<h3 id="620_sentry_and_access_logs_personal_data">6.2.0 — Sentry and access logs (personal data)<a class="headerlink" href="#620_sentry_and_access_logs_personal_data" title="Permanent link">&para;</a></h3>
+<p>Sentry no longer attaches HTTP request bodies
+(<code>max_request_body_size=never</code>). Query strings and <code>Authorization</code>
+headers are stripped from events. Default
+<code>RALPH_SENTRY_LRS_TRACES_SAMPLE_RATE</code> and
+<code>RALPH_SENTRY_CLI_TRACES_SAMPLE_RATE</code> are <strong>0.1</strong> (was 1.0). Set <code>1.0</code>
+to keep sending every trace.</p>
+<p>Uvicorn access logs omit the query string so <code>GET /xAPI/statements?agent=</code>
+does not record <code>mbox</code> values.</p>
+<p>The LRS HTTP API still has no statement DELETE. Operators erase stored
+statements in Elasticsearch, MongoDB, ClickHouse or the filesystem
+backend; see <code>docs/tutorials/lrs/personal-data.md</code>.</p>
+<h3 id="620_disabled_auth_backends_are_not_executed">6.2.0 — Disabled auth backends are not executed<a class="headerlink" href="#620_disabled_auth_backends_are_not_executed" title="Permanent link">&para;</a></h3>
+<p><code>RALPH_RUNSERVER_AUTH_BACKENDS</code> now controls which verifiers run, not
+only which result is kept. A Bearer token on a Basic-only LRS no longer
+contacts the identity provider (HTTP 401, not 503 if the IdP is down).
+A Basic header on an OIDC-only LRS no longer reads <code>auth.json</code>.</p>
+<h3 id="620_oidc_discovery_jwks_rotation_idp_errors">6.2.0 — OIDC discovery, JWKS rotation, IdP errors<a class="headerlink" href="#620_oidc_discovery_jwks_rotation_idp_errors" title="Permanent link">&para;</a></h3>
+<p>OIDC discovery and JWKS are cached with <code>RALPH_AUTH_OIDC_CACHE_TTL</code>
+(default 60 s), not forever. An unknown JWT <code>kid</code> triggers a JWKS
+refetch so key rotation does not require a restart.</p>
+<p>When the identity provider is unreachable or returns 5xx, Ralph
+responds <strong>503</strong> (<code>Identity provider unavailable</code>) instead of 401.
+Invalid tokens remain <strong>401</strong>. Cached token introspection is rejected
+once <code>exp</code> is in the past.</p>
+<h3 id="620_basic_auth_cache_and_authjson_reload">6.2.0 — Basic auth cache and auth.json reload<a class="headerlink" href="#620_basic_auth_cache_and_authjson_reload" title="Permanent link">&para;</a></h3>
+<p>HTTP Basic no longer keeps the password in the in-memory cache key.
+<code>auth.json</code> is re-read when its modification time changes: adding or
+removing a user takes effect on the next request without restart and
+without waiting for <code>RALPH_AUTH_CACHE_TTL</code> (default 3600 s).</p>
+<h3 id="620_get_pagination_cursor_bound_to_lrs_target">6.2.0 — GET pagination cursor bound to LRS target<a class="headerlink" href="#620_get_pagination_cursor_bound_to_lrs_target" title="Permanent link">&para;</a></h3>
+<p><code>GET /xAPI/statements</code> <code>more</code> links now carry a signed <code>pit_id</code> bound to
+the user&rsquo;s store (<code>target</code>). Reusing another user&rsquo;s cursor, a raw
+Elasticsearch point-in-time id, or a tampered token returns HTTP <strong>400</strong>.
+In-flight <code>more</code> URLs from a previous version expire with the PIT
+keep-alive (default <code>1m</code>).</p>
+<p>Optional <code>RALPH_LRS_PAGINATION_KEY</code> shares the HMAC key across replicas.
+When unset, the key is derived from <code>AUTH_FILE</code>. Set the variable for
+OIDC-only deployments (no auth file) or if <code>auth.json</code> changes often.</p>
+<h3 id="620_xapi_forwarding_after_successful_write">6.2.0 — xAPI forwarding after successful write<a class="headerlink" href="#620_xapi_forwarding_after_successful_write" title="Permanent link">&para;</a></h3>
+<p>POST and PUT forward to configured LRS targets only after the statement
+is stored locally. HTTP 409, 500, and idempotent 204 (already stored,
+equivalent) do not forward. Partial-success POST forwards only the
+statements that were inserted.</p>
+<h3 id="620_postput_body_and_batch_size_limits">6.2.0 — POST/PUT body and batch size limits<a class="headerlink" href="#620_postput_body_and_batch_size_limits" title="Permanent link">&para;</a></h3>
+<p>LRS POST and PUT now reject oversized payloads:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th><code>0</code> means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RALPH_RUNSERVER_MAX_REQUEST_BODY_BYTES</code></td>
+<td>16777216 (16 MiB)</td>
+<td>unlimited</td>
+</tr>
+<tr>
+<td><code>RALPH_RUNSERVER_MAX_STATEMENTS_PER_POST</code></td>
+<td>10000</td>
+<td>unlimited</td>
+</tr>
+</tbody>
+</table>
+<p>Oversize body → HTTP <strong>413</strong>. POST array longer than the statement cap →
+HTTP <strong>400</strong>. PUT is always one statement; only the body cap applies.</p>
+<p>The defaults cover large bulk POSTs (up to 10 000 statements). Increase
+the values or set <code>0</code> for bigger lots. A reverse proxy
+<code>client_max_body_size</code> can sit in front of these limits.</p>
+<h3 id="620_concurrent_putpost_of_the_same_statement_id">6.2.0 — concurrent PUT/POST of the same statement id<a class="headerlink" href="#620_concurrent_putpost_of_the_same_statement_id" title="Permanent link">&para;</a></h3>
+<p>LRS POST and PUT now write with Elasticsearch <code>create</code> instead of
+<code>index</code>. Two concurrent inserts of the same statement id no longer
+silently overwrite each other. The loser receives HTTP 409 if the
+stored statement differs, or 204 if it is equivalent. Sequential
+idempotent PUTs of the same statement are unchanged (204). Elasticsearch
+does not need an opt-in flag: <code>_id</code> is already unique.</p>
+<h3 id="620_optional_unique_mongodb_statement_ids">6.2.0 — optional unique MongoDB statement ids<a class="headerlink" href="#620_optional_unique_mongodb_statement_ids" title="Permanent link">&para;</a></h3>
+<p>Default stays <strong>off</strong> (<code>RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS=false</code>):
+same behaviour as before. Mongo <code>_id</code> still includes the timestamp, so
+two statements with the same xAPI id and different timestamps can both
+be stored.</p>
+<p>To enforce uniqueness like Elasticsearch (method B):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS</span><span class="o">=</span><span class="nb">true</span>
+</span></code></pre></div>
+<p><strong>Empty collection or no duplicate <code>_source.id</code>:</strong> start Ralph; the LRS
+creates a unique index on <code>_source.id</code>. Concurrent PUT of a different
+statement with the same id returns HTTP 409.</p>
+<p><strong>Collection already contains duplicate ids:</strong></p>
+<ol>
+<li>Count duplicates, for example:
+   <code>db.&lt;collection&gt;.aggregate([{$group:{_id:"$_source.id",n:{$sum:1}}},{$match:{n:{$gt:1}}}])</code></li>
+<li>Keep <strong>one</strong> document per id (equivalent statements → keep one;
+   different statements → operator choice, not automatic).</li>
+<li>Create the unique index, or start Ralph with the flag set (index
+   creation runs at startup and on first write).</li>
+<li>If duplicates remain, Ralph <strong>refuses</strong> to start / the first write
+   fails with a clear error. Do not ignore it.</li>
+</ol>
+<p><code>ralph write -b mongo</code> (CLI data backend) is unchanged and does not
+read this flag.</p>
+<h3 id="620_optional_unique_clickhouse_event_ids">6.2.0 — optional unique ClickHouse event ids<a class="headerlink" href="#620_optional_unique_clickhouse_event_ids" title="Permanent link">&para;</a></h3>
+<p>Default stays <strong>off</strong> (<code>RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS=false</code>):
+same behaviour as before. The tutorial table stays <code>MergeTree ORDER BY
+(emission_time, event_id)</code>. Two rows can share the same <code>event_id</code>.
+Concurrent PUT of the same id can both succeed (204+204). ClickHouse
+does <strong>not</strong> return HTTP 409 on insert.</p>
+<p>To collapse duplicates on GET (method B):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS</span><span class="o">=</span><span class="nb">true</span>
+</span></code></pre></div>
+<p>LRS GET then uses <code>SELECT … FINAL</code>. This only collapses rows if the
+table is <code>ReplacingMergeTree ORDER BY (event_id)</code>. Enabling the flag on
+the default <code>MergeTree</code> table <strong>fails</strong> (ClickHouse 23.1 rejects
+<code>FINAL</code> on <code>MergeTree</code>): Ralph refuses to start / GET raises a clear
+error pointing here. Do not set the flag before the migration.</p>
+<p><code>ALTER TABLE … ENGINE</code> is not supported. Migrate:</p>
+<ol>
+<li>Create a new table, for example <code>xapi_events_all_uniq</code>:</li>
+</ol>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">xapi</span><span class="p">.</span><span class="n">xapi_events_all_uniq</span><span class="w"> </span><span class="p">(</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="n">event_id</span><span class="w"> </span><span class="n">UUID</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="n">emission_time</span><span class="w"> </span><span class="n">DateTime64</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="n">event</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="n">ENGINE</span><span class="w"> </span><span class="n">ReplacingMergeTree</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="p">(</span><span class="n">event_id</span><span class="p">)</span>
+</span></code></pre></div>
+<ol>
+<li>Copy data:</li>
+</ol>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">xapi</span><span class="p">.</span><span class="n">xapi_events_all_uniq</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">xapi</span><span class="p">.</span><span class="n">xapi_events_all</span>
+</span></code></pre></div>
+<ol>
+<li>Swap names:</li>
+</ol>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">EXCHANGE</span><span class="w"> </span><span class="n">TABLES</span><span class="w"> </span><span class="n">xapi</span><span class="p">.</span><span class="n">xapi_events_all</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">xapi</span><span class="p">.</span><span class="n">xapi_events_all_uniq</span>
+</span></code></pre></div>
+<ol>
+<li>
+<p>Set the flag and restart Ralph. GET by <code>statementId</code> should return
+   one statement per id (<code>FINAL</code> applies replacements at query time).</p>
+</li>
+<li>
+<p>Drop the old table when you no longer need it.</p>
+</li>
+</ol>
+<p><strong>New install with method B:</strong> create the <code>ReplacingMergeTree</code> table
+directly (see <code>docs/tutorials/lrs/backends.md</code>); skip the copy/exchange.</p>
+<p>Which row survives a duplicate <code>event_id</code> is ClickHouse&rsquo;s last-insert
+wins (or a <code>version</code> column if you add one). Ralph does not pick
+between conflicting statements.</p>
+<p><code>ralph write -b clickhouse</code> / <code>ralph read -b clickhouse</code> (CLI data
+backend) do not read this flag.</p>
+<h3 id="610_pyjwt_lrs_targets_helm_probes_fs_append">6.1.0 — PyJWT, LRS targets, Helm probes, fs APPEND<a class="headerlink" href="#610_pyjwt_lrs_targets_helm_probes_fs_append" title="Permanent link">&para;</a></h3>
+<p>OIDC JWT validation now uses PyJWT. Tokens must include <code>iss</code> (the
+configured issuer URI, no trailing slash), <code>aud</code> (the configured audience)
+and <code>exp</code>. Only RS256 and ES256 are accepted; HS256 is rejected.</p>
+<p>LRS <code>target</code> values (auth.json / OIDC claim) must match
+<code>^[a-z0-9_-]{1,64}$</code>. Uppercase letters, dots, slashes and SQL
+metacharacters return HTTP 400.</p>
+<p>The filesystem LRS backend now defaults to APPEND with an advisory lock.
+Consecutive POSTs to the same target append statements instead of replacing
+the file.</p>
+<p>Helm liveness now calls <code>/__lbheartbeat__</code>. If you overrode probes in
+values, keep readiness on <code>/__heartbeat__</code> and liveness on
+<code>/__lbheartbeat__</code>.</p>
+<h3 id="601_helm_env_names_and_limit0">6.0.1 — Helm env names and <code>limit=0</code><a class="headerlink" href="#601_helm_env_names_and_limit0" title="Permanent link">&para;</a></h3>
+<p>If you enabled LRS scope restriction via Helm or <code>.env</code> using the misspelled
+<code>RALPH_LRS_RESTRICT_BY_SCOPE</code> (no trailing <code>S</code>), that variable was ignored.
+Rename it to <code>RALPH_LRS_RESTRICT_BY_SCOPES</code>. Defaults stay <code>False</code>.</p>
+<p>OIDC on Helm now reads <code>lrs.auth.oidc.audience</code> and <code>lrs.auth.oidc.issuerURI</code>.
+Starting the server with the OIDC backend and an empty audience or issuer
+raises a configuration error.</p>
+<p><code>GET /xAPI/statements/?limit=0</code> returns at most
+<code>RUNSERVER_MAX_SEARCH_HITS_COUNT</code> statements (xAPI server maximum).</p>
+<p>Do not copy <code>src/helm/manifests/auth-demo.json</code> into production: create
+users with <code>ralph auth</code>.</p>
+<h3 id="600_rename_ldp_stream_id_setting_issue_572">6.0.0 — Rename LDP <code>STREAM_ID</code> setting (issue #572)<a class="headerlink" href="#600_rename_ldp_stream_id_setting_issue_572" title="Permanent link">&para;</a></h3>
+<h4 id="rename_ldp_default_stream_id_setting_issue_572">Rename LDP <code>DEFAULT_STREAM_ID</code> setting (issue #572)<a class="headerlink" href="#rename_ldp_default_stream_id_setting_issue_572" title="Permanent link">&para;</a></h4>
+<p>The <code>DEFAULT_STREAM_ID</code> setting of the LDP data backend has been renamed to
+<code>STREAM_ID</code>. The old name is no longer read, so you must update your
+configuration:</p>
+<ul>
+<li>environment variable: <code>RALPH_BACKENDS__DATA__LDP__DEFAULT_STREAM_ID</code> becomes
+  <code>RALPH_BACKENDS__DATA__LDP__STREAM_ID</code></li>
+<li>CLI option: <code>--ldp-default-stream-id</code> becomes <code>--ldp-stream-id</code></li>
+<li>Python: <code>LDPDataBackendSettings(DEFAULT_STREAM_ID=...)</code> becomes
+  <code>LDPDataBackendSettings(STREAM_ID=...)</code></li>
+</ul>
+<p>As before, the stream can still be selected per command with the <code>--target</code>
+option, which takes precedence over this setting.</p>
+<h3 id="510_partial_success_issue_622">5.1.0 — partial success (issue #622)<a class="headerlink" href="#510_partial_success_issue_622" title="Permanent link">&para;</a></h3>
+<h4 id="partialsuccess_issue_622">partialSuccess (issue #622)<a class="headerlink" href="#partialsuccess_issue_622" title="Permanent link">&para;</a></h4>
+<p>Optional bulk ingestion when some statements in a batch are invalid.</p>
+<p><strong>This feature is disabled by default and does nothing until you turn it on.</strong>
+<code>POST /xAPI/statements</code> stays atomic (xAPI-strict) unless one of the following
+applies:</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Set by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>?partialSuccess=true</code> or <code>?ignoreInvalid=true</code></td>
+<td>the client, per request</td>
+</tr>
+<tr>
+<td><code>RALPH_LRS_PARTIAL_SUCCESS_DEFAULT=true</code> (default: <code>false</code>)</td>
+<td>the server, globally</td>
+</tr>
+</tbody>
+</table>
+<p>Clients that cannot add a query parameter — the Moodle <code>logstore_xapi</code> plugin is
+the typical case — are <strong>only</strong> covered by the server setting. Upgrading the
+image without setting it changes nothing for them.</p>
+<p>Once the server default is on, a client can still force strict behaviour per
+request with <code>?partialSuccess=false</code>.</p>
+<p>See the <a href="https://openfun.github.io/ralph/tutorials/lrs/partial-success/">partial success tutorial</a>.</p>
+<h4 id="elasticsearch_per-statement_isolation_502-beta1">Elasticsearch per-statement isolation (5.0.2-beta1)<a class="headerlink" href="#elasticsearch_per-statement_isolation_502-beta1" title="Permanent link">&para;</a></h4>
+<p>In partial-success mode, statements that pass Pydantic validation but fail Elasticsearch
+indexation are skipped individually (<code>_write_statements_partial</code>) instead of failing the
+whole batch with HTTP 500.</p>
+<h4 id="elasticsearch-compatible_dict_keys_510">Elasticsearch-compatible dict keys (5.1.0)<a class="headerlink" href="#elasticsearch-compatible_dict_keys_510" title="Permanent link">&para;</a></h4>
+<p>When <code>RUNSERVER_BACKEND=es</code> and <code>RALPH_LRS_ELASTICSEARCH_VALIDATE_KEYS=true</code> (default),
+<code>POST /xAPI/statements</code> rejects statements whose JSON object keys are incompatible with
+Elasticsearch <strong>before</strong> indexation:</p>
+<ul>
+<li>empty string key (<code>""</code>) — e.g. quiz match extension with no response key</li>
+<li>non-IRI key containing <code>.</code> — e.g. <code>nested.key</code> inside an extension map</li>
+</ul>
+<p><strong>xAPI extension IRI keys</strong> (URLs with dots) remain valid. Only local / non-IRI keys with
+a dot are rejected.</p>
+<p>Opt out: <code>RALPH_LRS_ELASTICSEARCH_VALIDATE_KEYS=false</code>.</p>
+<blockquote>
+<p><strong>Enable <code>RALPH_LRS_PARTIAL_SUCCESS_DEFAULT</code> first.</strong> In strict mode this check
+rejects the whole batch <em>before</em> any write, so nothing is indexed. Up to
+<code>5.0.2-beta1</code>, such a batch returned HTTP 500 while the valid statements were
+still written to Elasticsearch. Deployments relying on that partial write will
+lose those statements unless partial-success mode is turned on beforehand.</p>
+</blockquote>
+<h3 id="4x_to_5y">4.x to 5.y<a class="headerlink" href="#4x_to_5y" title="Permanent link">&para;</a></h3>
+<h4 id="upgrade_learning_events_models">Upgrade learning events models<a class="headerlink" href="#upgrade_learning_events_models" title="Permanent link">&para;</a></h4>
+<p>xAPI learning statements validator and converter are built with Pydantic. Ralph 5.x
+is compatible with Pydantic 2.x. Please refer to <a href="https://docs.pydantic.dev/dev/migration/">Pydantic migration
+guide</a> if you are using Ralph <code>models</code>
+feature.</p>
+<blockquote>
+<p>Most of fields in Pydantic models that are optional are set with <code>None</code> as
+  default value in Ralph 5.y. If you serialize some Pydantic models from ralph
+  and want to keep the same content in your serialization, please set
+  <code>exclude_none</code> to <code>True</code> in the serialization method <code>model_dump</code>.</p>
+</blockquote>
+<h3 id="3x_to_4y">3.x to 4.y<a class="headerlink" href="#3x_to_4y" title="Permanent link">&para;</a></h3>
+<h4 id="upgrade_user_credentials">Upgrade user credentials<a class="headerlink" href="#upgrade_user_credentials" title="Permanent link">&para;</a></h4>
+<p>To conform to xAPI specifications, we need to represent users as xAPI Agents. You must therefore delete and re-create the credentials file using the updated cli, OR you can modify it directly to add the <code>agents</code> field. The credentials file is located in <code>{ RALPH_APP_DIR }/{ RALPH_AUTH_FILE }</code> (defaults to <code>.ralph/auth.json</code>). Each user profile must follow the following pattern (see <a href="https://xapi.com/blog/deep-dive-actor-agent/">this post</a> for examples of valid agent objects) :</p>
+<p><div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>{
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  "username": "USERNAME_UNCHANGED",
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  "hash": "PASSWORD_HASH_UNCHANGED",
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  "scopes": [ LIST_OF_SCOPES_UNCHANGED ],
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  "agent": { A_VALID_AGENT_OBJECT }
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>}
+</span></code></pre></div>
+Agent can take one of the following forms, as specified by the <a href="https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Data.md#2423-inverse-functional-identifier">xAPI specification</a>:
+- mbox:
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>"agent": {
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>      "mbox": "mailto:john.doe@example.com"
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>}
+</span></code></pre></div>
+- mbox_sha1sum:
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>"agent": {
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>        "mbox_sha1sum": "ebd31e95054c018b10727ccffd2ef2ec3a016ee9",
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>}
+</span></code></pre></div>
+- openid:
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>"agent": {
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>      "openid": "http://foo.openid.example.org/"
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>}
+</span></code></pre></div>
+- account:
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>"agent": {
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>      "account": {
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>        "name": "simonsAccountName",
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>        "homePage": "http://www.exampleHomePage.com"
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>}
+</span></code></pre></div></p>
+<p>For example here is a valid <code>auth.json</code> file:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>[
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  {
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    "username": "john.doe@example.com",
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    "hash": "$2b$12$yBXrzIuRIk6yaft5KUgVFOIPv0PskCCh9PXmF2t7pno.qUZ5LK0D2",
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    "scopes": ["example_scope"],
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    "agent": {
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>      "mbox": "mailto:john.doe@example.com"
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    }
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>  },
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  {
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>    "username": "simon.says@example.com",
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>    "hash": "$2b$12$yBXrzIuRIk6yaft5KUgVFOIPv0PskCCh9PXmF2t7pno.qUZ5LK0D2",
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    "scopes": ["second_scope", "third_scope"],
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    "agent": {
+</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>      "account": {
+</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>        "name": "simonsAccountName",
+</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>        "homePage": "http://www.exampleHomePage.com"
+</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>      }
+</span><span id="__span-11-19"><a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>    }
+</span><span id="__span-11-20"><a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>  }
+</span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>]
+</span></code></pre></div>
+<h4 id="upgrade_ralph_cli_usage">Upgrade Ralph CLI usage<a class="headerlink" href="#upgrade_ralph_cli_usage" title="Permanent link">&para;</a></h4>
+<p>If you are using Ralph&rsquo;s CLI, the following changes may affect you:</p>
+<ul>
+<li>The <code>ralph fetch</code> command changed to <code>ralph read</code></li>
+<li>The <code>-b ws</code> backend option changed to <code>-b async_ws</code><ul>
+<li>The corresponding <code>--ws-uri</code> option changed to <code>--async-ws-uri</code></li>
+</ul>
+</li>
+<li>The <code>-c --chunk-size</code> option changed to <code>-s --chunk-size</code></li>
+<li>
+<p>The <code>DEFAULT_BACKEND_CHUNK_SIZE</code> environment variable configuration is removed in
+    favor of allowing each backend to define their own defaults:</p>
+<table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>Environment variable for default (read) chunk size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>async_es/es</td>
+<td>RALPH_BACKENDS__DATA__ES__READ_CHUNK_SIZE=500</td>
+</tr>
+<tr>
+<td>async_lrs/lrs</td>
+<td>RALPH_BACKENDS__DATA__LRS__READ_CHUNK_SIZE=500</td>
+</tr>
+<tr>
+<td>async_mongo/mongo</td>
+<td>RALPH_BACKENDS__DATA__MONGO__READ_CHUNK_SIZE=500</td>
+</tr>
+<tr>
+<td>clickhouse</td>
+<td>RALPH_BACKENDS__DATA__CLICKHOUSE__READ_CHUNK_SIZE=500</td>
+</tr>
+<tr>
+<td>fs</td>
+<td>RALPH_BACKENDS__DATA__FS__READ_CHUNK_SIZE=4096</td>
+</tr>
+<tr>
+<td>ldp</td>
+<td>RALPH_BACKENDS__DATA__LDP__READ_CHUNK_SIZE=4096</td>
+</tr>
+<tr>
+<td>s3</td>
+<td>RALPH_BACKENDS__DATA__S3__READ_CHUNK_SIZE=4096</td>
+</tr>
+<tr>
+<td>swift</td>
+<td>RALPH_BACKENDS__DATA__SWIFT__READ_CHUNK_SIZE=4096</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>The <code>ralph push</code> command changed to <code>ralph write</code></p>
+</li>
+<li>The <code>-c --chunk-size</code> option changed to <code>-s --chunk-size</code></li>
+<li>
+<p>The <code>DEFAULT_BACKEND_CHUNK_SIZE</code> environment variable configuration is removed in
+    favor of allowing each backend to define their own defaults:</p>
+<table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>Environment variable for default (write) chunk size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>async_es/es</td>
+<td>RALPH_BACKENDS__DATA__ES__WRITE_CHUNK_SIZE=500</td>
+</tr>
+<tr>
+<td>async_lrs/lrs</td>
+<td>RALPH_BACKENDS__DATA__LRS__WRITE_CHUNK_SIZE=500</td>
+</tr>
+<tr>
+<td>async_mongo/mongo</td>
+<td>RALPH_BACKENDS__DATA__MONGO__WRITE_CHUNK_SIZE=500</td>
+</tr>
+<tr>
+<td>clickhouse</td>
+<td>RALPH_BACKENDS__DATA__CLICKHOUSE__WRITE_CHUNK_SIZE=500</td>
+</tr>
+<tr>
+<td>fs</td>
+<td>RALPH_BACKENDS__DATA__FS__WRITE_CHUNK_SIZE=4096</td>
+</tr>
+<tr>
+<td>ldp</td>
+<td>RALPH_BACKENDS__DATA__LDP__WRITE_CHUNK_SIZE=4096</td>
+</tr>
+<tr>
+<td>s3</td>
+<td>RALPH_BACKENDS__DATA__S3__WRITE_CHUNK_SIZE=4096</td>
+</tr>
+<tr>
+<td>swift</td>
+<td>RALPH_BACKENDS__DATA__SWIFT__WRITE_CHUNK_SIZE=4096</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>Environment variables used to configure backend options for CLI usage
+  (read/write/list commands) changed their prefix:
+  <code>RALPH_BACKENDS__{{DATABASE or HTTP or STORAGE or STREAM}}__{{BACKEND}}__{{OPTION}}</code>
+  changed to
+  <code>RALPH_BACKENDS__DATA__{{BACKEND}}__{{OPTION}}</code></p>
+</li>
+<li>Environment variables used to configure backend options for LRS usage
+  (runserver command) changed their prefix:
+  <code>RALPH_BACKENDS__{{DATABASE}}__{{BACKEND}}__{{OPTION}}</code>
+  changed to
+  <code>RALPH_BACKENDS__LRS__{{BACKEND}}__{{OPTION}}</code></li>
+</ul>
+<h4 id="upgrade_history_syntax">Upgrade history syntax<a class="headerlink" href="#upgrade_history_syntax" title="Permanent link">&para;</a></h4>
+<p>CLI syntax has been changed from <code>fetch</code> &amp; <code>push</code> to <code>read</code> &amp; <code>write</code> affecting the command history. You must replace the command history after updating:
+- locate your history file path, which is in <code>{ RALPH_APP_DIR }/history.json</code> (defaults to <code>.ralph/history.json</code>)
+- run the commands below to update history</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/"fetch"/"read"/g'</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>my_history_file_path<span class="w"> </span><span class="o">}</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/"push"/"write"/g'</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>my_history_file_path<span class="w"> </span><span class="o">}</span>
+</span></code></pre></div>
+<h4 id="upgrade_ralph_library_usage_backends">Upgrade Ralph library usage (backends)<a class="headerlink" href="#upgrade_ralph_library_usage_backends" title="Permanent link">&para;</a></h4>
+<p>If you use Ralph&rsquo;s backends in your application, the following changes might affect you:</p>
+<p>Backends from <code>ralph.backends.database</code>, <code>ralph.backends.http</code>, <code>ralph.backends.stream</code>,
+and <code>ralph.backends.storage</code> packages have moved to a single <code>ralph.backends.data</code>
+package.</p>
+<table>
+<thead>
+<tr>
+<th>Ralph v3 (database/http/storage/stream) backends</th>
+<th>Ralph v4 data backends</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ralph.backends.database.clickhouse.ClickHouseDatabase</code></td>
+<td><code>ralph.backends.data.clickhouse.ClickHouseDataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.database.es.ESDatabase</code></td>
+<td><code>ralph.backends.data.es.ESDataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.database.mongo.MongoDatabase</code></td>
+<td><code>ralph.backends.data.mongo.MongoDataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.http.async_lrs.AsyncLRSHTTP</code></td>
+<td><code>ralph.backends.data.async_lrs.AsyncLRSDataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.http.lrs.LRSHTTP</code></td>
+<td><code>ralph.backends.data.lrs.LRSDataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.storage.fs.FSStorage</code></td>
+<td><code>ralph.backends.data.fs.FSDataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.storage.ldp.LDPStorage</code></td>
+<td><code>ralph.backends.data.ldp.LDPDataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.storage.s3.S3Storage</code></td>
+<td><code>ralph.backends.data.s3.S3DataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.storage.swift.SwiftStorage</code></td>
+<td><code>ralph.backends.data.swift.SwiftDataBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.stream.ws.WSStream</code></td>
+<td><code>ralph.backends.data.async_ws.AsyncWSDataBackend</code></td>
+</tr>
+</tbody>
+</table>
+<p>LRS-specific <code>query_statements</code> and <code>query_statements_by_ids</code> database backend methods
+have moved to a dedicated <code>ralph.backends.lrs.BaseLRSBackend</code> interface that extends the
+data backend interface with these two methods.</p>
+<p>The <code>query_statements_by_ids</code> method return type changed to <code>Iterator[dict]</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Ralph v3 database backends for lrs usage</th>
+<th>Ralph v4 LRS data backends</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ralph.backends.database.clickhouse.ClickHouseDatabase</code></td>
+<td><code>ralph.backends.lrs.clickhouse.ClickHouseLRSBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.database.es.ESDatabase</code></td>
+<td><code>ralph.backends.lrs.es.ESLRSBackend</code></td>
+</tr>
+<tr>
+<td><code>ralph.backends.database.mongo.MongoDatabase</code></td>
+<td><code>ralph.backends.lrs.mongo.MongoLRSBackend</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Backend interface differences</strong></p>
+<ul>
+<li>Data backends are read-only by default</li>
+<li>Data backends that support write operations inherit from the
+  <code>ralph.backends.data.base.Writable</code> interface</li>
+<li>Data backends that support list operations inherit from the
+  <code>ralph.backends.data.base.Listable</code> interface</li>
+<li>Data backends that support LRS operations
+  (<code>query_statements</code>/<code>query_statements_by_ids</code>) inherit from the
+  <code>ralph.backends.lrs.BaseLRSBackend</code> interface</li>
+<li><code>__init__(self, **kwargs)</code> changed to <code>__init__(self, settings: DataBackendSettings)</code>
+  where each DataBackend defines it&rsquo;s own Settings object
+  For example the <code>FSDataBackend</code> uses <code>FSDataBackendSettings</code></li>
+<li><code>stream</code> and <code>get</code> methods changed to <code>read</code></li>
+<li><code>put</code> methods changed to <code>write</code></li>
+</ul>
+<p><strong>Backend usage migration example</strong></p>
+<p>Ralph v3 using <code>ESDatabase</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ralph.conf</span><span class="w"> </span><span class="kn">import</span> <span class="n">ESClientOptions</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ralph.backends.database.es</span><span class="w"> </span><span class="kn">import</span> <span class="n">ESDatabase</span><span class="p">,</span> <span class="n">ESQuery</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Instantiate the backend.</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">ESDatabase</span><span class="p">(</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  <span class="n">hosts</span><span class="o">=</span><span class="s2">"localhost"</span><span class="p">,</span>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  <span class="n">index</span><span class="o">=</span><span class="s2">"statements"</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>  <span class="n">client_options</span><span class="o">=</span><span class="n">ESClientOptions</span><span class="p">(</span><span class="n">verify_certs</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="p">)</span>
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># Read records from backend.</span>
+</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="n">query</span> <span class="o">=</span> <span class="n">ESQuery</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="p">{</span><span class="s2">"query"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"term"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"modulo"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}}})</span>
+</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="n">es_statements</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">backend</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">query</span><span class="p">))</span>
+</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
+</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="c1"># Write records to backend.</span>
+</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="n">backend</span><span class="o">.</span><span class="n">put</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}])</span>
+</span></code></pre></div>
+<p>Ralph v4 using <code>ESDataBackend</code>:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ralph.backends.data.es</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>  <span class="n">ESClientOptions</span><span class="p">,</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  <span class="n">ESDataBackend</span><span class="p">,</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  <span class="n">ESDataBackendSettings</span><span class="p">,</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>  <span class="n">ESQuery</span><span class="p">,</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="p">)</span>
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="c1"># Instantiate the backend.</span>
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="n">settings</span> <span class="o">=</span> <span class="n">ESDataBackendSettings</span><span class="p">(</span>
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>  <span class="n">HOSTS</span><span class="o">=</span><span class="s2">"localhost"</span><span class="p">,</span>
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>  <span class="n">INDEX</span><span class="o">=</span><span class="s2">"statements"</span><span class="p">,</span>
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>  <span class="n">CLIENT_OPTIONS</span><span class="o">=</span><span class="n">ESClientOptions</span><span class="p">(</span><span class="n">verify_certs</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="p">)</span>
+</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="n">backend</span> <span class="o">=</span> <span class="n">ESDataBackend</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
+</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
+</span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Read records from backend.</span>
+</span><span id="__span-14-17"><a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="n">query</span> <span class="o">=</span> <span class="n">ESQuery</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="p">{</span><span class="s2">"term"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"modulo"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}})</span>
+</span><span id="__span-14-18"><a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a><span class="n">es_statements</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">backend</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">query</span><span class="p">))</span>
+</span><span id="__span-14-19"><a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>
+</span><span id="__span-14-20"><a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a><span class="c1"># Write records to backend.</span>
+</span><span id="__span-14-21"><a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="n">backend</span><span class="o">.</span><span class="n">write</span><span class="p">([{</span><span class="s2">"id"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}])</span>
+</span></code></pre></div>
+<h4 id="upgrade_clickhouse_schema">Upgrade ClickHouse schema<a class="headerlink" href="#upgrade_clickhouse_schema" title="Permanent link">&para;</a></h4>
+<p>If you are using the ClickHouse backend, schema changes have been made
+to drop the existing JSON column in favor of the String version of the
+same data. See <a href="https://github.com/openfun/ralph/issues/482">this issue</a>
+for details.</p>
+<p>Ralph does not manage the ClickHouse schema, so if you have existing
+data you will need to manually alter it as an admin user. Note: this
+will rewrite the statements table, which may take a long time if you
+have many rows. The command to run is:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1">-- If RALPH_BACKENDS__DATA__CLICKHOUSE__DATABASE is 'xapi'</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1">-- and RALPH_BACKENDS__DATA__CLICKHOUSE__EVENT_TABLE_NAME is 'test'</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">xapi</span><span class="p">.</span><span class="n">test</span><span class="w"> </span><span class="k">DROP</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">event</span><span class="p">,</span><span class="w"> </span><span class="k">RENAME</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">event_str</span><span class="w"> </span><span class="k">to</span><span class="w"> </span><span class="n">event</span><span class="p">;</span>
+</span></code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      2020-present France Université Numérique
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "..", "features": ["content.code.annotate", "content.code.copy", "content.tabs.link", "navigation.indexes", "navigation.tabs"], "search": "../assets/javascripts/workers/search.07f07601.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.56dfad97.min.js"></script>
+      
+    
+  </body>
+</html>
