@@ -1,14 +1,18 @@
 
 # Multitenancy
 
-By default, all authenticated users have full read and write access to the server. Ralph LRS implements the specified [Authority mechanism](https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Data.md#249-authority) to restrict behavior.
+By default, Ralph LRS restricts statement access by **authority** and
+**scopes**. Users need matching scopes in `auth.json`; GET is limited to
+the caller's own statements unless they have `statements/read` or `all`.
+Set both flags to `False` for an open LRS (any authenticated user, all
+statements). Ralph implements the specified [Authority mechanism](https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Data.md#249-authority).
 
 ## Filtering results by authority (multitenancy)
 
-In Ralph LRS, all incoming statements are assigned an `authority` (or ownership) derived from the user that makes the request. You may restrict read access to users "own" statements (thus enabling multitenancy) by setting the following environment variable:
+In Ralph LRS, all incoming statements are assigned an `authority` (or ownership) derived from the user that makes the request. Restricting read access to a user's own statements (multitenancy) is **on by default**:
 
 ```bash title=".env"
-RALPH_LRS_RESTRICT_BY_AUTHORITY=True # Default: False
+RALPH_LRS_RESTRICT_BY_AUTHORITY=True # Default: True
 ```
 
 !!! warning
@@ -23,7 +27,7 @@ In Ralph, users are assigned scopes which may be used to restrict endpoint acces
 functionalities. You may enable this option by setting the following environment variable:
 
 ```bash title=".env"
-RALPH_LRS_RESTRICT_BY_SCOPES=True # Default: False
+RALPH_LRS_RESTRICT_BY_SCOPES=True # Default: True
 ```
 
 Valid scopes are a slight variation on those proposed by the

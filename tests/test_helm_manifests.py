@@ -7,6 +7,13 @@ CM_LRS = (CHART / "templates" / "cm_lrs.yaml").read_text(encoding="utf-8")
 DEPLOYMENT = (CHART / "templates" / "deployment.yaml").read_text(encoding="utf-8")
 
 
+def test_helm_restrict_defaults_are_enabled():
+    """Chart values must enable authority and scope restriction by default."""
+    values = (CHART / "values.yaml").read_text(encoding="utf-8")
+    assert "restrictByAuthority: true" in values
+    assert "restrictByScope: true" in values
+
+
 def test_helm_emits_restrict_by_scopes_env():
     """The ConfigMap must set RALPH_LRS_RESTRICT_BY_SCOPES (trailing S)."""
     assert "RALPH_LRS_RESTRICT_BY_SCOPES:" in CM_LRS

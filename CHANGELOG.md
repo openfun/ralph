@@ -42,6 +42,10 @@ and this project adheres to
 
 ### Changed
 
+- API: `RALPH_LRS_RESTRICT_BY_AUTHORITY` and
+  `RALPH_LRS_RESTRICT_BY_SCOPES` default to `true` (Helm
+  `restrictByAuthority` / `restrictByScope` too). Set both to `false` to
+  keep an open LRS. See `UPGRADE.md`
 - API: cap POST/PUT statement bodies at 16 MiB and POST batches at 10 000
   statements (`RALPH_RUNSERVER_MAX_REQUEST_BODY_BYTES`,
   `RALPH_RUNSERVER_MAX_STATEMENTS_PER_POST`; `0` disables a limit).

@@ -132,8 +132,8 @@ lrs:
   converterNamespace: ""
   auth:
     file: "/var/run/ralph/auth.json"
-    restrictByAuthority: false
-    restrictByScope: false
+    restrictByAuthority: true
+    restrictByScope: true
     basic:
       enabled: true
       cacheMaxSize: 100
