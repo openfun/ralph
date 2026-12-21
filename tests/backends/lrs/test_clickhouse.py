@@ -757,3 +757,38 @@ def test_backends_lrs_clickhouse_unique_flag_get_collapses_duplicates(
     assert len(stored) == 1
     backend.close()
     clickhouse.command(f"DROP TABLE IF EXISTS {table}")
+
+
+def test_backends_lrs_clickhouse_write_creates_event_id_skip_index(
+    clickhouse, clickhouse_lrs_backend
+):
+    """LRS writes must add a skip index on event_id for GET-by-id lookups."""
+    backend = clickhouse_lrs_backend()
+    before = list(
+        clickhouse.query(
+            "SELECT name FROM system.data_skipping_indices "
+            "WHERE database = {db:String} AND table = {tbl:String} "
+            "AND name = {name:String}",
+            parameters={
+                "db": CLICKHOUSE_TEST_DATABASE,
+                "tbl": backend.settings.EVENT_TABLE_NAME,
+                "name": "idx_event_id",
+            },
+        ).named_results()
+    )
+    assert before == []
+    assert backend.write([mock_statement()]) == 1
+    after = list(
+        clickhouse.query(
+            "SELECT name FROM system.data_skipping_indices "
+            "WHERE database = {db:String} AND table = {tbl:String} "
+            "AND name = {name:String}",
+            parameters={
+                "db": CLICKHOUSE_TEST_DATABASE,
+                "tbl": backend.settings.EVENT_TABLE_NAME,
+                "name": "idx_event_id",
+            },
+        ).named_results()
+    )
+    assert after
+    backend.close()

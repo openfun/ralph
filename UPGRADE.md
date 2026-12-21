@@ -4,6 +4,26 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — LRS read indexes and Elasticsearch mappings
+
+The LRS backends now create read indexes on first use:
+
+- MongoDB: non-unique `statement_id` on `_source.id` and
+  `statement_timestamp` on `(_source.timestamp, _id)`. The optional
+  unique `_source.id` flag (`RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS`) is
+  unchanged.
+- ClickHouse: skip index `idx_event_id` (`bloom_filter`) on `event_id`.
+  New granules use it automatically. For rows already on disk, run
+  `ALTER TABLE … MATERIALIZE INDEX idx_event_id` once.
+- Elasticsearch: on LRS write, Ralph creates the target index (if
+  missing) or updates mappings: `timestamp` as a date and `extensions`
+  as `flattened` so IRI keys cannot explode the mapping. Existing
+  indexes whose `extensions` field is already an `object` keep that
+  mapping; create a new index (or reindex) to apply flattened.
+
+CLI `ralph write -b es|mongo|clickhouse` is unchanged (data backends,
+not LRS).
+
 ### Unreleased — OIDC IdP HTTP does not block the event loop
 
 OpenID Connect discovery, JWKS, introspection and `/userinfo` still use

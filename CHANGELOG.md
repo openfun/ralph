@@ -36,6 +36,9 @@ and this project adheres to
   erasure; the HTTP API still has no DELETE)
 - Docs: GitHub-visible OpenAPI link on the LRS HTTP server page (MkDocs
   still renders the OAD widget on the published site)
+- LRS: create Mongo read indexes (`statement_id`, `statement_timestamp`),
+  a ClickHouse skip index on `event_id`, and Elasticsearch mappings
+  that store xAPI `extensions` as `flattened`
 
 ### Changed
 
@@ -71,6 +74,10 @@ and this project adheres to
 - Logs: uvicorn access lines drop the query string (no ``agent=`` / ``mbox``)
 - Auth: run OIDC IdP HTTP in a worker thread so async LRS routes are not
   blocked by blocking ``requests``
+- Backends: LRS GET no longer table-scans Mongo ``_source.id`` /
+  timestamp; ClickHouse GET by id uses a bloom-filter skip index;
+  Elasticsearch maps ``extensions`` as flattened so IRI keys cannot
+  explode the mapping
 
 ## [6.1.0] - 2026-12-08
 

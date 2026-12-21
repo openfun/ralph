@@ -30,6 +30,8 @@ from ralph.exceptions import BackendException, BackendParameterException
 logger = logging.getLogger(__name__)
 
 UNIQUE_STATEMENT_ID_INDEX = "unique_statement_id"
+STATEMENT_ID_INDEX = "statement_id"
+STATEMENT_TIMESTAMP_INDEX = "statement_timestamp"
 UNIQUE_STATEMENT_ID_DUPES_MSG = (
     "Cannot enable RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS: "
     "the collection already has duplicate _source.id values. "
@@ -62,6 +64,21 @@ class MongoLRSBackend(BaseLRSBackend[MongoLRSBackendSettings], MongoDataBackend)
             logger.error(UNIQUE_STATEMENT_ID_DUPES_MSG)
             raise BackendException(UNIQUE_STATEMENT_ID_DUPES_MSG) from error
 
+    def ensure_read_indexes(self, target: Optional[str] = None) -> None:
+        """Create non-unique indexes used by LRS GET (id lookup and timestamp sort)."""
+        collection = self._get_target_collection(target)
+        names = {index["name"] for index in collection.list_indexes()}
+        if UNIQUE_STATEMENT_ID_INDEX not in names and STATEMENT_ID_INDEX not in names:
+            collection.create_index(
+                [("_source.id", ASCENDING)],
+                name=STATEMENT_ID_INDEX,
+            )
+        if STATEMENT_TIMESTAMP_INDEX not in names:
+            collection.create_index(
+                [("_source.timestamp", ASCENDING), ("_id", ASCENDING)],
+                name=STATEMENT_TIMESTAMP_INDEX,
+            )
+
     def write(
         self,
         data: Union[IOBase, Iterable[bytes], Iterable[dict]],
@@ -74,12 +91,14 @@ class MongoLRSBackend(BaseLRSBackend[MongoLRSBackendSettings], MongoDataBackend)
         # Look up at call time: tests/api/test_cors.py reloads ralph.conf.
         if ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
             self.ensure_unique_statement_id_index(target=target)
+        self.ensure_read_indexes(target=target)
         return super().write(data, target, chunk_size, ignore_errors, operation_type)
 
     def query_statements(
         self, params: RalphStatementsQuery, target: Optional[str] = None
     ) -> StatementQueryResult:
         """Return the results of a statements query using xAPI parameters."""
+        self.ensure_read_indexes(target=target)
         query = self.get_query(params)
         try:
             mongo_response = list(
@@ -103,6 +122,7 @@ class MongoLRSBackend(BaseLRSBackend[MongoLRSBackendSettings], MongoDataBackend)
         self, ids: List[str], target: Optional[str] = None
     ) -> Iterator[dict]:
         """Yield statements with matching ids from the backend."""
+        self.ensure_read_indexes(target=target)
         query = self.query_class(filter={"_source.id": {"$in": ids}})
         try:
             mongo_response = self.read(query=query, target=target)
