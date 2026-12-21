@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [6.2.0] - 2026-12-21
+
 ### Added
 
 - CI: run pytest on Python 3.12 against Elasticsearch `8.19.26`
@@ -708,7 +710,8 @@ as per the xAPI specification
 - Add optional sentry integration
 - Distribute Arnold's tray to deploy Ralph in a k8s cluster as cronjobs
 
-[unreleased]: https://github.com/openfun/ralph/compare/v6.1.0...main
+[unreleased]: https://github.com/openfun/ralph/compare/v6.2.0...main
+[6.2.0]: https://github.com/openfun/ralph/compare/v6.1.0...v6.2.0
 [6.1.0]: https://github.com/openfun/ralph/compare/v6.0.1...v6.1.0
 [6.0.1]: https://github.com/openfun/ralph/compare/v6.0.0...v6.0.1
 [6.0.0]: https://github.com/openfun/ralph/compare/v5.1.0...v6.0.0

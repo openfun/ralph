@@ -4,7 +4,7 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Unreleased — LRS restrict-by-authority and restrict-by-scopes default on
+### 6.2.0 — LRS restrict-by-authority and restrict-by-scopes default on
 
 `RALPH_LRS_RESTRICT_BY_AUTHORITY` and `RALPH_LRS_RESTRICT_BY_SCOPES`
 default to **True** (Helm `lrs.auth.restrictByAuthority` /
@@ -25,7 +25,7 @@ Helm: `lrs.auth.restrictByAuthority: false` and
 (`statements/write`, `statements/read` or `statements/read/mine`, or
 `all`). Empty `scopes: []` is no longer enough to call the LRS HTTP API.
 
-### Unreleased — LRS read indexes and Elasticsearch mappings
+### 6.2.0 — LRS read indexes and Elasticsearch mappings
 
 The LRS backends now create read indexes on first use:
 
@@ -45,14 +45,14 @@ The LRS backends now create read indexes on first use:
 CLI `ralph write -b es|mongo|clickhouse` is unchanged (data backends,
 not LRS).
 
-### Unreleased — OIDC IdP HTTP does not block the event loop
+### 6.2.0 — OIDC IdP HTTP does not block the event loop
 
 OpenID Connect discovery, JWKS, introspection and `/userinfo` still use
 the blocking `requests` library, but Ralph runs them in a worker thread
 so async LRS routes stay responsive while the IdP is slow. HTTP status
 mapping is unchanged (401 vs 503).
 
-### Unreleased — Sentry and access logs (personal data)
+### 6.2.0 — Sentry and access logs (personal data)
 
 Sentry no longer attaches HTTP request bodies
 (`max_request_body_size=never`). Query strings and `Authorization`
@@ -68,14 +68,14 @@ The LRS HTTP API still has no statement DELETE. Operators erase stored
 statements in Elasticsearch, MongoDB, ClickHouse or the filesystem
 backend; see `docs/tutorials/lrs/personal-data.md`.
 
-### Unreleased — Disabled auth backends are not executed
+### 6.2.0 — Disabled auth backends are not executed
 
 `RALPH_RUNSERVER_AUTH_BACKENDS` now controls which verifiers run, not
 only which result is kept. A Bearer token on a Basic-only LRS no longer
 contacts the identity provider (HTTP 401, not 503 if the IdP is down).
 A Basic header on an OIDC-only LRS no longer reads `auth.json`.
 
-### Unreleased — OIDC discovery, JWKS rotation, IdP errors
+### 6.2.0 — OIDC discovery, JWKS rotation, IdP errors
 
 OIDC discovery and JWKS are cached with `RALPH_AUTH_OIDC_CACHE_TTL`
 (default 60 s), not forever. An unknown JWT `kid` triggers a JWKS
@@ -86,14 +86,14 @@ responds **503** (`Identity provider unavailable`) instead of 401.
 Invalid tokens remain **401**. Cached token introspection is rejected
 once `exp` is in the past.
 
-### Unreleased — Basic auth cache and auth.json reload
+### 6.2.0 — Basic auth cache and auth.json reload
 
 HTTP Basic no longer keeps the password in the in-memory cache key.
 `auth.json` is re-read when its modification time changes: adding or
 removing a user takes effect on the next request without restart and
 without waiting for `RALPH_AUTH_CACHE_TTL` (default 3600 s).
 
-### Unreleased — GET pagination cursor bound to LRS target
+### 6.2.0 — GET pagination cursor bound to LRS target
 
 `GET /xAPI/statements` `more` links now carry a signed `pit_id` bound to
 the user's store (`target`). Reusing another user's cursor, a raw
@@ -105,14 +105,14 @@ Optional `RALPH_LRS_PAGINATION_KEY` shares the HMAC key across replicas.
 When unset, the key is derived from `AUTH_FILE`. Set the variable for
 OIDC-only deployments (no auth file) or if `auth.json` changes often.
 
-### Unreleased — xAPI forwarding after successful write
+### 6.2.0 — xAPI forwarding after successful write
 
 POST and PUT forward to configured LRS targets only after the statement
 is stored locally. HTTP 409, 500, and idempotent 204 (already stored,
 equivalent) do not forward. Partial-success POST forwards only the
 statements that were inserted.
 
-### Unreleased — POST/PUT body and batch size limits
+### 6.2.0 — POST/PUT body and batch size limits
 
 LRS POST and PUT now reject oversized payloads:
 
@@ -128,7 +128,7 @@ The defaults cover large bulk POSTs (up to 10 000 statements). Increase
 the values or set `0` for bigger lots. A reverse proxy
 `client_max_body_size` can sit in front of these limits.
 
-### Unreleased — concurrent PUT/POST of the same statement id
+### 6.2.0 — concurrent PUT/POST of the same statement id
 
 LRS POST and PUT now write with Elasticsearch `create` instead of
 `index`. Two concurrent inserts of the same statement id no longer
@@ -137,7 +137,7 @@ stored statement differs, or 204 if it is equivalent. Sequential
 idempotent PUTs of the same statement are unchanged (204). Elasticsearch
 does not need an opt-in flag: `_id` is already unique.
 
-### Unreleased — optional unique MongoDB statement ids
+### 6.2.0 — optional unique MongoDB statement ids
 
 Default stays **off** (`RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS=false`):
 same behaviour as before. Mongo `_id` still includes the timestamp, so
@@ -168,7 +168,7 @@ statement with the same id returns HTTP 409.
 `ralph write -b mongo` (CLI data backend) is unchanged and does not
 read this flag.
 
-### Unreleased — optional unique ClickHouse event ids
+### 6.2.0 — optional unique ClickHouse event ids
 
 Default stays **off** (`RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS=false`):
 same behaviour as before. The tutorial table stays `MergeTree ORDER BY
