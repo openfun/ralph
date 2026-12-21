@@ -2,12 +2,14 @@
 
 import logging
 from functools import reduce
-from typing import Generator, Iterator, List, Optional, Union
+from io import IOBase
+from typing import Generator, Iterable, Iterator, List, Optional, Union
 
 from clickhouse_connect.driver.exceptions import ClickHouseError
 from pydantic_settings import SettingsConfigDict
 
 import ralph.conf
+from ralph.backends.data.base import BaseOperationType
 from ralph.backends.data.clickhouse import (
     ClickHouseDataBackend,
     ClickHouseDataBackendSettings,
@@ -25,6 +27,7 @@ from ralph.exceptions import BackendException, BackendParameterException
 
 logger = logging.getLogger(__name__)
 
+EVENT_ID_SKIP_INDEX = "idx_event_id"
 UNIQUE_EVENT_IDS_ENGINE_MSG = (
     "Cannot enable RALPH_LRS_CLICKHOUSE_UNIQUE_EVENT_IDS: "
     "table {table} uses {engine}, not ReplacingMergeTree. "
@@ -87,10 +90,47 @@ class ClickHouseLRSBackend(
             raise BackendException(msg)
         checked.add(table)
 
+    def ensure_event_id_skip_index(self, target: Optional[str] = None) -> None:
+        """Add a bloom-filter skip index on ``event_id`` for GET-by-id lookups."""
+        table = self._validated_table(target)
+        try:
+            result = self.client.query(
+                "SELECT name FROM system.data_skipping_indices "
+                "WHERE database = {db:String} AND table = {tbl:String} "
+                "AND name = {name:String}",
+                parameters={
+                    "db": self.database,
+                    "tbl": table,
+                    "name": EVENT_ID_SKIP_INDEX,
+                },
+            )
+            if list(result.named_results()):
+                return
+            self.client.command(
+                f"ALTER TABLE {self.database}.{table} "
+                f"ADD INDEX {EVENT_ID_SKIP_INDEX} event_id "
+                "TYPE bloom_filter GRANULARITY 4"
+            )
+        except ClickHouseError as error:
+            logger.warning("Could not ensure ClickHouse event_id skip index: %s", error)
+
+    def write(
+        self,
+        data: Union[IOBase, Iterable[bytes], Iterable[dict]],
+        target: Optional[str] = None,
+        chunk_size: Optional[int] = None,
+        ignore_errors: bool = False,
+        operation_type: Optional[BaseOperationType] = None,
+    ) -> int:
+        """Write statements; ensure the event_id skip index exists."""
+        self.ensure_event_id_skip_index(target=target)
+        return super().write(data, target, chunk_size, ignore_errors, operation_type)
+
     def query_statements(
         self, params: RalphStatementsQuery, target: Optional[str] = None
     ) -> StatementQueryResult:
         """Return the statements query payload using xAPI parameters."""
+        self.ensure_event_id_skip_index(target=target)
         if ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS:
             self.ensure_replacing_mergetree(target=target)
         ch_params = params.model_dump(exclude_none=True)
@@ -182,6 +222,7 @@ class ClickHouseLRSBackend(
         self, ids: List[str], target: Optional[str] = None
     ) -> Iterator[dict]:
         """Yield statements with matching ids from the backend."""
+        self.ensure_event_id_skip_index(target=target)
         if ralph.conf.settings.LRS_CLICKHOUSE_UNIQUE_EVENT_IDS:
             self.ensure_replacing_mergetree(target=target)
 

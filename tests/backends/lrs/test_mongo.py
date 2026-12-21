@@ -686,3 +686,16 @@ def test_backends_lrs_mongo_unique_flag_blocks_second_insert(
     with pytest.raises(BackendException):
         backend.write([mock_statement(id_=statement_id, verb=2, timestamp=2)])
     backend.close()
+
+
+def test_backends_lrs_mongo_write_creates_read_indexes(mongo, mongo_lrs_backend):
+    """LRS writes must create non-unique read indexes even when unique-id is off."""
+    backend = mongo_lrs_backend()
+    names_before = {index["name"] for index in backend.collection.list_indexes()}
+    assert "statement_id" not in names_before
+    assert "statement_timestamp" not in names_before
+    assert backend.write([mock_statement()]) == 1
+    names = {index["name"] for index in backend.collection.list_indexes()}
+    assert "statement_id" in names
+    assert "statement_timestamp" in names
+    backend.close()

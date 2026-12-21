@@ -17,6 +17,8 @@ from ralph.backends.lrs.base import (
     StatementQueryResult,
 )
 from ralph.backends.lrs.mongo import (
+    STATEMENT_ID_INDEX,
+    STATEMENT_TIMESTAMP_INDEX,
     UNIQUE_STATEMENT_ID_DUPES_MSG,
     UNIQUE_STATEMENT_ID_INDEX,
     MongoLRSBackend,
@@ -47,6 +49,21 @@ class AsyncMongoLRSBackend(
             logger.error(UNIQUE_STATEMENT_ID_DUPES_MSG)
             raise BackendException(UNIQUE_STATEMENT_ID_DUPES_MSG) from error
 
+    async def ensure_read_indexes(self, target: Optional[str] = None) -> None:
+        """Create non-unique indexes used by LRS GET (id lookup and timestamp sort)."""
+        collection = self._get_target_collection(target)
+        names = {index["name"] async for index in collection.list_indexes()}
+        if UNIQUE_STATEMENT_ID_INDEX not in names and STATEMENT_ID_INDEX not in names:
+            await collection.create_index(
+                [("_source.id", ASCENDING)],
+                name=STATEMENT_ID_INDEX,
+            )
+        if STATEMENT_TIMESTAMP_INDEX not in names:
+            await collection.create_index(
+                [("_source.timestamp", ASCENDING), ("_id", ASCENDING)],
+                name=STATEMENT_TIMESTAMP_INDEX,
+            )
+
     async def write(  # noqa: PLR0913
         self,
         data: Union[IOBase, Iterable[bytes], Iterable[dict]],
@@ -60,6 +77,7 @@ class AsyncMongoLRSBackend(
         # Look up at call time: tests/api/test_cors.py reloads ralph.conf.
         if ralph.conf.settings.LRS_MONGO_UNIQUE_STATEMENT_IDS:
             await self.ensure_unique_statement_id_index(target=target)
+        await self.ensure_read_indexes(target=target)
         return await super().write(
             data, target, chunk_size, ignore_errors, operation_type, concurrency
         )
@@ -68,6 +86,7 @@ class AsyncMongoLRSBackend(
         self, params: RalphStatementsQuery, target: Optional[str] = None
     ) -> StatementQueryResult:
         """Return the statements query payload using xAPI parameters."""
+        await self.ensure_read_indexes(target=target)
         query = MongoLRSBackend.get_query(params)
         try:
             mongo_response = [
@@ -94,6 +113,7 @@ class AsyncMongoLRSBackend(
         self, ids: List[str], target: Optional[str] = None
     ) -> AsyncIterator[dict]:
         """Yield statements with matching ids from the backend."""
+        await self.ensure_read_indexes(target=target)
         query = self.query_class(filter={"_source.id": {"$in": ids}})
         try:
             async for document in self.read(query=query, target=target):

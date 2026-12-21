@@ -77,6 +77,10 @@ Let's add the service of your choice to the `docker-compose.yml` file:
         http PUT :9200/statements
         ```
 
+    On first LRS write, Ralph applies mappings: `timestamp` is a date,
+    and xAPI `extensions` are `flattened` so IRI keys cannot explode
+    the Elasticsearch mapping.
+
 === "Mongo"
 
     ``` yaml title="docker-compose.yml" hl_lines="4-11 17-18"
@@ -174,7 +178,8 @@ Let's add the service of your choice to the `docker-compose.yml` file:
           echo "CREATE TABLE xapi.xapi_events_all (
             event_id UUID NOT NULL,
             emission_time DateTime64(6) NOT NULL,
-            event String NOT NULL
+            event String NOT NULL,
+            INDEX idx_event_id event_id TYPE bloom_filter GRANULARITY 4
             )
             ENGINE MergeTree ORDER BY (emission_time, event_id)
             PRIMARY KEY (emission_time, event_id)" | \
@@ -185,7 +190,8 @@ Let's add the service of your choice to the `docker-compose.yml` file:
           echo "CREATE TABLE xapi.xapi_events_all (
             event_id UUID NOT NULL,
             emission_time DateTime64(6) NOT NULL,
-            event String NOT NULL
+            event String NOT NULL,
+            INDEX idx_event_id event_id TYPE bloom_filter GRANULARITY 4
             )
             ENGINE MergeTree ORDER BY (emission_time, event_id)
             PRIMARY KEY (emission_time, event_id)" | \

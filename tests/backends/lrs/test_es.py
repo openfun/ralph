@@ -13,6 +13,7 @@ from ralph.backends.lrs.es import ESLRSBackend
 from ralph.exceptions import BackendException
 
 from tests.fixtures.backends import ES_TEST_FORWARDING_INDEX, ES_TEST_INDEX
+from tests.helpers import mock_statement
 
 
 def test_backends_lrs_es_default_instantiation(monkeypatch, fs):
@@ -806,3 +807,21 @@ def test_backends_lrs_es_query_statements_by_ids_with_multiple_indexes(
 
     backend_1.close()
     backend_2.close()
+
+
+def test_backends_lrs_es_write_flattens_extension_mappings(es, es_lrs_backend):
+    """LRS writes must map xAPI ``extensions`` as flattened (no mapping explosion)."""
+    backend = es_lrs_backend()
+    statement = mock_statement()
+    statement["context"] = {
+        "extensions": {"https://example.com/ext": {"nested": "value"}}
+    }
+    assert backend.write([statement]) == 1
+    es.indices.refresh(index=ES_TEST_INDEX)
+    mapping = es.indices.get_mapping(index=ES_TEST_INDEX)
+    properties = mapping[ES_TEST_INDEX]["mappings"].get("properties", {})
+    extensions = (
+        properties.get("context", {}).get("properties", {}).get("extensions", {})
+    )
+    assert extensions.get("type") == "flattened"
+    backend.close()

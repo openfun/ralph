@@ -1,10 +1,13 @@
 """Elasticsearch LRS backend for Ralph."""
 
 import logging
-from typing import Iterator, List, Optional, Union
+from io import IOBase
+from typing import Iterable, Iterator, List, Optional, Union
 
+from elasticsearch import ApiError, TransportError
 from pydantic_settings import SettingsConfigDict
 
+from ralph.backends.data.base import BaseOperationType
 from ralph.backends.data.es import (
     ESDataBackend,
     ESDataBackendSettings,
@@ -24,6 +27,33 @@ from ralph.exceptions import BackendException, BackendParameterException
 
 logger = logging.getLogger(__name__)
 
+LRS_MAPPINGS = {
+    "dynamic": True,
+    "dynamic_templates": [
+        {
+            "xapi_extensions": {
+                "match": "extensions",
+                "mapping": {"type": "flattened"},
+            }
+        }
+    ],
+    "properties": {
+        "timestamp": {"type": "date"},
+    },
+}
+
+
+def lrs_mappings_applied(mapping_response) -> bool:
+    """Return True if the index already has the xAPI extensions flattened template."""
+    try:
+        mappings = next(iter(mapping_response.values()))["mappings"]
+    except (StopIteration, KeyError, TypeError):
+        return False
+    for template in mappings.get("dynamic_templates") or []:
+        if "xapi_extensions" in template:
+            return True
+    return False
+
 
 class ESLRSBackendSettings(BaseLRSBackendSettings, ESDataBackendSettings):
     """Elasticsearch LRS backend default configuration."""
@@ -36,6 +66,37 @@ class ESLRSBackendSettings(BaseLRSBackendSettings, ESDataBackendSettings):
 
 class ESLRSBackend(BaseLRSBackend[ESLRSBackendSettings], ESDataBackend):
     """Elasticsearch LRS backend implementation."""
+
+    def ensure_index_mappings(self, target: Optional[str] = None) -> None:
+        """Flatten ``extensions`` and type ``timestamp`` on the target index."""
+        index = target if target else self.settings.DEFAULT_INDEX
+        try:
+            if self.client.indices.exists(index=index):
+                if lrs_mappings_applied(self.client.indices.get_mapping(index=index)):
+                    return
+                self.client.indices.put_mapping(
+                    index=index,
+                    dynamic_templates=LRS_MAPPINGS["dynamic_templates"],
+                    properties=LRS_MAPPINGS["properties"],
+                )
+            else:
+                self.client.indices.create(index=index, mappings=LRS_MAPPINGS)
+        except (ApiError, TransportError, TypeError, ValueError) as error:
+            logger.warning(
+                "Could not apply LRS Elasticsearch mappings on %s: %s", index, error
+            )
+
+    def write(
+        self,
+        data: Union[IOBase, Iterable[bytes], Iterable[dict]],
+        target: Optional[str] = None,
+        chunk_size: Optional[int] = None,
+        ignore_errors: bool = False,
+        operation_type: Optional[BaseOperationType] = None,
+    ) -> int:
+        """Write statements after applying LRS mappings."""
+        self.ensure_index_mappings(target=target)
+        return super().write(data, target, chunk_size, ignore_errors, operation_type)
 
     def query_statements(
         self, params: RalphStatementsQuery, target: Optional[str] = None
