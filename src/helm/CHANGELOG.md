@@ -9,11 +9,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-21
+
 ### Changed
 
 - Access logs drop query strings (`ralph.logger.DropQueryStringFilter`)
 - Default `lrs.auth.restrictByAuthority` and `restrictByScope` to
   `true` (set `false` to keep an open LRS)
+- Upgrade appVersion to `6.2.0`
 
 ## [0.6.2] - 2026-12-08
 
@@ -116,6 +119,7 @@ and this project adheres to
 - Add an official Helm Chart (experimental)
 
 [unreleased]: https://github.com/openfun/ralph/tree/main/src/helm
+[0.6.3]: https://github.com/openfun/ralph/releases/tag/v0.6.3-helm
 [0.6.2]: https://github.com/openfun/ralph/releases/tag/v0.6.2-helm
 [0.6.1]: https://github.com/openfun/ralph/releases/tag/v0.6.1-helm
 [0.6.0]: https://github.com/openfun/ralph/releases/tag/v0.6.0-helm
