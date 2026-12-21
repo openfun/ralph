@@ -3386,6 +3386,9 @@ and this project adheres to
   erasure; the HTTP API still has no DELETE)</li>
 <li>Docs: GitHub-visible OpenAPI link on the LRS HTTP server page (MkDocs
   still renders the OAD widget on the published site)</li>
+<li>LRS: create Mongo read indexes (<code>statement_id</code>, <code>statement_timestamp</code>),
+  a ClickHouse skip index on <code>event_id</code>, and Elasticsearch mappings
+  that store xAPI <code>extensions</code> as <code>flattened</code></li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
@@ -3421,6 +3424,10 @@ and this project adheres to
 <li>Logs: uvicorn access lines drop the query string (no <code>agent=</code> / <code>mbox</code>)</li>
 <li>Auth: run OIDC IdP HTTP in a worker thread so async LRS routes are not
   blocked by blocking <code>requests</code></li>
+<li>Backends: LRS GET no longer table-scans Mongo <code>_source.id</code> /
+  timestamp; ClickHouse GET by id uses a bloom-filter skip index;
+  Elasticsearch maps <code>extensions</code> as flattened so IRI keys cannot
+  explode the mapping</li>
 </ul>
 <h2 id="610_-_2026-12-08"><a href="https://github.com/openfun/ralph/compare/v6.0.1...v6.1.0">6.1.0</a> - 2026-12-08<a class="headerlink" href="#610_-_2026-12-08" title="Permanent link">&para;</a></h2>
 <h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>

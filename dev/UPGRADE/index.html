@@ -1120,6 +1120,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_lrs_read_indexes_and_elasticsearch_mappings" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — LRS read indexes and Elasticsearch mappings
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_oidc_idp_http_does_not_block_the_event_loop" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — OIDC IdP HTTP does not block the event loop
@@ -1514,6 +1523,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_lrs_read_indexes_and_elasticsearch_mappings" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — LRS read indexes and Elasticsearch mappings
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_oidc_idp_http_does_not_block_the_event_loop" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — OIDC IdP HTTP does not block the event loop
@@ -1802,6 +1820,24 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_lrs_read_indexes_and_elasticsearch_mappings">Unreleased — LRS read indexes and Elasticsearch mappings<a class="headerlink" href="#unreleased_lrs_read_indexes_and_elasticsearch_mappings" title="Permanent link">&para;</a></h3>
+<p>The LRS backends now create read indexes on first use:</p>
+<ul>
+<li>MongoDB: non-unique <code>statement_id</code> on <code>_source.id</code> and
+  <code>statement_timestamp</code> on <code>(_source.timestamp, _id)</code>. The optional
+  unique <code>_source.id</code> flag (<code>RALPH_LRS_MONGO_UNIQUE_STATEMENT_IDS</code>) is
+  unchanged.</li>
+<li>ClickHouse: skip index <code>idx_event_id</code> (<code>bloom_filter</code>) on <code>event_id</code>.
+  New granules use it automatically. For rows already on disk, run
+  <code>ALTER TABLE … MATERIALIZE INDEX idx_event_id</code> once.</li>
+<li>Elasticsearch: on LRS write, Ralph creates the target index (if
+  missing) or updates mappings: <code>timestamp</code> as a date and <code>extensions</code>
+  as <code>flattened</code> so IRI keys cannot explode the mapping. Existing
+  indexes whose <code>extensions</code> field is already an <code>object</code> keep that
+  mapping; create a new index (or reindex) to apply flattened.</li>
+</ul>
+<p>CLI <code>ralph write -b es|mongo|clickhouse</code> is unchanged (data backends,
+not LRS).</p>
 <h3 id="unreleased_oidc_idp_http_does_not_block_the_event_loop">Unreleased — OIDC IdP HTTP does not block the event loop<a class="headerlink" href="#unreleased_oidc_idp_http_does_not_block_the_event_loop" title="Permanent link">&para;</a></h3>
 <p>OpenID Connect discovery, JWKS, introspection and <code>/userinfo</code> still use
 the blocking <code>requests</code> library, but Ralph runs them in a worker thread
