@@ -9,6 +9,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Elasticsearch `data-lake.yml` example version `8.8.1` → `8.19.26`
+
 ## [0.6.3] - 2026-12-21
 
 ### Changed

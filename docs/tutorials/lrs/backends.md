@@ -8,11 +8,11 @@ Ralph LRS supports the following databases:
 - Mongo
 - ClickHouse
 
-The versions in the examples below are the images Ralph tests in CI.
+The versions in the examples below match Compose defaults.
 See [Supported data sources](../../features/supported-data-sources.md)
-for the full matrix, driver pins, and the upgrade roadmap (newer
-versions are added in parallel; current CI images are not dropped
-until the replacement is green).
+for the full matrix, driver pins, and the upgrade roadmap. CircleCI
+`test` still runs the previous images in parallel until they are
+dropped.
 
 Let's add the service of your choice to the `docker-compose.yml` file:
 
@@ -23,7 +23,7 @@ Let's add the service of your choice to the `docker-compose.yml` file:
 
     services:
       db:
-        image: elasticsearch:8.8.1
+        image: elasticsearch:8.19.26
         environment:
           discovery.type: single-node
           xpack.security.enabled: "false"
@@ -88,7 +88,7 @@ Let's add the service of your choice to the `docker-compose.yml` file:
 
     services:
       db:
-        image: mongo:5.0.9
+        image: mongo:8.0.38
         ports:
           - "27017:27017"
         healthcheck:
@@ -127,7 +127,7 @@ Let's add the service of your choice to the `docker-compose.yml` file:
 
     services:
       db:
-        image: clickhouse/clickhouse-server:23.1.1.3077-alpine
+        image: clickhouse/clickhouse-server:26.8.57.3-alpine
         environment:
           CLICKHOUSE_DB: xapi
           CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1

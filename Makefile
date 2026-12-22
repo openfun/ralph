@@ -6,12 +6,13 @@ SHELL := /bin/bash
 DOCKER_UID           = $(shell id -u)
 DOCKER_GID           = $(shell id -g)
 DOCKER_USER          = $(DOCKER_UID):$(DOCKER_GID)
-# LRS database images. Defaults are the currently supported (CI) versions.
-# Override to run local no-regression against another server, e.g.
-#   make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.19.0
-RALPH_ES_IMAGE         ?= elasticsearch:8.8.1
-RALPH_MONGO_IMAGE      ?= mongo:5.0.9
-RALPH_CLICKHOUSE_IMAGE ?= clickhouse/clickhouse-server:23.1.1.3077-alpine
+# LRS database images. Defaults match Compose / Helm. CircleCI `test`
+# still uses elasticsearch:8.8.1 / mongo:5.0.9 / ClickHouse 23.1 until
+# those images are dropped. Override to run against another server, e.g.
+#   make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.8.1
+RALPH_ES_IMAGE         ?= elasticsearch:8.19.26
+RALPH_MONGO_IMAGE      ?= mongo:8.0.38
+RALPH_CLICKHOUSE_IMAGE ?= clickhouse/clickhouse-server:26.8.57.3-alpine
 COMPOSE              = DOCKER_USER=$(DOCKER_USER) \
 	RALPH_ES_IMAGE=$(RALPH_ES_IMAGE) \
 	RALPH_MONGO_IMAGE=$(RALPH_MONGO_IMAGE) \
@@ -316,7 +317,7 @@ PYTEST_LRS_ES = $(PYTEST_LRS_API) $(PYTEST_LRS_ES_BACKENDS)
 PYTEST_LRS_MONGO = $(PYTEST_LRS_API) $(PYTEST_LRS_MONGO_BACKENDS)
 PYTEST_LRS_CLICKHOUSE = $(PYTEST_LRS_API) $(PYTEST_LRS_CLICKHOUSE_BACKENDS)
 
-test-lrs-baseline: ## no-regression on currently supported DB images
+test-lrs-baseline: ## no-regression on Compose default DB images
 test-lrs-baseline: run-databases
 	@echo "=== baseline ES=$(RALPH_ES_IMAGE) Mongo=$(RALPH_MONGO_IMAGE) CH=$(RALPH_CLICKHOUSE_IMAGE) ==="
 	$(COMPOSE_TEST_RUN_APP) pytest \

@@ -4,6 +4,31 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — Compose / Helm database image defaults
+
+`docker-compose.yml`, Makefile, LRS backend tutorial examples, and Helm
+`data-lake.yml` now default to:
+
+- Elasticsearch `8.19.26` (was `8.8.1`)
+- MongoDB `8.0.38` (was `5.0.9`)
+- ClickHouse `26.8.57.3-alpine` (was `23.1.1.3077-alpine`)
+
+CircleCI `test` jobs still use the previous images until they are
+dropped. Elasticsearch **9** is not the Compose default (`9.5.7` stays
+an additive CI job). The Python client pin stays
+`elasticsearch[async]>=8.0.0,<9.0.0`. `clickhouse-connect<0.8` is
+unchanged.
+
+**MongoDB:** do not start `8.0` on a volume whose
+featureCompatibilityVersion is still 5.0, 6.0, or 7.0. Wipe Compose
+volumes (`docker compose down -v`) or upgrade in-place **5 → 6 → 7 →
+8**. Skipping a major fails with exit 62.
+
+**Elasticsearch:** 8.8.1 → 8.19.26 is an 8.x hop. Recreate local
+Compose volumes if the old cluster does not rejoin.
+
+**ClickHouse:** use a new volume for 26.8 locally.
+
 ### 6.2.0 — LRS restrict-by-authority and restrict-by-scopes default on
 
 `RALPH_LRS_RESTRICT_BY_AUTHORITY` and `RALPH_LRS_RESTRICT_BY_SCOPES`

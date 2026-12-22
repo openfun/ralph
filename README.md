@@ -49,9 +49,9 @@ Ralph is a toolbox for your learning analytics, it can be used as a:
 
 | Engine | Support | Supported versions | Restore |
 | --- | --- | --- | --- |
-| Elasticsearch | ✅ Stable | 8.8 (CI: `8.8.1`; local: `8.19.26`, `9.5.7`) | n/a |
-| MongoDB | ✅ Stable | 5.0 (CI: `5.0.9`; local: `6.0.28`, `7.0.48`, `8.0.38`) | n/a |
-| ClickHouse | ✅ Stable | 23.1 (CI: `23.1.1.3077-alpine`; local: `26.8.57.3-alpine`) | n/a |
+| Elasticsearch | ✅ Stable | 8.19 (Compose/Helm: `8.19.26`; CI `test`: `8.8.1`; additive: `9.5.7`) | n/a |
+| MongoDB | ✅ Stable | 8.0 (Compose/Helm: `8.0.38`; CI `test`: `5.0.9`; additive: `6.0.28`, `7.0.48`) | n/a |
+| ClickHouse | ✅ Stable | 26.8 (Compose/Helm: `26.8.57.3-alpine`; CI `test`: `23.1.1.3077-alpine`) | n/a |
 
 These are the LRS database versions Ralph tests in CI. Filesystem, S3, Swift,
 LDP, HTTP LRS and WebSocket backends are also supported. Full matrix, driver
