@@ -93,7 +93,7 @@
             
   <!-- the following line is displayed in the announcement bar -->
 <!-- keep length under 164 characters (less HTML tags) to fit on 1280px desktop window -->
-🌟 Big News! Ralph 6.2 is here. Don't forget to check out our
+🌟 Big News! Ralph 6.2.1 is here. Don't forget to check out our
 <a href=https://github.com/openfun/ralph/blob/main/UPGRADE.md>migration guide</a>
 for a seamless transition. 🚀
 
@@ -1582,11 +1582,12 @@ You may want to edit the generated <code>.env</code> file to set up available ba
 <p>Defaults are provided for some environment variables that you can use by uncommenting them.</p>
 </div>
 <h2 id="backends">Backends<a class="headerlink" href="#backends" title="Permanent link">&para;</a></h2>
-<p>Ralph&rsquo;s Compose and CI database images are the <strong>supported</strong> LRS versions.
-See <a href="../../features/supported-data-sources/">Supported data sources</a>.
+<p>Ralph&rsquo;s Compose defaults match CircleCI <code>test</code> (Elasticsearch 8.19,
+MongoDB 8.0, ClickHouse 26.8). See
+<a href="../../features/supported-data-sources/">Supported data sources</a>.
 Before changing a database image, run the local no-regression gates:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>make<span class="w"> </span>test-lrs-baseline
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>make<span class="w"> </span>test-lrs-es<span class="w"> </span><span class="nv">RALPH_ES_IMAGE</span><span class="o">=</span>elasticsearch:8.19.0<span class="w">   </span><span class="c1"># example hop</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>make<span class="w"> </span>test-lrs-es<span class="w"> </span><span class="nv">RALPH_ES_IMAGE</span><span class="o">=</span>elasticsearch:9.5.7<span class="w">   </span><span class="c1"># additive CI image</span>
 </span></code></pre></div>
 <p>A currently tested image is not removed until the new one is green <strong>and</strong>
 the baseline still is.</p>

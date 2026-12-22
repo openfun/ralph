@@ -93,7 +93,7 @@
             
   <!-- the following line is displayed in the announcement bar -->
 <!-- keep length under 164 characters (less HTML tags) to fit on 1280px desktop window -->
-🌟 Big News! Ralph 6.2 is here. Don't forget to check out our
+🌟 Big News! Ralph 6.2.1 is here. Don't forget to check out our
 <a href=https://github.com/openfun/ralph/blob/main/UPGRADE.md>migration guide</a>
 for a seamless transition. 🚀
 
@@ -1120,6 +1120,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#621_database_image_defaults_and_circleci_drop" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.1 — database image defaults and CircleCI drop
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#620_lrs_restrict-by-authority_and_restrict-by-scopes_default_on" class="md-nav__link">
     <span class="md-ellipsis">
       6.2.0 — LRS restrict-by-authority and restrict-by-scopes default on
@@ -1532,6 +1541,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#621_database_image_defaults_and_circleci_drop" class="md-nav__link">
+    <span class="md-ellipsis">
+      6.2.1 — database image defaults and CircleCI drop
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#620_lrs_restrict-by-authority_and_restrict-by-scopes_default_on" class="md-nav__link">
     <span class="md-ellipsis">
       6.2.0 — LRS restrict-by-authority and restrict-by-scopes default on
@@ -1838,6 +1856,26 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="621_database_image_defaults_and_circleci_drop">6.2.1 — database image defaults and CircleCI drop<a class="headerlink" href="#621_database_image_defaults_and_circleci_drop" title="Permanent link">&para;</a></h3>
+<p><code>docker-compose.yml</code>, Makefile, LRS backend tutorial examples, Helm
+<code>data-lake.yml</code>, and CircleCI <code>test</code> (Python 3.9–3.12) now use:</p>
+<ul>
+<li>Elasticsearch <code>8.19.26</code> (was <code>8.8.1</code>)</li>
+<li>MongoDB <code>8.0.38</code> (was <code>5.0.9</code>)</li>
+<li>ClickHouse <code>26.8.57.3-alpine</code> (was <code>23.1.1.3077-alpine</code>)</li>
+</ul>
+<p>CircleCI no longer exercises <code>elasticsearch:8.8.1</code>, <code>mongo:5.0.9</code>, or
+ClickHouse <code>23.1</code>. Elasticsearch <strong>9</strong> is not the Compose / CI default
+(<code>9.5.7</code> stays an additive job). The Python client pin stays
+<code>elasticsearch[async]&gt;=8.0.0,&lt;9.0.0</code>. <code>clickhouse-connect&lt;0.8</code> is
+unchanged.</p>
+<p><strong>MongoDB:</strong> do not start <code>8.0</code> on a volume whose
+featureCompatibilityVersion is still 5.0, 6.0, or 7.0. Wipe Compose
+volumes (<code>docker compose down -v</code>) or upgrade in-place <strong>5 → 6 → 7 →
+8</strong>. Skipping a major fails with exit 62.</p>
+<p><strong>Elasticsearch:</strong> 8.8.1 → 8.19.26 is an 8.x hop. Recreate local
+Compose volumes if the old cluster does not rejoin.</p>
+<p><strong>ClickHouse:</strong> use a new volume for 26.8 locally.</p>
 <h3 id="620_lrs_restrict-by-authority_and_restrict-by-scopes_default_on">6.2.0 — LRS restrict-by-authority and restrict-by-scopes default on<a class="headerlink" href="#620_lrs_restrict-by-authority_and_restrict-by-scopes_default_on" title="Permanent link">&para;</a></h3>
 <p><code>RALPH_LRS_RESTRICT_BY_AUTHORITY</code> and <code>RALPH_LRS_RESTRICT_BY_SCOPES</code>
 default to <strong>True</strong> (Helm <code>lrs.auth.restrictByAuthority</code> /
