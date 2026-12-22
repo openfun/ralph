@@ -1398,12 +1398,12 @@ for a seamless transition. 🚀
 
 <h1 id="supported_data_sources">Supported data sources<a class="headerlink" href="#supported_data_sources" title="Permanent link">&para;</a></h1>
 <p>Ralph talks to several storage backends. <strong>Supported versions</strong> are the
-server versions exercised in CI. The CircleCI <code>test</code> matrix, Compose
-defaults, and the Helm <code>data-lake</code> manifest stay on the <strong>baseline</strong>
-images. Extra CircleCI jobs may run a newer image <strong>in parallel</strong>
-without changing those defaults. They are not a promise about every
-deployment: production stacks (for example at FUN) must be inventoried
-separately.</p>
+server versions exercised in CI. Compose defaults and the Helm
+<code>data-lake</code> manifest use the <strong>Compose / Helm</strong> column. The CircleCI
+<code>test</code> matrix still uses the previous <strong>baseline</strong> images until they
+are dropped. Extra CircleCI jobs run additional images <strong>in parallel</strong>.
+They are not a promise about every deployment: production stacks (for
+example at FUN) must be inventoried separately.</p>
 <p>Python extras and driver pins live in <a href="https://github.com/openfun/ralph/blob/main/pyproject.toml"><code>pyproject.toml</code></a>.
 A driver constraint is <strong>not</strong> a certification of every server in that range.</p>
 <h2 id="lrs_databases">LRS databases<a class="headerlink" href="#lrs_databases" title="Permanent link">&para;</a></h2>
@@ -1413,9 +1413,9 @@ A driver constraint is <strong>not</strong> a certification of every server in t
 <tr>
 <th>Engine</th>
 <th>Support</th>
-<th>CI / Compose default</th>
+<th>Compose / Helm</th>
+<th>CircleCI <code>test</code></th>
 <th>CI additive</th>
-<th>Locally verified</th>
 <th>Python extra</th>
 </tr>
 </thead>
@@ -1423,25 +1423,25 @@ A driver constraint is <strong>not</strong> a certification of every server in t
 <tr>
 <td>Elasticsearch</td>
 <td>✅ Stable</td>
+<td><code>elasticsearch:8.19.26</code></td>
 <td><code>elasticsearch:8.8.1</code></td>
 <td><code>8.19.26</code> (<code>test-es-8.19</code>), <code>9.5.7</code> (<code>test-es-9.5</code>) (Python 3.12)</td>
-<td>—</td>
 <td><code>backend-es</code></td>
 </tr>
 <tr>
 <td>MongoDB</td>
 <td>✅ Stable</td>
+<td><code>mongo:8.0.38</code></td>
 <td><code>mongo:5.0.9</code></td>
 <td><code>6.0.28</code> (<code>test-mongo-6</code>), <code>7.0.48</code> (<code>test-mongo-7</code>), <code>8.0.38</code> (<code>test-mongo-8</code>) (Python 3.12)</td>
-<td>—</td>
 <td><code>backend-mongo</code></td>
 </tr>
 <tr>
 <td>ClickHouse</td>
 <td>✅ Stable</td>
-<td><code>clickhouse/clickhouse-server:23.1.1.3077-alpine</code></td>
+<td><code>clickhouse/clickhouse-server:26.8.57.3-alpine</code></td>
+<td><code>23.1.1.3077-alpine</code></td>
 <td><code>26.8.57.3-alpine</code> (<code>test-ch-26.8</code>, Python 3.12)</td>
-<td>—</td>
 <td><code>backend-clickhouse</code></td>
 </tr>
 </tbody>
@@ -1473,8 +1473,8 @@ A driver constraint is <strong>not</strong> a certification of every server in t
 </tbody>
 </table>
 <p>See the <a href="../../tutorials/lrs/backends/">LRS backends tutorial</a> for Compose
-examples. Those examples must match the <strong>CI / Compose default</strong> column
-above. Additive CI jobs do not change Compose or Helm defaults.</p>
+examples. Those examples must match the <strong>Compose / Helm</strong> column
+above. Additive CI jobs and CircleCI <code>test</code> may use other images.</p>
 <h2 id="other_data_backends">Other data backends<a class="headerlink" href="#other_data_backends" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1535,9 +1535,9 @@ above. Additive CI jobs do not change Compose or Helm defaults.</p>
    step, called out as a breaking change in <code>CHANGELOG.md</code> and
    <code>UPGRADE.md</code>.</li>
 <li>Documentation examples (<code>docs/tutorials/lrs/backends.md</code>),
-   <code>docker-compose.yml</code>, and Helm test manifests stay on the <strong>baseline</strong>
-   images until a later dedicated bump. CircleCI may add parallel jobs
-   without moving those defaults.</li>
+   <code>docker-compose.yml</code>, and Helm <code>data-lake.yml</code> follow the
+   <strong>Compose / Helm</strong> column. CircleCI <code>test</code> may stay on older images
+   until they are dropped. Extra CircleCI jobs run in parallel.</li>
 <li>Driver upgrades that would break the current CI image are rejected
    until the new server is also in CI.</li>
 <li>Every hop is gated locally first (<code>make test-lrs-baseline</code>, then
@@ -1547,8 +1547,8 @@ above. Additive CI jobs do not change Compose or Helm defaults.</p>
 </ol>
 <h2 id="implemented_features_to_keep_green">Implemented features to keep green<a class="headerlink" href="#implemented_features_to_keep_green" title="Permanent link">&para;</a></h2>
 <p>API tests parametrize Elasticsearch, MongoDB and ClickHouse together, so
-the other two engines stay on the <strong>baseline</strong> image while one image is
-swapped.</p>
+the other two engines stay on the <strong>Compose default</strong> image while one
+image is swapped.</p>
 <table>
 <thead>
 <tr>
@@ -1616,10 +1616,10 @@ is an extra local check, not part of <code>make test-lrs-*</code>. See
 <a href="../../tutorials/lrs/partial-success/">partial success</a>.</p>
 <h2 id="local_no-regression">Local no-regression<a class="headerlink" href="#local_no-regression" title="Permanent link">&para;</a></h2>
 <p>Compose images are overridable (<code>RALPH_ES_IMAGE</code>, <code>RALPH_MONGO_IMAGE</code>,
-<code>RALPH_CLICKHOUSE_IMAGE</code>). Defaults are the supported versions above.
+<code>RALPH_CLICKHOUSE_IMAGE</code>). Defaults are the Compose / Helm versions above.
 The Make targets collect <code>tests/api</code> before <code>tests/backends</code>, like CircleCI,
 so the cached Motor client is not reused on a closed event loop.</p>
-<p><strong>Gate A — baseline (current images, must stay green):</strong></p>
+<p><strong>Gate A — Compose defaults (must stay green):</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>test-lrs-baseline
 </span></code></pre></div>
 <p><strong>Gate B — one new image, other engines unchanged:</strong></p>
@@ -1648,7 +1648,7 @@ version, not an in-place FCV upgrade.</p>
 <li><code>docs/tutorials/lrs/backends.md</code> Compose example</li>
 <li>Helm <code>src/helm/manifests/data-lake.yml</code> (Elasticsearch)</li>
 <li>CircleCI <code>.circleci/config.yml</code> (additive job; keep the baseline
-   <code>test</code> matrix on the current default images)</li>
+   <code>test</code> matrix until those images are dropped)</li>
 <li><code>CHANGELOG.md</code></li>
 <li><code>UPGRADE.md</code> if a driver pin or a removed version is involved</li>
 </ol>
@@ -1687,7 +1687,7 @@ and <code>test-ch-26.8</code> (ClickHouse <code>26.8.57.3-alpine</code>), all on
 <td><code>8.8.1</code></td>
 <td><code>8.19.26</code> (last 8.x minor)</td>
 <td>none (<code>&lt;9</code> already allows 8.19)</td>
-<td>Local pytest green (2026-12-07). CircleCI job <code>test-es-8.19</code> (Python 3.12). Compose / Helm default still <code>8.8.1</code></td>
+<td>Local pytest green (2026-12-07). CircleCI job <code>test-es-8.19</code>. Compose / Helm default <strong><code>8.19.26</code></strong></td>
 </tr>
 <tr>
 <td>2a</td>
@@ -1695,7 +1695,7 @@ and <code>test-ch-26.8</code> (ClickHouse <code>26.8.57.3-alpine</code>), all on
 <td><code>5.0.9</code></td>
 <td><code>mongo:6.0</code> (<code>6.0.28</code>)</td>
 <td>none</td>
-<td>Local gates green (2026-12-07). CircleCI job <code>test-mongo-6</code> (Python 3.12). Compose / Helm default still <code>5.0.9</code></td>
+<td>Local gates green (2026-12-07). CircleCI job <code>test-mongo-6</code>. Intermediate hop only</td>
 </tr>
 <tr>
 <td>2b</td>
@@ -1703,31 +1703,39 @@ and <code>test-ch-26.8</code> (ClickHouse <code>26.8.57.3-alpine</code>), all on
 <td><code>5.0.9</code> + <code>6.0</code></td>
 <td><code>mongo:7.0</code> (<code>7.0.48</code>)</td>
 <td>none</td>
-<td>Local gates green (2026-12-07). CircleCI job <code>test-mongo-7</code> (Python 3.12). Compose / Helm default still <code>5.0.9</code></td>
+<td>Local gates green (2026-12-07). CircleCI job <code>test-mongo-7</code>. Intermediate hop only</td>
 </tr>
 <tr>
 <td>2c</td>
 <td>MongoDB</td>
-<td>keep <code>5.0.9</code> until drop</td>
+<td>keep <code>5.0.9</code> in CI <code>test</code></td>
 <td><code>mongo:8.0</code> (<code>8.0.38</code>)</td>
 <td>none</td>
-<td>Local gates green (2026-12-07). CircleCI job <code>test-mongo-8</code> (Python 3.12). Compose / Helm default still <code>5.0.9</code></td>
+<td>Local gates green (2026-12-07). CircleCI job <code>test-mongo-8</code>. Compose / Helm default <strong><code>8.0.38</code></strong></td>
 </tr>
 <tr>
 <td>3</td>
 <td>ClickHouse</td>
 <td><code>23.1.1.3077-alpine</code></td>
 <td><code>26.8</code> LTS (<code>26.8.57.3-alpine</code>)</td>
-<td>pin <code>clickhouse-connect&lt;0.8</code> kept (23.1 and 26.8 both green)</td>
-<td>Local gates green (2026-12-07). CircleCI job <code>test-ch-26.8</code> (Python 3.12). Compose / Helm default still <code>23.1.1.3077-alpine</code></td>
+<td>pin <code>clickhouse-connect&lt;0.8</code> kept</td>
+<td>Local gates green (2026-12-07). CircleCI job <code>test-ch-26.8</code>. Compose / Helm default <strong><code>26.8.57.3-alpine</code></strong></td>
 </tr>
 <tr>
 <td>4</td>
 <td>Elasticsearch</td>
 <td><code>8.8.1</code> + <code>8.19.26</code></td>
 <td>server <code>9.5.7</code></td>
-<td>pin <code>elasticsearch[async]&lt;9</code> kept (8.x client talks to 9.x)</td>
-<td>Local pytest green (2026-12-07). CircleCI job <code>test-es-9.5</code> (Python 3.12). Compose / Helm default still <code>8.8.1</code></td>
+<td>pin <code>elasticsearch[async]&lt;9</code> kept</td>
+<td>Local pytest green (2026-12-07). CircleCI job <code>test-es-9.5</code>. Compose / Helm default stays <strong><code>8.19.26</code></strong> (not 9.x)</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Compose / Helm</td>
+<td>CI <code>test</code> still <code>8.8.1</code> / <code>5.0.9</code> / <code>23.1</code></td>
+<td>defaults → <code>8.19.26</code> / <code>8.0.38</code> / <code>26.8.57.3-alpine</code></td>
+<td>none</td>
+<td>This change. Drop of CI <code>test</code> images is a later step</td>
 </tr>
 </tbody>
 </table>
@@ -1796,8 +1804,9 @@ stateful.</p>
 </span></code></pre></div>
 <p>Elasticsearch 9 is not blocked by the current Python pin for the <strong>server</strong>
 (the 8.x client speaks to 9.x; local Gate B on <code>9.5.7</code> is green). The pin
-<code>&lt;9.0.0</code> only forbids installing elasticsearch-py 9. Compose / Helm still
-use <code>8.8.1</code>; CircleCI also runs <code>test-es-9.5</code>.</p>
+<code>&lt;9.0.0</code> only forbids installing elasticsearch-py 9. Compose / Helm use
+<code>8.19.26</code>; CircleCI also runs <code>test-es-9.5</code>. Elasticsearch 9 is not the
+Compose default.</p>
 <p>Each phase lands as its own PR after local gates are green. Compose /
 tutorial images become the new default only then; the previous image
 stays documented as still supported until maintainers drop it.</p>
