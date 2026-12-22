@@ -215,16 +215,16 @@ jobs:
         type: string
       elasticsearch-image:
         type: string
-        default: elasticsearch:8.8.1
+        default: elasticsearch:8.19.26
       mongo-image:
         type: string
-        default: mongo:5.0.9
+        default: mongo:8.0.38
       clickhouse-image:
         type: string
-        default: clickhouse/clickhouse-server:23.1.1.3077-alpine
+        default: clickhouse/clickhouse-server:26.8.57.3-alpine
       wait-timeout:
         type: string
-        default: 60s
+        default: 120s
     docker:
       - image: cimg/<< parameters.python-image >>
         auth:
@@ -796,24 +796,12 @@ workflows:
             tags:
               only: /.*/
       # Additive: one extra DB image, Python 3.12 only. Baseline `test`
-      # matrix above stays on elasticsearch:8.8.1 / mongo:5.0.9 /
-      # ClickHouse 23.1. Compose / Helm defaults are 8.19.26 / 8.0.38 /
-      # 26.8.57.3-alpine.
-      - test:
-          name: test-es-8.19
-          python-image: python:3.12
-          elasticsearch-image: elasticsearch:8.19.26
-          wait-timeout: 120s
-          requires:
-            - build
-          filters:
-            tags:
-              only: /.*/
+      # matches Compose / Helm (8.19.26 / 8.0.38 / 26.8.57.3-alpine).
+      # Elasticsearch 9 stays additive (Python client pin is still <9).
       - test:
           name: test-mongo-6
           python-image: python:3.12
           mongo-image: mongo:6.0.28
-          wait-timeout: 120s
           requires:
             - build
           filters:
@@ -823,27 +811,6 @@ workflows:
           name: test-mongo-7
           python-image: python:3.12
           mongo-image: mongo:7.0.48
-          wait-timeout: 120s
-          requires:
-            - build
-          filters:
-            tags:
-              only: /.*/
-      - test:
-          name: test-mongo-8
-          python-image: python:3.12
-          mongo-image: mongo:8.0.38
-          wait-timeout: 120s
-          requires:
-            - build
-          filters:
-            tags:
-              only: /.*/
-      - test:
-          name: test-ch-26.8
-          python-image: python:3.12
-          clickhouse-image: clickhouse/clickhouse-server:26.8.57.3-alpine
-          wait-timeout: 120s
           requires:
             - build
           filters:
@@ -853,7 +820,6 @@ workflows:
           name: test-es-9.5
           python-image: python:3.12
           elasticsearch-image: elasticsearch:9.5.7
-          wait-timeout: 120s
           requires:
             - build
           filters:
@@ -902,11 +868,8 @@ workflows:
             - build-docs
             - lint
             - test
-            - test-es-8.19
             - test-mongo-6
             - test-mongo-7
-            - test-mongo-8
-            - test-ch-26.8
             - test-es-9.5
             - test-library
           filters:

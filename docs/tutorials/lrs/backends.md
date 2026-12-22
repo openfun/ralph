@@ -8,11 +8,10 @@ Ralph LRS supports the following databases:
 - Mongo
 - ClickHouse
 
-The versions in the examples below match Compose defaults.
+The versions in the examples below match Compose and CircleCI `test`.
 See [Supported data sources](../../features/supported-data-sources.md)
-for the full matrix, driver pins, and the upgrade roadmap. CircleCI
-`test` still runs the previous images in parallel until they are
-dropped.
+for the full matrix, driver pins, and the upgrade roadmap. Extra
+CircleCI jobs run Elasticsearch 9.5.7 and MongoDB 6/7 in parallel.
 
 Let's add the service of your choice to the `docker-compose.yml` file:
 
