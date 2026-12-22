@@ -9,9 +9,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-22
+
 ### Changed
 
 - Elasticsearch `data-lake.yml` example version `8.8.1` → `8.19.26`
+- Upgrade appVersion to `6.2.1`
 
 ## [0.6.3] - 2026-12-21
 
@@ -123,6 +126,7 @@ and this project adheres to
 - Add an official Helm Chart (experimental)
 
 [unreleased]: https://github.com/openfun/ralph/tree/main/src/helm
+[0.6.4]: https://github.com/openfun/ralph/releases/tag/v0.6.4-helm
 [0.6.3]: https://github.com/openfun/ralph/releases/tag/v0.6.3-helm
 [0.6.2]: https://github.com/openfun/ralph/releases/tag/v0.6.2-helm
 [0.6.1]: https://github.com/openfun/ralph/releases/tag/v0.6.1-helm
