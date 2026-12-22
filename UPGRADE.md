@@ -4,7 +4,7 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Unreleased — database image defaults and CircleCI drop
+### 6.2.1 — database image defaults and CircleCI drop
 
 `docker-compose.yml`, Makefile, LRS backend tutorial examples, Helm
 `data-lake.yml`, and CircleCI `test` (Python 3.9–3.12) now use:
