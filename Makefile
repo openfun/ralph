@@ -6,10 +6,10 @@ SHELL := /bin/bash
 DOCKER_UID           = $(shell id -u)
 DOCKER_GID           = $(shell id -g)
 DOCKER_USER          = $(DOCKER_UID):$(DOCKER_GID)
-# LRS database images. Defaults match Compose / Helm. CircleCI `test`
-# still uses elasticsearch:8.8.1 / mongo:5.0.9 / ClickHouse 23.1 until
-# those images are dropped. Override to run against another server, e.g.
-#   make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.8.1
+# LRS database images. Defaults match Compose / Helm / CircleCI `test`.
+# Additive CI still runs Elasticsearch 9.5.7 and MongoDB 6/7.
+# Override to run against another server, e.g.
+#   make test-lrs-es RALPH_ES_IMAGE=elasticsearch:9.5.7
 RALPH_ES_IMAGE         ?= elasticsearch:8.19.26
 RALPH_MONGO_IMAGE      ?= mongo:8.0.38
 RALPH_CLICKHOUSE_IMAGE ?= clickhouse/clickhouse-server:26.8.57.3-alpine

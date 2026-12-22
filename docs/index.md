@@ -150,9 +150,9 @@ production deployment.
 
 | Engine | Support | Supported versions | Restore |
 | --- | --- | --- | --- |
-| Elasticsearch | ✅ Stable | 8.19 (Compose/Helm: `8.19.26`; CI `test`: `8.8.1`; additive: `9.5.7`) | n/a |
-| MongoDB | ✅ Stable | 8.0 (Compose/Helm: `8.0.38`; CI `test`: `5.0.9`; additive: `6.0.28`, `7.0.48`) | n/a |
-| ClickHouse | ✅ Stable | 26.8 (Compose/Helm: `26.8.57.3-alpine`; CI `test`: `23.1.1.3077-alpine`) | n/a |
+| Elasticsearch | ✅ Stable | 8.19 (CI / Compose / Helm: `8.19.26`; additive: `9.5.7`) | n/a |
+| MongoDB | ✅ Stable | 8.0 (CI / Compose / Helm: `8.0.38`; additive: `6.0.28`, `7.0.48`) | n/a |
+| ClickHouse | ✅ Stable | 26.8 (CI / Compose / Helm: `26.8.57.3-alpine`) | n/a |
 
 Object stores and other backends (filesystem, S3, Swift, LDP, HTTP LRS,
 WebSocket) are listed with Python extras, driver pins, and the upgrade

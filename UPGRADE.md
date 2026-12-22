@@ -4,18 +4,18 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-### Unreleased — Compose / Helm database image defaults
+### Unreleased — database image defaults and CircleCI drop
 
-`docker-compose.yml`, Makefile, LRS backend tutorial examples, and Helm
-`data-lake.yml` now default to:
+`docker-compose.yml`, Makefile, LRS backend tutorial examples, Helm
+`data-lake.yml`, and CircleCI `test` (Python 3.9–3.12) now use:
 
 - Elasticsearch `8.19.26` (was `8.8.1`)
 - MongoDB `8.0.38` (was `5.0.9`)
 - ClickHouse `26.8.57.3-alpine` (was `23.1.1.3077-alpine`)
 
-CircleCI `test` jobs still use the previous images until they are
-dropped. Elasticsearch **9** is not the Compose default (`9.5.7` stays
-an additive CI job). The Python client pin stays
+CircleCI no longer exercises `elasticsearch:8.8.1`, `mongo:5.0.9`, or
+ClickHouse `23.1`. Elasticsearch **9** is not the Compose / CI default
+(`9.5.7` stays an additive job). The Python client pin stays
 `elasticsearch[async]>=8.0.0,<9.0.0`. `clickhouse-connect<0.8` is
 unchanged.
 

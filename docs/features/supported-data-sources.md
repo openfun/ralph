@@ -1,12 +1,11 @@
 # Supported data sources
 
 Ralph talks to several storage backends. **Supported versions** are the
-server versions exercised in CI. Compose defaults and the Helm
-`data-lake` manifest use the **Compose / Helm** column. The CircleCI
-`test` matrix still uses the previous **baseline** images until they
-are dropped. Extra CircleCI jobs run additional images **in parallel**.
-They are not a promise about every deployment: production stacks (for
-example at FUN) must be inventoried separately.
+server versions exercised in CI. Compose defaults, Helm `data-lake.yml`,
+and the CircleCI `test` matrix use the **CI / Compose / Helm** column.
+Extra CircleCI jobs run additional images **in parallel**. They are not
+a promise about every deployment: production stacks (for example at
+FUN) must be inventoried separately.
 
 Python extras and driver pins live in [`pyproject.toml`](https://github.com/openfun/ralph/blob/main/pyproject.toml).
 A driver constraint is **not** a certification of every server in that range.
@@ -15,11 +14,11 @@ A driver constraint is **not** a certification of every server in that range.
 
 These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 
-| Engine | Support | Compose / Helm | CircleCI `test` | CI additive | Python extra |
-| --- | --- | --- | --- | --- | --- |
-| Elasticsearch | ✅ Stable | `elasticsearch:8.19.26` | `elasticsearch:8.8.1` | `8.19.26` (`test-es-8.19`), `9.5.7` (`test-es-9.5`) (Python 3.12) | `backend-es` |
-| MongoDB | ✅ Stable | `mongo:8.0.38` | `mongo:5.0.9` | `6.0.28` (`test-mongo-6`), `7.0.48` (`test-mongo-7`), `8.0.38` (`test-mongo-8`) (Python 3.12) | `backend-mongo` |
-| ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:26.8.57.3-alpine` | `23.1.1.3077-alpine` | `26.8.57.3-alpine` (`test-ch-26.8`, Python 3.12) | `backend-clickhouse` |
+| Engine | Support | CI / Compose / Helm | CI additive | Python extra |
+| --- | --- | --- | --- | --- |
+| Elasticsearch | ✅ Stable | `elasticsearch:8.19.26` | `9.5.7` (`test-es-9.5`, Python 3.12) | `backend-es` |
+| MongoDB | ✅ Stable | `mongo:8.0.38` | `6.0.28` (`test-mongo-6`), `7.0.48` (`test-mongo-7`) (Python 3.12) | `backend-mongo` |
+| ClickHouse | ✅ Stable | `clickhouse/clickhouse-server:26.8.57.3-alpine` | — | `backend-clickhouse` |
 
 | Engine | Python driver | Constraint |
 | --- | --- | --- |
@@ -28,8 +27,8 @@ These backends can store xAPI statements for the LRS (`RUNSERVER_BACKEND`).
 | ClickHouse | `clickhouse-connect` | `<0.8` |
 
 See the [LRS backends tutorial](../tutorials/lrs/backends.md) for Compose
-examples. Those examples must match the **Compose / Helm** column
-above. Additive CI jobs and CircleCI `test` may use other images.
+examples. Those examples must match the **CI / Compose / Helm** column
+above. Additive CI jobs may use other images.
 
 ## Other data backends
 
@@ -55,9 +54,9 @@ Configuration for each backend is documented in
    step, called out as a breaking change in `CHANGELOG.md` and
    `UPGRADE.md`.
 3. Documentation examples (`docs/tutorials/lrs/backends.md`),
-   `docker-compose.yml`, and Helm `data-lake.yml` follow the
-   **Compose / Helm** column. CircleCI `test` may stay on older images
-   until they are dropped. Extra CircleCI jobs run in parallel.
+   `docker-compose.yml`, Helm `data-lake.yml`, and CircleCI `test`
+   follow the **CI / Compose / Helm** column. Extra CircleCI jobs run
+   in parallel. Dropping a CI image is an explicit later step.
 4. Driver upgrades that would break the current CI image are rejected
    until the new server is also in CI.
 5. Every hop is gated locally first (`make test-lrs-baseline`, then
@@ -132,8 +131,8 @@ When a version is added or a default image changes, update **all** of:
    Gate A still is)
 3. `docs/tutorials/lrs/backends.md` Compose example
 4. Helm `src/helm/manifests/data-lake.yml` (Elasticsearch)
-5. CircleCI `.circleci/config.yml` (additive job; keep the baseline
-   `test` matrix until those images are dropped)
+5. CircleCI `.circleci/config.yml` (additive job; drop a baseline
+   image only in a later dedicated PR)
 6. `CHANGELOG.md`
 7. `UPGRADE.md` if a driver pin or a removed version is involved
 
@@ -143,21 +142,23 @@ Vendor support for the current images is stale (MongoDB 5.0 is EOL,
 ClickHouse 23.1 is unsupported, Elasticsearch 8.8 is outside Elastic's
 maintained 8.x minors). Hops expand coverage **without** dropping the
 rows in the table above. Local pytest is the first gate; CircleCI runs
-additive jobs in parallel with the baseline `test` matrix: `test-es-8.19`
-and `test-es-9.5` (Elasticsearch `8.19.26` / `9.5.7`), `test-mongo-6` /
-`test-mongo-7` / `test-mongo-8` (MongoDB `6.0.28` / `7.0.48` / `8.0.38`),
-and `test-ch-26.8` (ClickHouse `26.8.57.3-alpine`), all on Python 3.12.
+additive jobs in parallel with the baseline `test` matrix: `test-es-9.5`
+(Elasticsearch `9.5.7`) and `test-mongo-6` / `test-mongo-7` (MongoDB
+`6.0.28` / `7.0.48`), all on Python 3.12. The baseline `test` job uses
+Elasticsearch `8.19.26`, MongoDB `8.0.38`, and ClickHouse
+`26.8.57.3-alpine`.
 
 | Phase | Engine | Keep (Gate A) | Add (Gate B) | Driver work | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0 | All | current images | local `make test-lrs-*` harness | — | Done |
-| 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local pytest green (2026-12-07). CircleCI job `test-es-8.19`. Compose / Helm default **`8.19.26`** |
+| 1 | Elasticsearch | `8.8.1` | `8.19.26` (last 8.x minor) | none (`<9` already allows 8.19) | Local pytest green (2026-12-07). Now CI / Compose / Helm default |
 | 2a | MongoDB | `5.0.9` | `mongo:6.0` (`6.0.28`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-6`. Intermediate hop only |
 | 2b | MongoDB | `5.0.9` + `6.0` | `mongo:7.0` (`7.0.48`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-7`. Intermediate hop only |
-| 2c | MongoDB | keep `5.0.9` in CI `test` | `mongo:8.0` (`8.0.38`) | none | Local gates green (2026-12-07). CircleCI job `test-mongo-8`. Compose / Helm default **`8.0.38`** |
-| 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS (`26.8.57.3-alpine`) | pin `clickhouse-connect<0.8` kept | Local gates green (2026-12-07). CircleCI job `test-ch-26.8`. Compose / Helm default **`26.8.57.3-alpine`** |
-| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.5.7` | pin `elasticsearch[async]<9` kept | Local pytest green (2026-12-07). CircleCI job `test-es-9.5`. Compose / Helm default stays **`8.19.26`** (not 9.x) |
-| D | Compose / Helm | CI `test` still `8.8.1` / `5.0.9` / `23.1` | defaults → `8.19.26` / `8.0.38` / `26.8.57.3-alpine` | none | This change. Drop of CI `test` images is a later step |
+| 2c | MongoDB | keep `5.0.9` until drop | `mongo:8.0` (`8.0.38`) | none | Local gates green (2026-12-07). Now CI / Compose / Helm default |
+| 3 | ClickHouse | `23.1.1.3077-alpine` | `26.8` LTS (`26.8.57.3-alpine`) | pin `clickhouse-connect<0.8` kept | Local gates green (2026-12-07). Now CI / Compose / Helm default |
+| 4 | Elasticsearch | `8.8.1` + `8.19.26` | server `9.5.7` | pin `elasticsearch[async]<9` kept | Local pytest green (2026-12-07). CircleCI job `test-es-9.5`. Default stays **`8.19.26`** (not 9.x) |
+| D | Compose / Helm | CI `test` was still `8.8.1` / `5.0.9` / `23.1` | defaults → `8.19.26` / `8.0.38` / `26.8.57.3-alpine` | none | Done (#687) |
+| E | Drop CI `test` images | — | baseline `test` → `8.19.26` / `8.0.38` / `26.8.57.3-alpine`; drop `8.8.1` / `5.0.9` / `23.1` | none | This change |
 
 Phase 1 (run 2026-12-07):
 
@@ -244,9 +245,9 @@ docker compose down -v && make test-lrs-baseline
 
 Elasticsearch 9 is not blocked by the current Python pin for the **server**
 (the 8.x client speaks to 9.x; local Gate B on `9.5.7` is green). The pin
-`<9.0.0` only forbids installing elasticsearch-py 9. Compose / Helm use
-`8.19.26`; CircleCI also runs `test-es-9.5`. Elasticsearch 9 is not the
-Compose default.
+`<9.0.0` only forbids installing elasticsearch-py 9. CI / Compose / Helm
+use `8.19.26`; CircleCI also runs `test-es-9.5`. Elasticsearch 9 is not
+the default.
 
 Each phase lands as its own PR after local gates are green. Compose /
 tutorial images become the new default only then; the previous image

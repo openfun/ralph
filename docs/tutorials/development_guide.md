@@ -45,14 +45,14 @@ RALPH_BACKENDS__LRS__ES__TEST_INDEX=test-index
 
 ## Backends
 
-Ralph's Compose defaults are the **supported** LRS versions for local
-work. CircleCI `test` still uses the previous images until they are
-dropped. See [Supported data sources](../features/supported-data-sources.md).
+Ralph's Compose defaults match CircleCI `test` (Elasticsearch 8.19,
+MongoDB 8.0, ClickHouse 26.8). See
+[Supported data sources](../features/supported-data-sources.md).
 Before changing a database image, run the local no-regression gates:
 
 ```bash
 make test-lrs-baseline
-make test-lrs-es RALPH_ES_IMAGE=elasticsearch:8.8.1   # previous CI image
+make test-lrs-es RALPH_ES_IMAGE=elasticsearch:9.5.7   # additive CI image
 ```
 
 A currently tested image is not removed until the new one is green **and**
