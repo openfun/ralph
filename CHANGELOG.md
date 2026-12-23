@@ -12,6 +12,8 @@ and this project adheres to
 
 - Pin `cryptography` `43.0.1` → `49.0.0` in extras `dev` (OpenSSL in
   wheels; GHSA-79v4-65xg-pq4g, GHSA-537c-gmf6-5ccf)
+- Pin `cryptography` `49.0.0` → `50.0.0` in extras `dev`
+  (CVE-2026-69247 PKCS#7)
 
 ## [6.2.1] - 2026-12-22
 
