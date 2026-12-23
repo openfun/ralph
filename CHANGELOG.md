@@ -8,6 +8,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Pin `cryptography` `43.0.1` → `49.0.0` in extras `dev` (OpenSSL in
+  wheels; GHSA-79v4-65xg-pq4g, GHSA-537c-gmf6-5ccf)
+
 ## [6.2.1] - 2026-12-22
 
 ### Changed
