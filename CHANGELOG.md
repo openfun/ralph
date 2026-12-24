@@ -14,6 +14,13 @@ and this project adheres to
   wheels; GHSA-79v4-65xg-pq4g, GHSA-537c-gmf6-5ccf)
 - Pin `cryptography` `49.0.0` → `50.0.0` in extras `dev`
   (CVE-2026-69247 PKCS#7)
+- Pin `cryptography` `>=50.0.0,<52` in extras `lrs` so Docker
+  `pip install .[full]` cannot float below the SECURITY floor already
+  pinned in extras `dev`
+- Docker: upgrade `setuptools` and `wheel` on the base image; uninstall
+  them from the production target (CVE-2024-6345, CVE-2025-47273,
+  CVE-2026-24049). The development target still uses them for
+  `pip install -e`
 
 ## [6.2.1] - 2026-12-22
 
