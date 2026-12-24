@@ -21,6 +21,12 @@ and this project adheres to
   them from the production target (CVE-2024-6345, CVE-2025-47273,
   CVE-2026-24049). The development target still uses them for
   `pip install -e`
+- Upgrade `fastapi` `0.114.2` → `0.128.8` (last release that still
+  supports Python 3.9) and pin `starlette>=0.40.0,<1.0.0`
+  (CVE-2024-47874). GET `?agent=` is still a JSON-encoded xAPI Agent
+  string (FastAPI 0.128 no longer accepts `Json[Model]` query params).
+  CVE-2026-48818 and CVE-2026-54283 need Starlette `>=1.3.1` (Python
+  `>=3.10`); they stay until Python 3.9 is dropped
 
 ## [6.2.1] - 2026-12-22
 

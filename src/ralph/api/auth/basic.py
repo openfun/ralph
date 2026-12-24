@@ -11,7 +11,7 @@ from typing import Any, Iterator, List, Optional, Tuple
 
 import bcrypt
 from cachetools import TTLCache, cached
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import RootModel, model_validator
 from starlette.authentication import AuthenticationError
@@ -30,6 +30,22 @@ _AUTH_CACHE_HMAC_KEY = os.urandom(32)
 
 
 security = HTTPBasic(auto_error=False)
+
+
+async def _optional_basic_credentials(
+    request: Request,
+) -> Optional[HTTPBasicCredentials]:
+    """Parse Basic credentials; malformed headers become None (401 later).
+
+    FastAPI 0.128 ``HTTPBasic(auto_error=False)`` still raises 401
+    ``Not authenticated`` on invalid base64. Return None so the LRS
+    keeps ``Invalid authentication credentials``.
+    """
+    try:
+        return await security(request)
+    except HTTPException:
+        return None
+
 
 # API auth logger
 logger = logging.getLogger(__name__)
@@ -145,7 +161,7 @@ def _basic_auth_user_cache_key(
     key=_basic_auth_user_cache_key,
 )
 def get_basic_auth_user(
-    credentials: Optional[HTTPBasicCredentials] = Depends(security),
+    credentials: Optional[HTTPBasicCredentials] = Depends(_optional_basic_credentials),
 ) -> AuthenticatedUser:
     """Check valid auth parameters.
 

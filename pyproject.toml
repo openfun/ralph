@@ -116,7 +116,8 @@ dev = [
 ]
 lrs = [
     "bcrypt==4.2.0",
-    "fastapi==0.114.2",
+    "fastapi==0.128.8",
+    "starlette>=0.40.0,<1.0.0",
     "cachetools==5.5.0",
     "httpx==0.28.1",
     "sentry_sdk==2.14.0",
