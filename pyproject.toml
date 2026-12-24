@@ -104,7 +104,7 @@ dev = [
     "polyfactory==2.16.2",
     "pyfakefs==5.6.0",
     "pymdown-extensions==10.9",
-    "pytest==8.3.5",
+    "pytest==9.0.3",
     "pytest-cov==5.0.0",
     "pytest-httpx==0.35.0",
     "requests-mock==1.12.1",
