@@ -4,6 +4,21 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — FastAPI 0.128.8 / Starlette 0.40+
+
+extras `lrs` now pins `fastapi==0.128.8` (was `0.114.2`) and
+`starlette>=0.40.0,<1.0.0`. That is the last FastAPI line that still
+supports Python 3.9. It pulls Starlette 0.40+ so CVE-2024-47874
+(multipart DoS) is patched.
+
+Starlette 1.3.1 (CVE-2026-48818 StaticFiles UNC on Windows,
+CVE-2026-54283 `request.form()` urlencoded limits) requires Python
+`>=3.10`. Ralph still tests 3.9, so those two stay until that floor
+is raised. The LRS does not use `StaticFiles` or `request.form()`. GET
+`?agent=` is unchanged for clients (JSON-encoded Agent in the query
+string); FastAPI 0.128 no longer types that parameter as
+`Json[BaseXapiAgent]`.
+
 ### Unreleased — production image without setuptools/wheel
 
 The Docker `production` target uninstalls `setuptools` and `wheel`

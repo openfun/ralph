@@ -20,7 +20,6 @@ from fastapi import (
 )
 from fastapi.dependencies.models import Dependant
 from pydantic import TypeAdapter, ValidationError
-from pydantic.types import Json
 from typing_extensions import Annotated
 
 import ralph.conf
@@ -451,11 +450,12 @@ async def get(  # noqa: PLR0912, PLR0913
         ),
     ] = None,
     agent: Annotated[
-        Optional[Json[BaseXapiAgent]],
+        Optional[str],
         Query(
             description=(
                 "Filter, only return Statements for which the specified "
-                "Agent or Group is the Actor or Object of the Statement"
+                "Agent or Group is the Actor or Object of the Statement. "
+                "JSON-encoded xAPI Agent (query string)."
             ),
         ),
     ] = None,
@@ -682,7 +682,16 @@ async def get(  # noqa: PLR0912, PLR0913
         "pit_id": pit_id,
     }
     if agent is not None:
-        query_payload["agent"] = _parse_agent_parameters(agent.model_dump(mode="json"))
+        try:
+            parsed_agent = TypeAdapter(BaseXapiAgent).validate_json(agent)
+        except ValidationError as error:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Invalid query parameters",
+            ) from error
+        query_payload["agent"] = _parse_agent_parameters(
+            parsed_agent.model_dump(mode="json")
+        )
 
     # mine: If using scopes, only restrict users with limited scopes
     if settings.LRS_RESTRICT_BY_SCOPES:
