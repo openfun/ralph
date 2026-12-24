@@ -1120,6 +1120,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_fastapi_01288_starlette_040" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — FastAPI 0.128.8 / Starlette 0.40+
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_production_image_without_setuptoolswheel" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — production image without setuptools/wheel
@@ -1550,6 +1559,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_fastapi_01288_starlette_040" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — FastAPI 0.128.8 / Starlette 0.40+
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#unreleased_production_image_without_setuptoolswheel" class="md-nav__link">
     <span class="md-ellipsis">
       Unreleased — production image without setuptools/wheel
@@ -1874,6 +1892,18 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_fastapi_01288_starlette_040">Unreleased — FastAPI 0.128.8 / Starlette 0.40+<a class="headerlink" href="#unreleased_fastapi_01288_starlette_040" title="Permanent link">&para;</a></h3>
+<p>extras <code>lrs</code> now pins <code>fastapi==0.128.8</code> (was <code>0.114.2</code>) and
+<code>starlette&gt;=0.40.0,&lt;1.0.0</code>. That is the last FastAPI line that still
+supports Python 3.9. It pulls Starlette 0.40+ so CVE-2024-47874
+(multipart DoS) is patched.</p>
+<p>Starlette 1.3.1 (CVE-2026-48818 StaticFiles UNC on Windows,
+CVE-2026-54283 <code>request.form()</code> urlencoded limits) requires Python
+<code>&gt;=3.10</code>. Ralph still tests 3.9, so those two stay until that floor
+is raised. The LRS does not use <code>StaticFiles</code> or <code>request.form()</code>. GET
+<code>?agent=</code> is unchanged for clients (JSON-encoded Agent in the query
+string); FastAPI 0.128 no longer types that parameter as
+<code>Json[BaseXapiAgent]</code>.</p>
 <h3 id="unreleased_production_image_without_setuptoolswheel">Unreleased — production image without setuptools/wheel<a class="headerlink" href="#unreleased_production_image_without_setuptoolswheel" title="Permanent link">&para;</a></h3>
 <p>The Docker <code>production</code> target uninstalls <code>setuptools</code> and <code>wheel</code>
 after <code>pip install .[full]</code>. Runtime <code>ralph</code> does not import them.
