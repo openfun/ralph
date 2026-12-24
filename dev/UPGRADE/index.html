@@ -1120,6 +1120,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_production_image_without_setuptoolswheel" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — production image without setuptools/wheel
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#621_database_image_defaults_and_circleci_drop" class="md-nav__link">
     <span class="md-ellipsis">
       6.2.1 — database image defaults and CircleCI drop
@@ -1541,6 +1550,15 @@ for a seamless transition. 🚀
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#unreleased_production_image_without_setuptoolswheel" class="md-nav__link">
+    <span class="md-ellipsis">
+      Unreleased — production image without setuptools/wheel
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#621_database_image_defaults_and_circleci_drop" class="md-nav__link">
     <span class="md-ellipsis">
       6.2.1 — database image defaults and CircleCI drop
@@ -1856,6 +1874,15 @@ for a seamless transition. 🚀
 <h1 id="upgrade">Upgrade<a class="headerlink" href="#upgrade" title="Permanent link">&para;</a></h1>
 <p>All instructions to upgrade this project from one release to the next will be documented in this file. Upgrades must be run sequentially, meaning you should not skip minor/major releases while upgrading (fix releases can be skipped).</p>
 <p>This project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h3 id="unreleased_production_image_without_setuptoolswheel">Unreleased — production image without setuptools/wheel<a class="headerlink" href="#unreleased_production_image_without_setuptoolswheel" title="Permanent link">&para;</a></h3>
+<p>The Docker <code>production</code> target uninstalls <code>setuptools</code> and <code>wheel</code>
+after <code>pip install .[full]</code>. Runtime <code>ralph</code> does not import them.
+The <code>development</code> target still has patched versions for editable
+installs. Do not <code>pip install</code> extra packages into a running
+production container without reinstalling a build helper.</p>
+<p><code>cryptography</code> is now a direct extra of <code>lrs</code> (<code>&gt;=50.0.0,&lt;52</code>), not
+only of extras <code>dev</code>. <code>pip install ralph-malph[lrs]</code> / <code>[full]</code> will
+not resolve below 50.0.0.</p>
 <h3 id="621_database_image_defaults_and_circleci_drop">6.2.1 — database image defaults and CircleCI drop<a class="headerlink" href="#621_database_image_defaults_and_circleci_drop" title="Permanent link">&para;</a></h3>
 <p><code>docker-compose.yml</code>, Makefile, LRS backend tutorial examples, Helm
 <code>data-lake.yml</code>, and CircleCI <code>test</code> (Python 3.9–3.12) now use:</p>
