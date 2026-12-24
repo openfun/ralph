@@ -4,6 +4,18 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — production image without setuptools/wheel
+
+The Docker `production` target uninstalls `setuptools` and `wheel`
+after `pip install .[full]`. Runtime `ralph` does not import them.
+The `development` target still has patched versions for editable
+installs. Do not `pip install` extra packages into a running
+production container without reinstalling a build helper.
+
+`cryptography` is now a direct extra of `lrs` (`>=50.0.0,<52`), not
+only of extras `dev`. `pip install ralph-malph[lrs]` / `[full]` will
+not resolve below 50.0.0.
+
 ### 6.2.1 — database image defaults and CircleCI drop
 
 `docker-compose.yml`, Makefile, LRS backend tutorial examples, Helm

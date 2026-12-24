@@ -1,8 +1,10 @@
 # -- Base image --
 FROM python:3.12.0-slim AS base
 
-# Upgrade pip to its latest release to speed up dependencies installation
-RUN pip install --upgrade pip
+# Upgrade pip, setuptools and wheel to patched releases (CVE-2024-6345,
+# CVE-2025-47273, CVE-2026-24049). Production uninstalls setuptools and
+# wheel after install; development keeps them for editable installs.
+RUN pip install --upgrade pip setuptools wheel
 
 # Upgrade system packages to install security updates
 RUN apt-get update && \
@@ -77,6 +79,10 @@ USER ${DOCKER_USER}
 
 # -- Production --
 FROM core AS production
+
+# Build helpers are not needed at runtime.
+USER root
+RUN pip uninstall -y setuptools wheel
 
 # Un-privileged user running the application
 ARG DOCKER_USER=1000
