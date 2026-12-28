@@ -9,6 +9,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in `hardening.enabled` (default `false`): non-root, drop ALL,
+  read-only root with `emptyDir`, resource requests/limits,
+  `--forwarded-allow-ips`. PDB only when replicas ≥ 2. NetworkPolicy
+  off unless `hardening.networkPolicy.enabled`.
+
 ## [0.6.4] - 2026-12-22
 
 ### Changed

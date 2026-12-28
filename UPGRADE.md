@@ -4,6 +4,24 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — Helm pod hardening (opt-in)
+
+The Helm chart adds `hardening.enabled` (**default `false`**). Existing
+releases keep the previous empty `securityContext` / `resources` and do
+not gain `--forwarded-allow-ips` or a PDB.
+
+To switch to the recommended pod spec:
+
+```yaml
+hardening:
+  enabled: true
+  forwardedAllowIps: "<ingress CIDR>"
+```
+
+Do not set `forwardedAllowIps: "*"`. A PDB is created only with two or
+more replicas. NetworkPolicy stays off (`hardening.networkPolicy.enabled:
+false`). See `src/helm/README.md`.
+
 ### Unreleased — FastAPI 0.128.8 / Starlette 0.40+
 
 extras `lrs` now pins `fastapi==0.128.8` (was `0.114.2`) and

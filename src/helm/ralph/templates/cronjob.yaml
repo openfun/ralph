@@ -33,11 +33,11 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           securityContext:
-            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+            {{- include "ralph.podSecurityContext" . | nindent 12 }}
           containers:
             - name: "{{ template "ralph.fullname" . }}-{{ $job.name }}"
               securityContext:
-                {{- toYaml .Values.securityContext | nindent 16 }}
+                {{- include "ralph.containerSecurityContext" . | nindent 16 }}
               image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
               imagePullPolicy: {{ .Values.image.pullPolicy }}
               envFrom:
@@ -54,10 +54,18 @@ spec:
                 {{ toYaml . | nindent 16 }}
                 {{- end }}
               resources:
-                {{- toYaml .Values.resources | nindent 16 }}
+                {{- include "ralph.resources" . | nindent 16 }}
               volumeMounts:
                 - name: lrs-auth
                   mountPath: /var/run/ralph/
+              {{- if .Values.hardening.enabled }}
+                - name: tmp
+                  mountPath: /tmp
+              {{- if not .Values.persistence.enabled }}
+                - name: app-ralph
+                  mountPath: {{ .Values.lrs.appDir | quote }}
+              {{- end }}
+              {{- end }}
               {{- if and .Values.database.tls.enabled .Values.database.tls.certificatesSecret }}
                 - name: db-certificates
                   mountPath: {{ .Values.database.tls.certificatesMountPath }}
@@ -74,6 +82,14 @@ spec:
             - name: lrs-auth
               secret:
                 secretName: {{ .Values.lrsAuthSecret }}
+          {{- if .Values.hardening.enabled }}
+            - name: tmp
+              emptyDir: {}
+          {{- if not .Values.persistence.enabled }}
+            - name: app-ralph
+              emptyDir: {}
+          {{- end }}
+          {{- end }}
           {{- if and .Values.database.tls.enabled .Values.database.tls.certificatesSecret }}
             - name: db-certificates
               secret:

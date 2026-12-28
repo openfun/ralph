@@ -39,6 +39,28 @@ securityContext: {}
   # runAsUser: 1000
   # runAsGroup: 1000
 
+# Optional production pod defaults (audit M9). false keeps the previous
+# empty securityContext / resources and does not add --forwarded-allow-ips
+# or a PDB. Set enabled: true to apply the recommended spec. Non-empty
+# securityContext / podSecurityContext / resources still win.
+hardening:
+  enabled: false
+  runAsUser: 1000
+  runAsGroup: 1000
+  readOnlyRootFilesystem: true
+  # CIDR or IP list trusted for X-Forwarded-For. Do not use "*".
+  forwardedAllowIps: "127.0.0.1"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  # Off by default: ES/Mongo/ClickHouse often live outside this chart.
+  networkPolicy:
+    enabled: false
+
 service:
   type: ClusterIP
   port: 8080
