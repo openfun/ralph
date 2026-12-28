@@ -135,6 +135,41 @@ jobs:
             ~/.local/bin/pip-audit --progress-spinner off ".[full]" || \
               echo "pip-audit reported issues (informational, non-blocking)"
 
+  # CVE scan of the production image. --exit-code 0 so findings are
+  # visible without blocking merge or the tag pipeline (audit M15).
+  trivy:
+    docker:
+      - image: cimg/base:current
+        auth:
+          username: $DOCKER_HUB_USER
+          password: $DOCKER_HUB_PASSWORD
+    working_directory: ~/fun
+    steps:
+      - checkout
+      - *generate-version-file
+      - *docker-login
+      - setup_remote_docker:
+          docker_layer_caching: true
+      - run:
+          name: Build production image
+          command: |
+            RALPH_IMAGE_BUILD_TARGET=production \
+            RALPH_IMAGE_TAG=${CIRCLE_SHA1} \
+              make build
+      - run:
+          name: Trivy image scan (non-blocking)
+          command: |
+            docker run --rm \
+              -v /var/run/docker.sock:/var/run/docker.sock \
+              aquasec/trivy:0.77.0 image \
+              --severity HIGH,CRITICAL \
+              --ignore-unfixed \
+              --scanners vuln \
+              --exit-code 0 \
+              --no-progress \
+              "ralph:${CIRCLE_SHA1}" \
+            || echo "trivy reported issues (informational, non-blocking)"
+
   # ---- Docker jobs ----
   # Build the Docker image ready for production
   build-docker:
@@ -926,8 +961,14 @@ workflows:
             tags:
               only: /^v[0-9]+\.[0-9]+\.[0-9]+-helm$/
 
-      # Informational CVE scan (must not block package / merge).
+      # Informational CVE scans (must not block package / merge).
       - pip-audit:
+          filters:
+            tags:
+              only: /.*/
+      - trivy:
+          requires:
+            - build-docker
           filters:
             tags:
               only: /.*/
