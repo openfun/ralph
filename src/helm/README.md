@@ -38,6 +38,34 @@ ralph auth \
     --agent-ifi-mbox mailto:janedoe@example.com
 ```
 
+## Pod hardening
+
+The chart default (`hardening.enabled: false`) keeps the previous pod spec:
+empty `securityContext` / `resources`, no `--forwarded-allow-ips`, no
+`PodDisruptionBudget`, no `NetworkPolicy`. Existing releases do not change
+until you opt in.
+
+To apply the recommended production defaults (non-root, drop ALL
+capabilities, read-only root filesystem with `emptyDir` for `/tmp` and
+`lrs.appDir`, resource requests/limits, `--forwarded-allow-ips`):
+
+```yaml
+hardening:
+  enabled: true
+  forwardedAllowIps: "10.0.0.0/8"   # ingress / mesh CIDR, not "*"
+```
+
+Set `securityContext`, `podSecurityContext`, or `resources` to a non-empty
+map to override those defaults while leaving the rest of hardening on.
+
+A `PodDisruptionBudget` is created only when hardening is on **and**
+`replicaCount` (or `autoscaling.minReplicas`) is at least 2. A PDB with one
+replica blocks rolling updates.
+
+`hardening.networkPolicy.enabled` stays `false`. Turn it on only if you
+will edit the generated policy for your Elasticsearch / MongoDB /
+ClickHouse endpoints; the chart cannot guess those hosts.
+
 ## Reviewing manifest
 
 To generate and review your Helm generated manifest, under `./src/helm` run the

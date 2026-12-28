@@ -12,6 +12,10 @@ and this project adheres to
 
 - CI: Trivy scan of the production Docker image (HIGH/CRITICAL,
   ignore-unfixed, non-blocking; same contract as `pip-audit`)
+- Helm: opt-in `hardening.enabled` (non-root, drop ALL, read-only root
+  with `emptyDir`, resources, `--forwarded-allow-ips`). Default `false`
+  keeps the previous pod spec. PDB only if replicas ≥ 2. NetworkPolicy
+  off by default. See `src/helm/README.md`.
 
 ### Changed
 

@@ -28,12 +28,15 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if .Values.hardening.enabled }}
+      automountServiceAccountToken: false
+      {{- end }}
       securityContext:
-        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+        {{- include "ralph.podSecurityContext" . | nindent 8 }}
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
-            {{- toYaml .Values.securityContext | nindent 12 }}
+            {{- include "ralph.containerSecurityContext" . | nindent 12 }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
@@ -61,13 +64,21 @@ spec:
                 name: {{ .Values.lrsEnvSecret | quote }}
           {{ with .Values.podCommand }}
           command:
-            {{- toYaml . | nindent 12 }}
+            {{- include "ralph.podCommand" $ | nindent 12 }}
           {{- end }}
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- include "ralph.resources" . | nindent 12 }}
           volumeMounts:
             - name: lrs-auth
               mountPath: /var/run/ralph/
+          {{- if .Values.hardening.enabled }}
+            - name: tmp
+              mountPath: /tmp
+          {{- if not .Values.persistence.enabled }}
+            - name: app-ralph
+              mountPath: {{ .Values.lrs.appDir | quote }}
+          {{- end }}
+          {{- end }}
           {{- if and .Values.database.tls.enabled .Values.database.tls.certificatesSecret }}
             - name: db-certificates
               mountPath: {{ .Values.database.tls.certificatesMountPath }}
@@ -83,6 +94,14 @@ spec:
         - name: lrs-auth
           secret:
             secretName: {{ .Values.lrsAuthSecret }}
+      {{- if .Values.hardening.enabled }}
+        - name: tmp
+          emptyDir: {}
+      {{- if not .Values.persistence.enabled }}
+        - name: app-ralph
+          emptyDir: {}
+      {{- end }}
+      {{- end }}
       {{- if and .Values.database.tls.enabled .Values.database.tls.certificatesSecret }}
         - name: db-certificates
           secret:
