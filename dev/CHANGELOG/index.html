@@ -3476,6 +3476,10 @@ and this project adheres to
 <ul>
 <li>CI: Trivy scan of the production Docker image (HIGH/CRITICAL,
   ignore-unfixed, non-blocking; same contract as <code>pip-audit</code>)</li>
+<li>Helm: opt-in <code>hardening.enabled</code> (non-root, drop ALL, read-only root
+  with <code>emptyDir</code>, resources, <code>--forwarded-allow-ips</code>). Default <code>false</code>
+  keeps the previous pod spec. PDB only if replicas ≥ 2. NetworkPolicy
+  off by default. See <code>src/helm/README.md</code>.</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
