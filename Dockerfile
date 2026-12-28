@@ -1,5 +1,7 @@
 # -- Base image --
-FROM python:3.12.0-slim AS base
+# python:3.12.16-slim (trixie), pinned by digest. Runtime Python in this
+# image is 3.12; extras still support 3.9 on the host.
+FROM python:3.12.16-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS base
 
 # Upgrade pip, setuptools and wheel to patched releases (CVE-2024-6345,
 # CVE-2025-47273, CVE-2026-24049). Production uninstalls setuptools and
@@ -33,13 +35,6 @@ RUN pip install .[full]
 # -- Core --
 FROM base AS core
 
-RUN apt-get update && \
-    apt-get install -y \
-        curl \
-        jq \
-        wget && \
-    rm -rf /var/lib/apt/lists/*
-
 COPY --from=builder /usr/local /usr/local
 
 WORKDIR /app
@@ -47,6 +42,17 @@ WORKDIR /app
 
 # -- Development --
 FROM core AS development
+
+# Network CLIs stay on development only (docs, local debugging). Production
+# does not ship curl, wget, or jq. Compose Elasticsearch/ClickHouse
+# healthchecks use those tools inside *their* images, not Ralph's.
+RUN apt-get update && \
+    apt-get install -y \
+        curl \
+        git \
+        jq \
+        wget && \
+    rm -rf /var/lib/apt/lists/*
 
 # Copy all sources, not only runtime-required files
 COPY . /app/
@@ -60,12 +66,6 @@ RUN if [ "$TARGETPLATFORM" = "linux/arm64" ]; \
             gcc && \
         rm -rf /var/lib/apt/lists/*; \
     fi;
-
-# Install git for documentation deployment
-RUN apt-get update && \
-    apt-get install -y \
-        git && \
-    rm -rf /var/lib/apt/lists/*;
 
 # Uninstall ralph and re-install it in editable mode along with development
 # dependencies
