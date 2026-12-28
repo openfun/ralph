@@ -8,6 +8,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- CI: Trivy scan of the production Docker image (HIGH/CRITICAL,
+  ignore-unfixed, non-blocking; same contract as `pip-audit`)
+
 ### Changed
 
 - Pin `cryptography` `43.0.1` → `49.0.0` in extras `dev` (OpenSSL in
