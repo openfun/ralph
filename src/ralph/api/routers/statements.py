@@ -445,7 +445,10 @@ async def get(  # noqa: PLR0912, PLR0913
     voided_statement_id: Annotated[
         Optional[str],
         Query(
-            description="**Not implemented** Id of voided Statement to fetch",
+            description=(
+                "Id of voided Statement to fetch. Not implemented: the LRS "
+                "returns 501 if this parameter is present."
+            ),
             alias="voidedStatementId",
         ),
     ] = None,
@@ -538,7 +541,7 @@ async def get(  # noqa: PLR0912, PLR0913
         Optional[Literal["ids", "exact", "canonical"]],
         Query(
             description=(
-                "**Not implemented** "
+                "Not implemented except `exact` (default): other values return 501. "
                 'If "ids", only include minimum information necessary in Agent, '
                 "Activity, Verb and Group Objects to identify them. For Anonymous "
                 "Groups this means including the minimum information needed to "
@@ -558,7 +561,7 @@ async def get(  # noqa: PLR0912, PLR0913
         Optional[bool],
         Query(
             description=(
-                "**Not implemented** "
+                "Not implemented: `true` returns 501. "
                 'If "true", the LRS uses the multipart response format and includes '
                 'all attachments as described previously. If "false", the LRS sends '
                 "the prescribed response with Content-Type application/json and "
@@ -636,6 +639,23 @@ async def get(  # noqa: PLR0912, PLR0913
                 "Query parameters cannot include both `statementId`"
                 "and `voidedStatementId`"
             ),
+        )
+
+    # Honesty: do not silently ignore unimplemented GET parameters.
+    if voided_statement_id is not None:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="The `voidedStatementId` query parameter is not implemented",
+        )
+    if attachments:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="The `attachments=true` query parameter is not implemented",
+        )
+    if format is not None and format != "exact":
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail="The `format` query parameter only supports `exact`",
         )
 
     # 400 Bad Request for any request containing `statement_id` or

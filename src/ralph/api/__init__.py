@@ -16,6 +16,7 @@ from ralph.sentry import filter_sentry_transaction, sentry_init_kwargs
 from .auth import get_authenticated_user
 from .auth.user import AuthenticatedUser
 from .routers import health, statements
+from .xapi import XAPI_VERSION_HEADER, xapi_version_middleware
 
 
 @lru_cache(maxsize=None)
@@ -69,6 +70,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+app.middleware("http")(xapi_version_middleware)
 if len(settings.RUNSERVER_CORS_ALLOW_ORIGINS) != 0:
     app.add_middleware(
         CORSMiddleware,
@@ -80,8 +82,9 @@ if len(settings.RUNSERVER_CORS_ALLOW_ORIGINS) != 0:
             "User-Agent",
             "Keep-Alive",
             "Content-Type",
-            "X-Experience-API-Version",
+            XAPI_VERSION_HEADER,
         ],
+        expose_headers=[XAPI_VERSION_HEADER],
     )
 app.include_router(statements.router)
 app.include_router(health.router)

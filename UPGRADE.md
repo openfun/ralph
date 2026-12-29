@@ -4,6 +4,26 @@ All instructions to upgrade this project from one release to the next will be do
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Unreleased — xAPI GET honesty (501) and version header
+
+GET `/xAPI/statements/` no longer ignores unimplemented query
+parameters. The following now return **501** with a JSON `detail`
+(they previously returned 200 and an unfiltered list):
+
+- `voidedStatementId` (voiding is not implemented; both
+  `statementId` and `voidedStatementId` together stay **400**)
+- `attachments=true`
+- `format=ids` or `format=canonical` (`format=exact`, the default,
+  is unchanged)
+
+`registration` and `related_activities` are unchanged (still ignored).
+
+Every `/xAPI` response includes `X-Experience-API-Version: 1.0.3`.
+Clients that omit the request header keep working. If the header is
+sent, only `1.0.0`–`1.0.3` are accepted; any other value is **400**.
+Health probes (`/__heartbeat__`, `/__lbheartbeat__`) are not xAPI
+routes and ignore that header.
+
 ### Unreleased — Helm pod hardening (opt-in)
 
 The Helm chart adds `hardening.enabled` (**default `false`**). Existing
