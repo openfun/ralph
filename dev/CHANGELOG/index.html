@@ -3474,6 +3474,10 @@ and this project adheres to
 <h2 id="unreleased"><a href="https://github.com/openfun/ralph/compare/v6.2.1...main">Unreleased</a><a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li>LRS: send <code>X-Experience-API-Version: 1.0.3</code> on <code>/xAPI</code> responses.
+  A missing request header stays allowed; an unknown present value is</li>
+<li>GET <code>voidedStatementId</code>, <code>attachments=true</code>, and <code>format</code> other
+  than <code>exact</code> return 501 instead of a silent unfiltered list</li>
 <li>CI: Trivy scan of the production Docker image (HIGH/CRITICAL,
   ignore-unfixed, non-blocking; same contract as <code>pip-audit</code>)</li>
 <li>Helm: opt-in <code>hardening.enabled</code> (non-root, drop ALL, read-only root
