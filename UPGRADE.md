@@ -48,7 +48,7 @@ inside the production container, switch to Python (stdlib) or probe
 from another pod:
 
 ```bash
-python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8080/__heartbeat__').read().decode())"
+python -c "import sys,urllib.request; sys.stdout.buffer.write(urllib.request.urlopen('http://127.0.0.1:8080/__heartbeat__').read())"
 ```
 
 Helm HTTP probes are unchanged. Compose healthchecks on Elasticsearch

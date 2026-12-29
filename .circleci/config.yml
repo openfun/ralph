@@ -514,7 +514,7 @@ jobs:
             kubectl wait --for=condition=ready pod --selector=app=ralph --timeout=120s
 
              # Test the LRS server health (python stdlib: production has no curl)
-            kubectl exec svc/lrs-ralph -- python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8080/__heartbeat__').read().decode())" | \
+            kubectl exec svc/lrs-ralph -- python -c "import sys,urllib.request; sys.stdout.buffer.write(urllib.request.urlopen('http://127.0.0.1:8080/__heartbeat__').read())" | \
               grep '"database":"ok"'
 
   publish-helm:
