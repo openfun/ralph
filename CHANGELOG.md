@@ -36,6 +36,11 @@ and this project adheres to
   string (FastAPI 0.128 no longer accepts `Json[Model]` query params).
   CVE-2026-48818 and CVE-2026-54283 need Starlette `>=1.3.1` (Python
   `>=3.10`); they stay until Python 3.9 is dropped
+- Docker: pin `python:3.12.16-slim` by digest; `curl`, `wget` and `jq`
+  stay on the `development` target only. Production health checks use
+  Python's stdlib (CircleCI Helm, Swarm). Elasticsearch/ClickHouse
+  Compose healthchecks are unchanged (those tools live in the DB
+  images)
 
 ## [6.2.1] - 2026-12-22
 

@@ -37,6 +37,32 @@ is raised. The LRS does not use `StaticFiles` or `request.form()`. GET
 string); FastAPI 0.128 no longer types that parameter as
 `Json[BaseXapiAgent]`.
 
+### Unreleased — production image: digest pin, no curl/wget/jq
+
+The production Docker image is built from `python:3.12.16-slim` pinned
+by digest (was a floating `python:3.12.0-slim`). `curl`, `wget` and
+`jq` are installed only on the `development` target.
+
+If you health-checked Ralph by `docker exec`/`kubectl exec` of `curl`
+inside the production container, switch to Python (stdlib) or probe
+from another pod:
+
+```bash
+python -c "import sys,urllib.request; sys.stdout.buffer.write(urllib.request.urlopen('http://127.0.0.1:8080/__heartbeat__').read())"
+```
+
+Helm HTTP probes are unchanged. Compose healthchecks on Elasticsearch
+and ClickHouse still use `curl`/`wget` **in those images**, not Ralph's.
+
+The Swarm `docker-compose.prod.yml` healthcheck now uses the same
+Python one-liner.
+
+Trivy may still list `setuptools 70.3.0` (CVE-2025-47273) from an
+intermediate image layer. It is uninstalled on the production
+filesystem (`pip show setuptools` reports it is not installed).
+Starlette HIGH CVEs (StaticFiles / `request.form()`) stay until
+Python 3.9 is dropped.
+
 ### Unreleased — production image without setuptools/wheel
 
 The Docker `production` target uninstalls `setuptools` and `wheel`
