@@ -873,9 +873,8 @@ async def test_api_statements_get_malformed_filter_parameters(
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("id_param", ["statementId", "voidedStatementId"])
 async def test_api_statements_get_invalid_query_parameters(
-    client, monkeypatch, es, basic_auth_credentials, id_param
+    client, monkeypatch, es, basic_auth_credentials
 ):
     """Test error response for invalid query parameters"""
 
@@ -913,7 +912,7 @@ async def test_api_statements_get_invalid_query_parameters(
         ("verb", mock_verb()["id"]),
     ]:
         response = await client.get(
-            f"/xAPI/statements/?{id_param}={id_1}&{invalid_param}={value}",
+            f"/xAPI/statements/?statementId={id_1}&{invalid_param}={value}",
             headers={"Authorization": f"Basic {basic_auth_credentials}"},
         )
         assert response.status_code == 400
@@ -927,13 +926,56 @@ async def test_api_statements_get_invalid_query_parameters(
     backend_client_class_path = "ralph.api.routers.statements.BACKEND_CLIENT"
     monkeypatch.setattr(backend_client_class_path, get_es_test_backend())
 
-    # Check for NO 400 status code when statementId is passed with authorized parameters
-    for valid_param, value in [("format", "ids"), ("attachments", "true")]:
+    # Defaults `format=exact` and `attachments=false` stay implemented
+    for valid_param, value in [("format", "exact"), ("attachments", "false")]:
         response = await client.get(
-            f"/xAPI/statements/?{id_param}={id_1}&{valid_param}={value}",
+            f"/xAPI/statements/?statementId={id_1}&{valid_param}={value}",
             headers={"Authorization": f"Basic {basic_auth_credentials}"},
         )
         assert response.status_code != 400
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "query,detail",
+    [
+        (
+            "voidedStatementId=be67b160-d958-4f51-b8b8-1892002dbac6",
+            "The `voidedStatementId` query parameter is not implemented",
+        ),
+        (
+            "attachments=true",
+            "The `attachments=true` query parameter is not implemented",
+        ),
+        (
+            "format=ids",
+            "The `format` query parameter only supports `exact`",
+        ),
+        (
+            "format=canonical",
+            "The `format` query parameter only supports `exact`",
+        ),
+        (
+            "statementId=be67b160-d958-4f51-b8b8-1892002dbac6&format=ids",
+            "The `format` query parameter only supports `exact`",
+        ),
+        (
+            "statementId=be67b160-d958-4f51-b8b8-1892002dbac6&attachments=true",
+            "The `attachments=true` query parameter is not implemented",
+        ),
+    ],
+)
+async def test_api_statements_get_unimplemented_query_parameters(
+    client, basic_auth_credentials, query, detail
+):
+    """Unimplemented GET params must not return a silent 200 list."""
+    response = await client.get(
+        f"/xAPI/statements/?{query}",
+        headers={"Authorization": f"Basic {basic_auth_credentials}"},
+    )
+    assert response.status_code == 501
+    assert response.json() == {"detail": detail}
+    assert response.headers["x-experience-api-version"] == "1.0.3"
 
 
 @pytest.mark.anyio

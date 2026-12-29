@@ -10,6 +10,10 @@ and this project adheres to
 
 ### Added
 
+- LRS: send `X-Experience-API-Version: 1.0.3` on `/xAPI` responses.
+  A missing request header stays allowed; an unknown present value is
+  400. GET `voidedStatementId`, `attachments=true`, and `format` other
+  than `exact` return 501 instead of a silent unfiltered list
 - CI: Trivy scan of the production Docker image (HIGH/CRITICAL,
   ignore-unfixed, non-blocking; same contract as `pip-audit`)
 - Helm: opt-in `hardening.enabled` (non-root, drop ALL, read-only root
